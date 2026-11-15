@@ -1,4 +1,6 @@
-Apply the poteto-mode skill (`.claude/skills/poteto-mode/SKILL.md`) to any non-trivial task.
+Shared skills, agents and working rules (poteto-mode, pstack, TDD, delegation to subagents, validating
+against the real app) live in the Home Repo: [`../home`](../home/CLAUDE.md). If it is missing from the
+session, tell Johan before any non-trivial task.
 
 ## Coding standards
 
