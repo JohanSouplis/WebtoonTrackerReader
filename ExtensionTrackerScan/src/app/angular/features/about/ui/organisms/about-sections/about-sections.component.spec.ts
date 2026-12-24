@@ -34,6 +34,14 @@ describe('AboutSectionsComponent', () => {
     );
   });
 
+  it('should say that the library leaves the browser only for a connected reading list', async () => {
+    await renderSections();
+
+    expect(screen.getByRole('region', { name: 'Privacy' })).toHaveTextContent(
+      'Your library stays in this browser. If you connect AniList or MyAnimeList, the titles and the chapters you read go to that service too.',
+    );
+  });
+
   it('should say that the reading sites are contacted with the cookies of the reader', async () => {
     await renderSections();
 

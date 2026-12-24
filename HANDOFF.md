@@ -13,6 +13,14 @@ L'archive 1.3.1 se construit une fois cette correction dans `main`, depuis `main
 1. Attendre la réponse de Google sur la 1.3.0, puis Johan envoie la 1.3.1 depuis son compte développeur, avec les déclarations de [`docs/chrome-web-store.md`](docs/chrome-web-store.md). Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
 2. Après la publication, supprimer les deux anciens webhooks Discord.
 
+## En attente : AniList et MyAnimeList (branche `claude/project-thread-0vkt7b`)
+
+Quand le lecteur lit un chapitre, l'extension avance sa liste AniList ou MyAnimeList, s'il y a connecté son compte dans About. Les règles : [`domain-model.md`](ExtensionTrackerScan/docs/standards/core/domain-model.md), « Les listes AniList et MyAnimeList ».
+
+- **Ne pas fusionner avant la publication de la 1.3.1.** `DISCLOSURE_VERSION` passe à 2 : chaque lecteur est interrogé de nouveau, et le suivi attend sa réponse.
+- **On attend de Johan** les deux identifiants clients, à mettre dans `reading-lists.ts`, et l'accord d'AniList. La marche à suivre : [`docs/chrome-web-store.md`](docs/chrome-web-store.md), partie 6. Sans identifiant, la section d'About reste cachée. Les textes, eux, parlent déjà des deux services : ne pas publier sans identifiant.
+- **Jamais essayé contre les vrais services** : le réseau du conteneur les bloque. Les réponses sont simulées d'après leur documentation. Avec les identifiants, essayer d'abord sur un compte de test.
+
 ## Ce qui est livré sur `main`
 
 - **Méthode.** pstack (portage Claude Code `@jiroamato/pstack` 0.19.0) dans `.claude/`, standards de code dans `ExtensionTrackerScan/docs/standards/` (font autorité sur le code).
