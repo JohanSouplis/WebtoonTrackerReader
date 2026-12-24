@@ -4,6 +4,7 @@ import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memor
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import {
   hostTrust,
   OTHER_UNCERTAIN_HOST,
@@ -26,6 +27,7 @@ describe('StopIgnoringSiteUseCase', () => {
       ),
     );
     const recordVisitedPage = new RecordVisitedPageUseCase(
+      new InMemoryTrackingConsentRepository('granted'),
       new InMemoryScanRepository(),
       suggestionsRepository,
       new InMemoryCrashReporter(),

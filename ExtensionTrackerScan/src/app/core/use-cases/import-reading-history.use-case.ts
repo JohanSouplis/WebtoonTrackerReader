@@ -7,9 +7,11 @@ import { ReportSettingsRepository } from '../ports/report-settings-repository.po
 import { ScanRepository } from '../ports/scan-repository.port';
 import { SeriesSuggestionsRepository } from '../ports/series-suggestions-repository.port';
 import { TelemetryRecorderPort } from '../ports/telemetry-recorder.port';
+import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
 
 export class ImportReadingHistoryUseCase {
   constructor(
+    private readonly trackingConsent: TrackingConsentRepository,
     private readonly browserHistory: BrowserHistoryPort,
     private readonly scanRepository: ScanRepository,
     private readonly suggestionsRepository: SeriesSuggestionsRepository,
@@ -19,6 +21,9 @@ export class ImportReadingHistoryUseCase {
   ) {}
 
   async execute(): Promise<void> {
+    if ((await this.trackingConsent.load()) !== 'granted') {
+      return;
+    }
     const visits = await this.browserHistory.findVisitsNotYetImported();
     const library = await this.scanRepository.load();
     const suggestions = await this.suggestionsRepository.load();

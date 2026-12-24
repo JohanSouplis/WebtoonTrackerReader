@@ -4,12 +4,14 @@ import {
   EMPTY_SERIES_SUGGESTIONS,
   SeriesSuggestionsSnapshot,
 } from '../domain/series-suggestions';
+import { TrackingConsent } from '../domain/tracking-consent';
 import { FixedClock } from '../gateways/in-memory/fixed-clock.gateway';
 import { InMemoryCrashReporter } from '../gateways/in-memory/in-memory-crash-reporter.gateway';
 import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { RecordVisitedPageUseCase } from './record-visited-page.use-case';
 import {
   hostTrust,
@@ -902,6 +904,28 @@ describe('RecordVisitedPageUseCase', () => {
       { kind: 'parse-miss', host: 'webtoons.com' },
     ]);
   });
+
+  it.each(['not-asked', 'declined'] as const)(
+    'should keep and report nothing of the pages read when the tracking consent is %s',
+    async (consent) => {
+      const { recordVisitedPage, detected, crashReporter, telemetry } = setUp(
+        [],
+        new InMemoryReportSettingsRepository(),
+        EMPTY_SERIES_SUGGESTIONS,
+        consent,
+      );
+
+      await recordVisitedPage.execute(catalogPage('Solo Leveling', '12'));
+      await recordVisitedPage.execute({
+        pageTitle: 'Lore Olympus | WEBTOON',
+        url: 'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+      });
+
+      expect(await detected()).toEqual([]);
+      expect(crashReporter.reportedPages).toEqual([]);
+      expect(telemetry.recordedEvents).toEqual([]);
+    },
+  );
 });
 
 const NOW = new Date('2025-01-01T09:00:10Z');
@@ -934,6 +958,7 @@ const setUp = (
   followed: ScanSnapshot[] = [],
   reportSettings = new InMemoryReportSettingsRepository(),
   suggestionsSnapshot: SeriesSuggestionsSnapshot = EMPTY_SERIES_SUGGESTIONS,
+  consent: TrackingConsent = 'granted',
 ) => {
   const scanRepository = new InMemoryScanRepository(followed);
   const suggestionsRepository = new InMemorySeriesSuggestionsRepository(
@@ -955,6 +980,7 @@ const setUp = (
         chapter,
       })),
     recordVisitedPage: new RecordVisitedPageUseCase(
+      new InMemoryTrackingConsentRepository(consent),
       scanRepository,
       suggestionsRepository,
       crashReporter,
