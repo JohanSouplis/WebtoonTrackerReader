@@ -1,5 +1,5 @@
 import { WebsiteProposalPort } from '../ports/website-proposal.port';
-import { WEBSITE_PROPOSAL_RELAY_URL } from './discord-relay';
+import { WEBSITE_PROPOSAL_RELAY_URL } from './relay';
 
 export class DiscordWebsiteProposal implements WebsiteProposalPort {
   async propose(chapterUrl: string): Promise<void> {

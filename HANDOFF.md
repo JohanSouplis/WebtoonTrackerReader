@@ -10,7 +10,7 @@
 - **Identité de série.** `SeriesKey`, alias, fusion au chargement, « Renommer » et « Fusionner avec… » dans la bibliothèque.
 - **Confirmation des nouvelles séries.** Sur un site non fiable, une nouvelle série attend la confirmation du lecteur. Un site devient fiable après 3 séries ajoutées sans correction ; 2 refus d'affilée l'ignorent.
 - **Nouveaux chapitres.** Vérification des favoris (« Follow ») dans le navigateur, sans serveur : flux RSS, page de la série, URL N+1 calibrée. Badge, notifications optionnelles.
-- **Couvertures** en miniatures locales, **demande de note** de l'extension, **diagnostics anonymes** vers Discord (résumé quotidien, erreurs dédoublonnées), **écran About**.
+- **Couvertures** en miniatures locales, **demande de note** de l'extension, **diagnostics anonymes** vers le relais (résumé quotidien, erreurs dédoublonnées), **écran About**.
 
 ## Chiffres mesurés
 
@@ -26,11 +26,13 @@ Conclusion de la boucle « viser 100 % » : des règles écrites à la main plaf
 
 ## Actions pour le propriétaire, avant la prochaine publication
 
-1. **Mettre en service le relais Discord.** L'extension ne contient plus les adresses des webhooks : elle poste à un relais (`ExtensionTrackerScan/relay/`) qui les garde en variables d'environnement.
-   1. Créer deux nouveaux webhooks dans Discord.
-   2. Coller leurs adresses dans les variables du projet Vercel `scan-tracker-relay` (équipe PlanMealProject), puis redéployer : [`relay/README.md`](ExtensionTrackerScan/relay/README.md). Le relais est déjà déployé et `RELAY_ORIGIN` pointe dessus. Le projet n'est pas relié au dépôt : une modification de `relay/` se redéploie à la main.
-   3. Publier la nouvelle version de l'extension.
-   4. Supprimer les deux anciens webhooks. Leurs adresses restent lisibles dans l'historique git et dans les versions déjà publiées : seule leur suppression les rend inutilisables.
+1. **Mettre en service le relais des messages.** L'extension poste à un relais (`ExtensionTrackerScan/relay/`) qui ouvre une issue par message dans un dépôt GitHub privé, où Claude les lit. Détails : [`relay/README.md`](ExtensionTrackerScan/relay/README.md).
+   1. Créer le dépôt privé `webtoon-tracker-messages`.
+   2. Créer le jeton GitHub, limité à ce dépôt, avec la permission Issues en lecture et écriture.
+   3. Le mettre dans Vercel, projet `scan-tracker-relay` (équipe PlanMealProject), variable `MESSAGES_GITHUB_TOKEN`.
+   4. Redéployer le relais, avec le code actuel de `relay/`.
+   5. Publier la nouvelle version de l'extension.
+   6. Supprimer les deux anciens webhooks Discord. Leurs adresses restent lisibles dans l'historique git et dans les versions déjà publiées : seule leur suppression les rend inutilisables.
 2. **Politique de confidentialité sur la fiche Chrome Web Store.** L'extension lit l'historique et envoie des diagnostics ; la fiche déclare aujourd'hui ne rien collecter.
 3. Décisions déjà prises : nom du manifeste inchangé, diagnostics activés par défaut, badge conservé quand les vérifications sont sur Off, IA de Chrome non intégrée.
 

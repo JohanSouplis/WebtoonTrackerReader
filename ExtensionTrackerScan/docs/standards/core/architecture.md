@@ -101,7 +101,7 @@ src/
                            chrome-new-chapter-alerts.gateway.ts (pastille et notifications)
                            chrome-storage-report-settings-repository.gateway.ts
                            chrome-storage-rate-prompt-repository.gateway.ts
-                           discord-relay.ts (les adresses du relais Discord, en un seul endroit)
+                           relay.ts (les adresses du relais, en un seul endroit)
                            discord-telemetry.gateway.ts · chrome-storage-telemetry-log.gateway.ts
                            chrome-runtime-telemetry-recorder.gateway.ts · in-process-telemetry-recorder.gateway.ts
                            chrome-storage-series-suggestions-repository.gateway.ts

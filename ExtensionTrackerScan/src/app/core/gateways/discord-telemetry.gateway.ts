@@ -6,7 +6,7 @@ import {
   TelemetryReport,
 } from '../domain/telemetry';
 import { TelemetryPort } from '../ports/telemetry.port';
-import { CRASH_REPORT_RELAY_URL } from './discord-relay';
+import { CRASH_REPORT_RELAY_URL } from './relay';
 
 export type InstallInfo = {
   readonly extensionVersion: string;

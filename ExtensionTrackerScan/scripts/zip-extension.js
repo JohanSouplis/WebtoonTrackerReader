@@ -26,7 +26,7 @@ const scripts = fs
   .map((file) => fs.readFileSync(path.join(sourceDir, file), "utf-8"));
 if (scripts.some((script) => script.includes("relay.invalid"))) {
   console.error(
-    "Le relais Discord n'est pas configuré. Mettez son origine dans RELAY_ORIGIN (src/app/core/gateways/discord-relay.ts), puis relancez npm run build.",
+    "Le relais n'est pas configuré. Mettez son origine dans RELAY_ORIGIN (src/app/core/gateways/relay.ts), puis relancez npm run build.",
   );
   process.exit(1);
 }

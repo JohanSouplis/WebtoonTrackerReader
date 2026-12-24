@@ -1,6 +1,6 @@
 import { VisitedPage } from '../domain/parsed-page';
 import { CrashReporterPort } from '../ports/crash-reporter.port';
-import { CRASH_REPORT_RELAY_URL } from './discord-relay';
+import { CRASH_REPORT_RELAY_URL } from './relay';
 
 const toMessage = (page: VisitedPage): string =>
   [

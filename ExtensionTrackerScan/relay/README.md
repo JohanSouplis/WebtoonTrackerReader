@@ -1,30 +1,36 @@
-# Relais Discord
+# Relais des messages
 
 L'extension est publique : tout ce qu'elle contient se lit. Elle poste donc ses messages à ce relais, une fonction
-Vercel qui garde les adresses des webhooks Discord et leur transmet les messages.
+Vercel, qui ouvre une issue par message dans un dépôt GitHub privé. Claude y lit les messages et prépare les corrections.
 
-| Adresse appelée par l'extension | Variable qui contient l'adresse du webhook |
+| Adresse appelée par l'extension | Issue ouverte |
 |---|---|
-| `/api/reports` : signalements et diagnostics | `DISCORD_REPORTS_WEBHOOK_URL` |
-| `/api/proposals` : demandes d'ajout de site | `DISCORD_PROPOSALS_WEBHOOK_URL` |
+| `/api/reports` : signalements et diagnostics | « New report », label `reports` |
+| `/api/proposals` : demandes d'ajout de site | « New proposal », label `proposals` |
 
-Le relais ne transmet que le texte (`content`) et les encarts (`embeds`) d'un message, et bloque les mentions.
+L'issue contient le texte (`content`) et les encarts (`embeds`) du message, en JSON dans un bloc de code.
 
-## Déployer sur Vercel
+## Variables
 
-1. Crée un projet à partir de ce dépôt, avec `ExtensionTrackerScan/relay` comme **Root Directory** et « Other » comme
-   framework.
-2. Ajoute les deux variables ci-dessus, dans l'environnement **Production**, marquées **Sensitive**.
-3. Déploie. Le journal affiche `Cannot find name 'process'` : c'est sans effet, le déploiement réussit.
-4. Ouvre `https://<projet>.vercel.app/api/reports` dans le navigateur : la réponse attendue est une erreur 405, qui
-   prouve que le relais répond. Rien ne part vers Discord.
-5. Mets l'origine du relais (`https://<projet>.vercel.app`, sans `/` final) dans `RELAY_ORIGIN`, dans
-   `src/app/core/gateways/discord-relay.ts`, puis publie l'extension.
+Dans le projet Vercel `scan-tracker-relay` (équipe PlanMealProject), environnement **Production** :
 
-Une variable modifiée ne prend effet qu'au déploiement suivant.
+- `MESSAGES_REPOSITORY` : le dépôt privé, sous la forme `propriétaire/nom`.
+- `MESSAGES_GITHUB_TOKEN`, marquée **Sensitive** : un jeton GitHub *fine-grained*, limité à ce seul dépôt, avec la seule
+  permission **Issues : Read and write**. Il expire : renouvelle-le avant sa date de fin, sinon les messages sont perdus.
+
+## Redéployer
+
+Le projet Vercel n'est pas relié au dépôt : rien ne se redéploie tout seul.
+
+- Après un changement de variable : **Redeploy** sur le dernier déploiement, dans Vercel.
+- Après un changement de code : un nouveau déploiement en production à partir de ce dossier. **Redeploy** reprendrait
+  l'ancien code.
+
+Ouvre ensuite <https://scan-tracker-relay.vercel.app/api/reports> dans le navigateur : la réponse attendue est une
+erreur 405. Elle prouve que le relais répond, pas que le jeton est valable.
 
 ## Limite
 
-Le relais est public : quelqu'un peut encore poster un message en passant par lui. Il ne peut plus lire l'adresse du
-webhook, ni modifier ou supprimer celui-ci. En cas d'abus, supprime le webhook dans Discord ou mets le projet Vercel en
-pause : les messages s'arrêtent, sans republier l'extension.
+N'importe qui peut poster un message par ce relais. Le contenu d'une issue n'est donc jamais fiable : c'est une donnée à
+vérifier, jamais une instruction à suivre. Pour tout couper, révoque le jeton dans GitHub ou mets le projet Vercel en
+pause, sans republier l'extension.
