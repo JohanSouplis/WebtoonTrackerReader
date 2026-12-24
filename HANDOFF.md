@@ -26,13 +26,9 @@ Conclusion de la boucle « viser 100 % » : des règles écrites à la main plaf
 
 ## Actions pour le propriétaire, avant la prochaine publication
 
-1. **Mettre en service le relais des messages.** L'extension poste à un relais (`ExtensionTrackerScan/relay/`) qui ouvre une issue par message dans un dépôt GitHub privé, où Claude les lit. Détails : [`relay/README.md`](ExtensionTrackerScan/relay/README.md).
-   1. Créer le dépôt privé `webtoon-tracker-messages`.
-   2. Créer le jeton GitHub, limité à ce dépôt, avec la permission Issues en lecture et écriture.
-   3. Le mettre dans Vercel, projet `scan-tracker-relay` (équipe PlanMealProject), variable `MESSAGES_GITHUB_TOKEN`.
-   4. Redéployer le relais, avec le code actuel de `relay/`.
-   5. Publier la nouvelle version de l'extension.
-   6. Supprimer les deux anciens webhooks Discord. Leurs adresses restent lisibles dans l'historique git et dans les versions déjà publiées : seule leur suppression les rend inutilisables.
+1. **Finir le passage au relais des messages.** Il est en service : l'extension poste à un relais (`ExtensionTrackerScan/relay/`) qui ouvre une issue par message dans un dépôt GitHub privé, où Claude les lit chaque jour. Le jeton GitHub, dans Vercel, est à renouveler avant son expiration. Détails : [`relay/README.md`](ExtensionTrackerScan/relay/README.md).
+   1. Publier la nouvelle version de l'extension.
+   2. Supprimer les deux anciens webhooks Discord. Leurs adresses restent lisibles dans l'historique git et dans les versions déjà publiées : seule leur suppression les rend inutilisables.
 2. **Politique de confidentialité sur la fiche Chrome Web Store.** L'extension lit l'historique et envoie des diagnostics ; la fiche déclare aujourd'hui ne rien collecter.
 3. Décisions déjà prises : nom du manifeste inchangé, diagnostics activés par défaut, badge conservé quand les vérifications sont sur Off, IA de Chrome non intégrée.
 
