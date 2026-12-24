@@ -12,7 +12,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { CoverComponent } from '../../../../../design-system/atoms/cover/cover.component';
@@ -78,6 +78,10 @@ export class ScanRowsComponent {
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly titleLinks =
     viewChildren<ElementRef<HTMLElement>>('titleLink');
+  private readonly paginator = viewChild<MatPaginator, ElementRef<HTMLElement>>(
+    MatPaginator,
+    { read: ElementRef },
+  );
   private lastDeleteAt = -Infinity;
   protected readonly renamingTitle = signal<string | undefined>(undefined);
   private readonly focusedTitle = signal<string | undefined>(undefined);
@@ -99,6 +103,17 @@ export class ScanRowsComponent {
       link?.nativeElement.focus();
       if (link || links.length === this.shownTitles().length) {
         this.focusedTitle.set(undefined);
+      }
+    });
+    afterRenderEffect(() => {
+      const paginator = this.paginator()?.nativeElement;
+      const select = paginator?.querySelector('mat-select');
+      const size = select?.querySelector('.mat-mdc-select-value');
+      const label = paginator?.querySelector(
+        '.mat-mdc-paginator-page-size-label',
+      );
+      if (select && size && label) {
+        select.setAttribute('aria-labelledby', `${size.id} ${label.id}`);
       }
     });
   }

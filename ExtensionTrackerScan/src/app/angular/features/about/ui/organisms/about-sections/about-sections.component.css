@@ -34,10 +34,24 @@ p {
 }
 
 mat-slide-toggle {
-  --mat-switch-label-text-color: var(--app-text);
-  --mat-switch-label-text-font: inherit;
-  --mat-switch-label-text-weight: 600;
-  --mat-switch-label-text-size: 14px;
+  --mat-slide-toggle-label-text-color: var(--app-text);
+  --mat-slide-toggle-label-text-font: inherit;
+  --mat-slide-toggle-label-text-weight: 600;
+  --mat-slide-toggle-label-text-size: 14px;
+  --mat-slide-toggle-selected-hover-state-layer-opacity: 0.04;
+  --mat-slide-toggle-unselected-hover-state-layer-opacity: 0.04;
+  --mat-slide-toggle-selected-focus-state-layer-opacity: 0;
+  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0;
+}
+
+mat-slide-toggle:hover {
+  --mat-slide-toggle-selected-focus-state-layer-opacity: 0.04;
+  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0.04;
+}
+
+mat-slide-toggle.mat-mdc-slide-toggle-focused {
+  --mat-slide-toggle-selected-focus-state-layer-opacity: 0.12;
+  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0.12;
 }
 
 .diagnostics {

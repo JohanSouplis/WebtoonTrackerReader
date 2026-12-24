@@ -185,6 +185,14 @@ p {
   font-variation-settings: "FILL" 1;
 }
 
+html .mat-mdc-button-base:focus > .mat-focus-indicator::before {
+  border-radius: 4px;
+}
+
+html .mat-select-open .mat-mdc-select-arrow {
+  transform: none;
+}
+
 .rating-menu .mat-mdc-menu-content {
   padding: 8px;
 }
