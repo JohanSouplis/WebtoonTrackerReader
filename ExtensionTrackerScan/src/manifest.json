@@ -10,7 +10,8 @@
     "storage",
     "declarativeNetRequestWithHostAccess",
     "offscreen",
-    "alarms"
+    "alarms",
+    "identity"
   ],
   "optional_permissions": ["notifications"],
   "background": {
