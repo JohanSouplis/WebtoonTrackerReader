@@ -8,9 +8,11 @@ import { CoverRepository } from '../ports/cover-repository.port';
 import { PageReaderPort } from '../ports/page-reader.port';
 import { ScanRepository } from '../ports/scan-repository.port';
 import { TelemetryRecorderPort } from '../ports/telemetry-recorder.port';
+import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
 
 export class BackfillCoversUseCase {
   constructor(
+    private readonly trackingConsent: TrackingConsentRepository,
     private readonly scanRepository: ScanRepository,
     private readonly coverRepository: CoverRepository,
     private readonly pageReader: PageReaderPort,
@@ -20,6 +22,9 @@ export class BackfillCoversUseCase {
   ) {}
 
   async execute(titles: readonly ScanTitle[]): Promise<void> {
+    if ((await this.trackingConsent.load()) !== 'granted') {
+      return;
+    }
     const now = this.clock.now();
     const library = await this.scanRepository.load();
     const covers = await this.coverRepository.find(titles);

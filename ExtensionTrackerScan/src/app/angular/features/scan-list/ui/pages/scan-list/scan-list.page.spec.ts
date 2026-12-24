@@ -42,6 +42,7 @@ import {
   CLOCK,
   COVER_BACKFILL,
   COVER_REPOSITORY,
+  LIBRARY_CHANGES,
   NOTIFICATION_PERMISSION,
   SCAN_REPOSITORY,
   SERIES_SUGGESTIONS_REPOSITORY,
@@ -49,6 +50,7 @@ import {
   WATCH_SETTINGS_REPOSITORY,
 } from '../../../../../injection-tokens';
 import { InMemoryCoverBackfill } from '../../../gateways/in-memory-cover-backfill.gateway';
+import { InMemoryLibraryChanges } from '../../../gateways/in-memory-library-changes.gateway';
 import { InMemoryNotificationPermission } from '../../../gateways/in-memory-notification-permission.gateway';
 import { CoverBackfillPort } from '../../../service/cover-backfill.port';
 import { ScanListPage } from './scan-list.page';
@@ -73,6 +75,30 @@ describe('ScanListPage', () => {
       await within(await rowOf('Solo Leveling')).findByRole('presentation'),
     ).toHaveAttribute('src', THUMBNAIL.dataUrl);
     expect(coverBackfill.requests).toEqual([['Omniscient Reader']]);
+  });
+
+  it('should show the first series and those to confirm when the history import saves them under an open empty library', async () => {
+    const scanRepository = new InMemoryScanRepository();
+    const suggestionsRepository = new InMemorySeriesSuggestionsRepository();
+    const libraryChanges = new InMemoryLibraryChanges();
+    await renderPage(scanRepository, { suggestionsRepository, libraryChanges });
+    await screen.findByText(/No series yet/);
+
+    await scanRepository.save(
+      ScanLibrary.restore([aScan({ title: 'Solo Leveling' })]),
+    );
+    libraryChanges.announce();
+    await screen.findByRole('link', { name: 'Solo Leveling' });
+    await suggestionsRepository.save(
+      SeriesSuggestions.restore(
+        waiting([pendingSeries({ title: 'Nano Machine' })]),
+      ),
+    );
+    libraryChanges.announce();
+
+    expect(
+      await screen.findByRole('button', { name: /^1 new series to confirm/ }),
+    ).toBeInTheDocument();
   });
 
   it('should show the cover the search found without reopening the list', async () => {
@@ -941,7 +967,9 @@ const renderPage = (
     ratePromptRepository = new InMemoryRatePromptRepository(),
     openReviews = jest.fn(),
     suggestionsRepository = new InMemorySeriesSuggestionsRepository(),
+    libraryChanges = new InMemoryLibraryChanges(),
   }: {
+    libraryChanges?: InMemoryLibraryChanges;
     suggestionsRepository?: InMemorySeriesSuggestionsRepository;
     coverRepository?: InMemoryCoverRepository;
     coverBackfill?: CoverBackfillPort;
@@ -958,6 +986,7 @@ const renderPage = (
       { provide: SCAN_REPOSITORY, useValue: scanRepository },
       { provide: COVER_REPOSITORY, useValue: coverRepository },
       { provide: COVER_BACKFILL, useValue: coverBackfill },
+      { provide: LIBRARY_CHANGES, useValue: libraryChanges },
       { provide: CHAPTER_WATCH_REPOSITORY, useValue: watchRepository },
       { provide: WATCH_SETTINGS_REPOSITORY, useValue: settingsRepository },
       { provide: NOTIFICATION_PERMISSION, useValue: notificationPermission },

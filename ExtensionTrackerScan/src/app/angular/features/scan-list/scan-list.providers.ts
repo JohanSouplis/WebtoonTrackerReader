@@ -34,6 +34,7 @@ import {
   CLOCK,
   COVER_BACKFILL,
   COVER_REPOSITORY,
+  LIBRARY_CHANGES,
   NOTIFICATION_PERMISSION,
   RATE_PROMPT_REPOSITORY,
   SCAN_REPOSITORY,
@@ -43,7 +44,9 @@ import {
 } from '../../injection-tokens';
 import { ChromeNotificationPermission } from './gateways/chrome-notification-permission.gateway';
 import { ChromeRuntimeCoverBackfill } from './gateways/chrome-runtime-cover-backfill.gateway';
+import { ChromeStorageLibraryChanges } from './gateways/chrome-storage-library-changes.gateway';
 import { InMemoryCoverBackfill } from './gateways/in-memory-cover-backfill.gateway';
+import { InMemoryLibraryChanges } from './gateways/in-memory-library-changes.gateway';
 import { InMemoryNotificationPermission } from './gateways/in-memory-notification-permission.gateway';
 
 const announcingSaves = (
@@ -102,6 +105,13 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
       environment.production
         ? new ChromeRuntimeCoverBackfill()
         : new InMemoryCoverBackfill(),
+  },
+  {
+    provide: LIBRARY_CHANGES,
+    useFactory: () =>
+      environment.production
+        ? new ChromeStorageLibraryChanges()
+        : new InMemoryLibraryChanges(),
   },
   {
     provide: DeleteScanUseCase,

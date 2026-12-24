@@ -55,11 +55,13 @@ const toStored = (snapshot: ScanSnapshot): StoredScan => ({
   readOn: storedOriginOf(snapshot.origin),
 });
 
+export const SCANS_KEY = 'scans';
+
 export class ChromeStorageScanRepository implements ScanRepository {
   async load(): Promise<ScanLibrary> {
-    const { scans } = await chrome.storage.local.get<{ scans: unknown }>({
-      scans: [],
-    });
+    const { [SCANS_KEY]: scans } = await chrome.storage.local.get<
+      Record<typeof SCANS_KEY, unknown>
+    >({ [SCANS_KEY]: [] });
     return ScanLibrary.restore(
       Array.isArray(scans) ? scans.filter(isRecord).map(toSnapshot) : [],
     );
@@ -67,7 +69,7 @@ export class ChromeStorageScanRepository implements ScanRepository {
 
   async save(library: ScanLibrary): Promise<void> {
     await chrome.storage.local.set({
-      scans: library.snapshot().map(toStored),
+      [SCANS_KEY]: library.snapshot().map(toStored),
     });
   }
 }

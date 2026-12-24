@@ -101,6 +101,10 @@ export class ScanListStore {
       this.load().kind === 'loading' ||
       (this.load().kind === 'loaded' && this.snapshots().length > 0),
   );
+  readonly isLibraryEmpty = computed(() => {
+    const load = this.load();
+    return load.kind === 'loaded' && load.snapshots.length === 0;
+  });
   private readonly rowsView = computed((): RowsView => {
     const load = this.load();
     if (load.kind !== 'loaded') {

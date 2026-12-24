@@ -4,8 +4,10 @@ import { FixedClock } from '../../../../../../core/gateways/in-memory/fixed-cloc
 import { InMemoryRatePromptRepository } from '../../../../../../core/gateways/in-memory/in-memory-rate-prompt-repository.gateway';
 import { InMemoryReportSettingsRepository } from '../../../../../../core/gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../../../../../../core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
+import { InMemoryTrackingConsentRepository } from '../../../../../../core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
 import { ChangeParseReportsUseCase } from '../../../../../../core/use-cases/change-parse-reports.use-case';
+import { DeclineTrackingConsentUseCase } from '../../../../../../core/use-cases/decline-tracking-consent.use-case';
 import {
   hostTrust,
   waiting,
@@ -16,6 +18,7 @@ import {
   SERIES_SUGGESTIONS_REPOSITORY,
   STORE_LISTING,
 } from '../../../../../injection-tokens';
+import { TrackingConsentStore } from '../../../../../shared/ui/tracking-consent/tracking-consent.store';
 import { AboutPage } from './about.page';
 
 describe('AboutPage', () => {
@@ -24,14 +27,14 @@ describe('AboutPage', () => {
     await renderPage(settingsRepository);
 
     await userEvent.click(
-      screen.getByRole('switch', { name: 'Send anonymous diagnostics' }),
+      screen.getByRole('switch', { name: 'Send diagnostics to the developer' }),
     );
 
     expect(await settingsRepository.load()).toEqual({
       sendsParseReports: false,
     });
     expect(
-      screen.getByRole('switch', { name: 'Send anonymous diagnostics' }),
+      screen.getByRole('switch', { name: 'Send diagnostics to the developer' }),
     ).not.toBeChecked();
   });
 
@@ -42,10 +45,51 @@ describe('AboutPage', () => {
 
     expect(
       await screen.findByRole('switch', {
-        name: 'Send anonymous diagnostics',
+        name: 'Send diagnostics to the developer',
         checked: false,
       }),
     ).toBeInTheDocument();
+  });
+
+  it('should decline the tracking when the reader stops it', async () => {
+    const trackingConsent = new InMemoryTrackingConsentRepository('granted');
+    const { consentStore } = await renderPage(
+      new InMemoryReportSettingsRepository(),
+      { trackingConsent },
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Stop tracking' }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Turn on tracking' }),
+    ).toBeInTheDocument();
+    expect(await trackingConsent.load()).toBe('declined');
+    expect(consentStore.view()).toEqual({
+      kind: 'answered',
+      choice: 'declined',
+    });
+  });
+
+  it('should ask for the consent again without granting it when the reader turns the tracking on', async () => {
+    const trackingConsent = new InMemoryTrackingConsentRepository('declined');
+    const { consentStore } = await renderPage(
+      new InMemoryReportSettingsRepository({ sendsParseReports: false }),
+      { trackingConsent },
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Turn on tracking' }),
+    );
+
+    await waitFor(() =>
+      expect(consentStore.view()).toEqual({
+        kind: 'asking',
+        reportSettings: { sendsParseReports: false },
+      }),
+    );
+    expect(await trackingConsent.load()).toBe('declined');
   });
 
   it('should suggest the new series of an ignored site again when the reader stops ignoring it', async () => {
@@ -87,19 +131,26 @@ describe('AboutPage', () => {
   });
 });
 
-const renderPage = (
+const renderPage = async (
   settingsRepository: InMemoryReportSettingsRepository,
   {
     openReviews = jest.fn(),
     ratePromptRepository = new InMemoryRatePromptRepository(),
     suggestionsRepository = new InMemorySeriesSuggestionsRepository(),
+    trackingConsent = new InMemoryTrackingConsentRepository('granted'),
   }: {
     openReviews?: () => void;
     ratePromptRepository?: InMemoryRatePromptRepository;
     suggestionsRepository?: InMemorySeriesSuggestionsRepository;
+    trackingConsent?: InMemoryTrackingConsentRepository;
   } = {},
-) =>
-  render(AboutPage, {
+) => {
+  const consentStore = new TrackingConsentStore();
+  const consent = await trackingConsent.load();
+  if (consent !== 'not-asked') {
+    consentStore.showAnswer(consent);
+  }
+  await render(AboutPage, {
     providers: [
       { provide: REPORT_SETTINGS_REPOSITORY, useValue: settingsRepository },
       {
@@ -122,5 +173,15 @@ const renderPage = (
           new FixedClock(),
         ),
       },
+      { provide: TrackingConsentStore, useValue: consentStore },
+      {
+        provide: DeclineTrackingConsentUseCase,
+        useValue: new DeclineTrackingConsentUseCase(
+          trackingConsent,
+          new FixedClock(),
+        ),
+      },
     ],
   });
+  return { consentStore };
+};

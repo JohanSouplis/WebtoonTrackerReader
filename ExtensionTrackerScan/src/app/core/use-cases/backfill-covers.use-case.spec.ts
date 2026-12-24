@@ -2,10 +2,12 @@ import { Cover, Thumbnail } from '../domain/cover';
 import { PageSignals } from '../domain/parsed-page';
 import { ScanSnapshot } from '../domain/scan-library';
 import { ScanTitle } from '../domain/scan-title';
+import { TrackingConsent } from '../domain/tracking-consent';
 import { FixedClock } from '../gateways/in-memory/fixed-clock.gateway';
 import { InMemoryCoverRepository } from '../gateways/in-memory/in-memory-cover-repository.gateway';
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import {
   ImageSize,
   InMemoryWeb,
@@ -260,6 +262,23 @@ describe('BackfillCoversUseCase', () => {
     expect(web.requests).toEqual([]);
     expect(await coverOf('Solo Leveling')).toBeUndefined();
   });
+
+  it.each(['not-asked', 'declined'] as const)(
+    'should contact no site for the covers when the tracking consent is %s',
+    async (consent) => {
+      const { backfillCovers, web, coverOf } = setUp({
+        scans: [aScan({ title: 'Solo Leveling', url: CHAPTER_URL })],
+        pages: [chapterPage({ metaImages: [COVER_URL] })],
+        images: { [COVER_URL]: PORTRAIT },
+        consent,
+      });
+
+      await backfillCovers.execute([ScanTitle.of('Solo Leveling')]);
+
+      expect(web.requests).toEqual([]);
+      expect(await coverOf('Solo Leveling')).toBeUndefined();
+    },
+  );
 });
 
 const NOW = new Date('2025-03-10T12:00:00Z');
@@ -306,11 +325,13 @@ const setUp = ({
   covers = {},
   pages = [],
   images = {},
+  consent = 'granted',
 }: {
   scans?: ScanSnapshot[];
   covers?: Record<string, Cover>;
   pages?: PageSignals[];
   images?: Readonly<Record<string, ImageSize>>;
+  consent?: TrackingConsent;
 }) => {
   const coverRepository = new InMemoryCoverRepository(covers);
   const web = new InMemoryWeb(
@@ -324,6 +345,7 @@ const setUp = ({
     coverOf: async (title: string) =>
       (await coverRepository.find([ScanTitle.of(title)])).get(title),
     backfillCovers: new BackfillCoversUseCase(
+      new InMemoryTrackingConsentRepository(consent),
       new InMemoryScanRepository(scans),
       coverRepository,
       web,

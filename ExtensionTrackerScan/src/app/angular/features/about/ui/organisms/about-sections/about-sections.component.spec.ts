@@ -9,7 +9,7 @@ describe('AboutSectionsComponent', () => {
     expect(
       screen.getByRole('region', { name: 'What gets tracked' }),
     ).toHaveTextContent(
-      'It reads your browser history every hour and every chapter page you open',
+      'While tracking is on, it reads your browser history at least once an hour, and the title, the address and part of the text, links and images of the pages you open.',
     );
   });
 
@@ -18,13 +18,56 @@ describe('AboutSectionsComponent', () => {
 
     const privacy = screen.getByRole('region', { name: 'Privacy' });
     expect(privacy).toHaveTextContent(
-      "the address and title of a page of a supported site it can't read",
+      "the full address and title of a page of a supported site it can't read, so the site can be fixed",
     );
     expect(privacy).toHaveTextContent(
       'its type and a short code, never its text',
     );
     expect(privacy).toHaveTextContent(
-      'diagnostics carry no page address and no series title',
+      'Counts and errors carry no page address, no series title',
+    );
+    expect(privacy).toHaveTextContent(
+      'The address you send in Request a site goes to the developer too',
+    );
+    expect(privacy).toHaveTextContent(
+      'These messages pass through a relay hosted by Vercel, which sees your IP address as any site does, and are kept in a private GitHub repository. The developer reads them with Claude, an AI assistant made by Anthropic.',
+    );
+  });
+
+  it('should say that the reading sites are contacted with the cookies of the reader', async () => {
+    await renderSections();
+
+    expect(screen.getByRole('region', { name: 'Privacy' })).toHaveTextContent(
+      'Scan Tracker loads pages and images from the reading sites and their image hosts, with your cookies for them.',
+    );
+  });
+
+  it.each([
+    { isTracking: true, status: 'on', action: 'Stop tracking' },
+    { isTracking: false, status: 'off', action: 'Turn on tracking' },
+  ])(
+    'should offer $action when the tracking is $status',
+    async ({ isTracking, status, action }) => {
+      const trackingToggled = jest.fn();
+      await renderSections({ trackingToggled }, { isTracking });
+
+      expect(screen.getByRole('region', { name: 'Privacy' })).toHaveTextContent(
+        `Tracking is ${status}.`,
+      );
+      await userEvent.click(screen.getByRole('button', { name: action }));
+
+      expect(trackingToggled).toHaveBeenCalledWith(!isTracking);
+    },
+  );
+
+  it('should link the privacy policy', async () => {
+    await renderSections();
+
+    expect(
+      screen.getByRole('link', { name: 'Privacy policy' }),
+    ).toHaveAttribute(
+      'href',
+      'https://github.com/JohanSouplis/WebtoonTrackerReader/blob/main/PRIVACY.md',
     );
   });
 
@@ -33,7 +76,7 @@ describe('AboutSectionsComponent', () => {
     await renderSections({ parseReportsToggled });
 
     await userEvent.click(
-      screen.getByRole('switch', { name: 'Send anonymous diagnostics' }),
+      screen.getByRole('switch', { name: 'Send diagnostics to the developer' }),
     );
 
     expect(parseReportsToggled).toHaveBeenCalledWith(false);
@@ -101,11 +144,12 @@ describe('AboutSectionsComponent', () => {
 
 const renderSections = (
   outputs: Record<string, jest.Mock> = {},
-  inputs: { ignoredSites?: readonly string[] } = {},
+  inputs: { ignoredSites?: readonly string[]; isTracking?: boolean } = {},
 ) =>
   render(AboutSectionsComponent, {
     inputs: {
       version: '1.2.1',
+      isTracking: true,
       sendsParseReports: true,
       ignoredSites: [],
       ...inputs,

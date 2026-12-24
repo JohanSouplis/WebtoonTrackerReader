@@ -1,7 +1,24 @@
+@let view = consentStore.view(); @switch (view.kind) { @case ('failed') {
+<main tabindex="-1" #main>
+  <app-tracking-notice problem="unknown" (acted)="loadConsent()" />
+</main>
+} @case ('asking') {
+<main tabindex="-1" #main>
+  <app-tracking-consent
+    [reportSettings]="view.reportSettings"
+    (agreed)="agree($event)"
+    (declined)="decline()"
+  />
+</main>
+} @case ('answered') {
 <button type="button" class="skip-link" (click)="skipToContent()">
   Skip to content
 </button>
 <app-nav-bar [selectedPath]="selectedPath()" (navigated)="select($event)" />
+@if (!consentStore.isTracking()) {
+<app-tracking-notice problem="off" (acted)="askForConsent()" />
+}
 <main tabindex="-1" #main>
   <router-outlet />
 </main>
+} }

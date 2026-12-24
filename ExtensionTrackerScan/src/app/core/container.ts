@@ -1,6 +1,7 @@
 import { Container } from 'inversify';
 
 import { ChromeBrowserHistory } from './gateways/chrome-browser-history.gateway';
+import { ChromeConsentScreen } from './gateways/chrome-consent-screen.gateway';
 import { ChromeNewChapterAlerts } from './gateways/chrome-new-chapter-alerts.gateway';
 import { ChromeCoverImages } from './gateways/chrome-cover-image.gateway';
 import { ChromeOffscreenPageReader } from './gateways/chrome-offscreen-page-reader.gateway';
@@ -12,6 +13,7 @@ import { ChromeStorageReportSettingsRepository } from './gateways/chrome-storage
 import { ChromeStorageScanRepository } from './gateways/chrome-storage-scan-repository.gateway';
 import { ChromeStorageSeriesSuggestionsRepository } from './gateways/chrome-storage-series-suggestions-repository.gateway';
 import { ChromeStorageTelemetryLog } from './gateways/chrome-storage-telemetry-log.gateway';
+import { ChromeStorageTrackingConsentRepository } from './gateways/chrome-storage-tracking-consent-repository.gateway';
 import { ChromeStorageWatchSettingsRepository } from './gateways/chrome-storage-watch-settings-repository.gateway';
 import { DiscordCrashReporter } from './gateways/discord-crash-reporter.gateway';
 import { DiscordTelemetry } from './gateways/discord-telemetry.gateway';
@@ -19,6 +21,7 @@ import { FetchWebPages } from './gateways/fetch-web-page.gateway';
 import { InProcessTelemetryRecorder } from './gateways/in-process-telemetry-recorder.gateway';
 import { SystemClock } from './gateways/system-clock.gateway';
 import { SystemTimer } from './gateways/system-timer.gateway';
+import { AskForTrackingConsentUseCase } from './use-cases/ask-for-tracking-consent.use-case';
 import { BackfillCoversUseCase } from './use-cases/backfill-covers.use-case';
 import { CheckNewChaptersUseCase } from './use-cases/check-new-chapters.use-case';
 import { ImportReadingHistoryUseCase } from './use-cases/import-reading-history.use-case';
@@ -35,6 +38,7 @@ container
   .toDynamicValue(
     () =>
       new RecordTelemetryUseCase(
+        new ChromeStorageTrackingConsentRepository(),
         new ChromeStorageReportSettingsRepository(),
         new ChromeStorageTelemetryLog(),
         new DiscordTelemetry(),
@@ -46,6 +50,7 @@ container
   .toDynamicValue(
     () =>
       new SendDailyDigestUseCase(
+        new ChromeStorageTrackingConsentRepository(),
         new ChromeStorageReportSettingsRepository(),
         new ChromeStorageTelemetryLog(),
         new DiscordTelemetry(),
@@ -61,6 +66,7 @@ container
   .toDynamicValue(
     () =>
       new RecordVisitedPageUseCase(
+        new ChromeStorageTrackingConsentRepository(),
         new ChromeStorageScanRepository(),
         new ChromeStorageSeriesSuggestionsRepository(),
         new DiscordCrashReporter(),
@@ -74,6 +80,7 @@ container
   .toDynamicValue(
     () =>
       new ImportReadingHistoryUseCase(
+        new ChromeStorageTrackingConsentRepository(),
         new ChromeBrowserHistory(new SystemClock()),
         new ChromeStorageScanRepository(),
         new ChromeStorageSeriesSuggestionsRepository(),
@@ -87,6 +94,7 @@ container
   .toDynamicValue(
     () =>
       new RecordCoverUseCase(
+        new ChromeStorageTrackingConsentRepository(),
         new ChromeStorageScanRepository(),
         new ChromeStorageCoverRepository(),
         new ChromeOffscreenPageReader(),
@@ -100,6 +108,7 @@ container
   .toDynamicValue(
     () =>
       new BackfillCoversUseCase(
+        new ChromeStorageTrackingConsentRepository(),
         new ChromeStorageScanRepository(),
         new ChromeStorageCoverRepository(),
         new ChromeOffscreenPageReader(),
@@ -114,6 +123,7 @@ container
   .toDynamicValue(
     () =>
       new CheckNewChaptersUseCase(
+        new ChromeStorageTrackingConsentRepository(),
         new ChromeStorageScanRepository(),
         new ChromeStorageChapterWatchRepository(),
         new ChromeStorageHostProfileRepository(),
@@ -142,6 +152,15 @@ container
       new RecordFirstUseUseCase(
         new ChromeStorageRatePromptRepository(),
         new SystemClock(),
+      ),
+  );
+container
+  .bind(AskForTrackingConsentUseCase)
+  .toDynamicValue(
+    () =>
+      new AskForTrackingConsentUseCase(
+        new ChromeStorageTrackingConsentRepository(),
+        new ChromeConsentScreen(),
       ),
   );
 

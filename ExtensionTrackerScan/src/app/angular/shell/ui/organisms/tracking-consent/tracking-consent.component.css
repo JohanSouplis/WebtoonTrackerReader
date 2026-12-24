@@ -1,0 +1,145 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+  max-height: 100%;
+  overflow-y: auto;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--app-line);
+  border-radius: 18px;
+  background: var(--app-surface);
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--app-accent), #ff8ab3);
+  color: var(--app-accent-ink);
+}
+
+.logo mat-icon.mat-icon {
+  font-size: 19px;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  gap: 12px;
+}
+
+li > mat-icon.mat-icon {
+  flex: none;
+  color: var(--app-accent);
+}
+
+li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+li:has(mat-slide-toggle) > mat-icon.mat-icon {
+  margin-top: 6px;
+}
+
+p {
+  color: var(--app-muted);
+  line-height: 1.5;
+}
+
+strong {
+  color: var(--app-text);
+}
+
+mat-slide-toggle {
+  --mat-switch-label-text-color: var(--app-text);
+  --mat-switch-label-text-font: inherit;
+  --mat-switch-label-text-weight: 700;
+  --mat-switch-label-text-size: 14px;
+}
+
+.promise {
+  color: var(--app-text);
+}
+
+a {
+  color: var(--app-accent);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button {
+  --mdc-filled-button-container-shape: 12px;
+  --mdc-filled-button-container-height: 42px;
+  --mdc-filled-button-container-color: var(--app-accent);
+  --mdc-filled-button-label-text-color: var(--app-accent-ink);
+  --mdc-filled-button-label-text-weight: 700;
+  --mdc-filled-button-label-text-size: 14px;
+  --mdc-filled-button-label-text-font: inherit;
+  --mat-filled-button-horizontal-padding: 16px;
+  --mdc-outlined-button-container-shape: 12px;
+  --mdc-outlined-button-container-height: 42px;
+  --mdc-outlined-button-outline-color: var(--app-field-line);
+  --mdc-outlined-button-label-text-color: var(--app-text);
+  --mdc-outlined-button-label-text-weight: 700;
+  --mdc-outlined-button-label-text-size: 14px;
+  --mdc-outlined-button-label-text-font: inherit;
+  --mat-outlined-button-horizontal-padding: 16px;
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  :host {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  ul {
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  mat-slide-toggle {
+    --mat-switch-label-text-size: 13px;
+  }
+}

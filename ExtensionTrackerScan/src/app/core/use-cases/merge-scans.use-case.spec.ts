@@ -14,6 +14,7 @@ import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memor
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { MergeScansUseCase } from './merge-scans.use-case';
 import { RecordVisitedPageUseCase } from './record-visited-page.use-case';
 import { aScan } from './scans.fixture';
@@ -274,6 +275,7 @@ const setUp = (
     watchRepository,
   );
   const recordVisitedPage = new RecordVisitedPageUseCase(
+    new InMemoryTrackingConsentRepository('granted'),
     scanRepository,
     new InMemorySeriesSuggestionsRepository(),
     new InMemoryCrashReporter(),

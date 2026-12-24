@@ -10,7 +10,7 @@ L'archive finale n'est pas encore refaite. Celle du 26/10, retirée du dépôt, 
 
 ## Ce qui reste à faire, dans l'ordre
 
-1. Fusionner la mise en règle de la confidentialité (accord et politique). Absente de `main` au 2026-12-24. Le relais des messages, lui, y est (`7d1365a`).
+1. Fusionner la mise en règle de la confidentialité (branche `claude/project-thread-na5ia4`) : écran d'accord avant toute collecte, [`PRIVACY.md`](PRIVACY.md), et les déclarations de la fiche dans [`docs/chrome-web-store.md`](docs/chrome-web-store.md).
 2. Refaire l'archive depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git l'ignore : la remettre à Johan, ne pas la committer.
 3. Johan fait les essais dans un vrai Chrome, puis envoie l'archive depuis son compte développeur. Lui seul peut publier.
 
@@ -22,7 +22,7 @@ L'archive finale n'est pas encore refaite. Celle du 26/10, retirée du dépôt, 
 - **Identité de série.** `SeriesKey`, alias, fusion au chargement, « Renommer » et « Fusionner avec… » dans la bibliothèque.
 - **Confirmation des nouvelles séries.** Sur un site non fiable, une nouvelle série attend la confirmation du lecteur. Un site devient fiable après 3 séries ajoutées sans correction ; 2 refus d'affilée l'ignorent.
 - **Nouveaux chapitres.** Vérification des favoris (« Follow ») dans le navigateur, sans serveur : flux RSS, page de la série, URL N+1 calibrée. Badge, notifications optionnelles.
-- **Couvertures** en miniatures locales, **demande de note** de l'extension, **diagnostics anonymes** vers le relais (résumé quotidien, erreurs dédoublonnées), **écran About**.
+- **Couvertures** en miniatures locales, **demande de note** de l'extension, **diagnostics** vers le relais (résumé quotidien, erreurs dédoublonnées), **écran About**.
 
 ## Chiffres mesurés
 
@@ -41,7 +41,7 @@ Conclusion de la boucle « viser 100 % » : des règles écrites à la main plaf
 1. **Finir le passage au relais des messages.** Il est en service : l'extension poste à un relais (`ExtensionTrackerScan/relay/`) qui ouvre une issue par message dans un dépôt GitHub privé, où Claude les lit chaque jour. Le jeton GitHub, dans Vercel, est à renouveler avant son expiration. Détails : [`relay/README.md`](ExtensionTrackerScan/relay/README.md).
    1. Publier la nouvelle version de l'extension.
    2. Supprimer les deux anciens webhooks Discord. Leurs adresses restent lisibles dans l'historique git et dans les versions déjà publiées : seule leur suppression les rend inutilisables.
-2. **Politique de confidentialité sur la fiche Chrome Web Store.** L'extension lit l'historique et envoie des diagnostics ; la fiche déclare aujourd'hui ne rien collecter.
+2. **Politique de confidentialité sur la fiche Chrome Web Store.** La fiche déclare aujourd'hui ne rien collecter, ce qui est faux. Les textes à coller et les cases à cocher : [`docs/chrome-web-store.md`](docs/chrome-web-store.md).
 3. Décisions déjà prises : nom du manifeste inchangé, diagnostics activés par défaut, badge conservé quand les vérifications sont sur Off, IA de Chrome non intégrée.
 
 ## Pistes suivantes

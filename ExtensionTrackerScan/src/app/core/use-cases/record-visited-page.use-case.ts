@@ -9,9 +9,11 @@ import { ReportSettingsRepository } from '../ports/report-settings-repository.po
 import { ScanRepository } from '../ports/scan-repository.port';
 import { SeriesSuggestionsRepository } from '../ports/series-suggestions-repository.port';
 import { TelemetryRecorderPort } from '../ports/telemetry-recorder.port';
+import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
 
 export class RecordVisitedPageUseCase {
   constructor(
+    private readonly trackingConsent: TrackingConsentRepository,
     private readonly scanRepository: ScanRepository,
     private readonly suggestionsRepository: SeriesSuggestionsRepository,
     private readonly crashReporter: CrashReporterPort,
@@ -21,6 +23,9 @@ export class RecordVisitedPageUseCase {
   ) {}
 
   async execute(page: PageSignals): Promise<void> {
+    if ((await this.trackingConsent.load()) !== 'granted') {
+      return;
+    }
     const parsedPage = parsePage(page, this.clock.now(), 'this-device');
     switch (parsedPage.kind) {
       case 'not-a-scan':

@@ -1,10 +1,11 @@
 <section aria-labelledby="about-tracking">
   <h2 id="about-tracking"><mat-icon>history</mat-icon>What gets tracked</h2>
   <p>
-    Scan Tracker remembers the last chapter you read of each series. It reads
-    your browser history every hour and every chapter page you open, so there is
-    nothing to add by hand: read a chapter on a supported site and the series
-    shows up in your library.
+    Scan Tracker remembers the last chapter you read of each series. While
+    tracking is on, it reads your browser history at least once an hour, and the
+    title, the address and part of the text, links and images of the pages you
+    open. There is nothing to add by hand: read a chapter on a supported site
+    and the series shows up in your library.
   </p>
   <p>
     Removing a series deletes it from your library. Reading it again adds it
@@ -50,14 +51,25 @@
 
 <section aria-labelledby="about-privacy">
   <h2 id="about-privacy"><mat-icon>shield</mat-icon>Privacy</h2>
+  <p>{{ tracking().status }}</p>
+  <button
+    mat-stroked-button
+    type="button"
+    class="tracking"
+    (click)="trackingToggled.emit(!isTracking())"
+  >
+    {{ tracking().action }}
+  </button>
   <p>
-    Your library stays in your browser. With diagnostics on, the extension sends
-    the developer:
+    Your library stays in this browser. To find covers and to check for new
+    chapters, Scan Tracker loads pages and images from the reading sites and
+    their image hosts, with your cookies for them.
   </p>
+  <p>With diagnostics on, Scan Tracker also sends the developer:</p>
   <ul class="diagnostics">
     <li>
-      the address and title of a page of a supported site it can't read, so the
-      site can be fixed;
+      the full address and title of a page of a supported site it can't read, so
+      the site can be fixed;
     </li>
     <li>
       once a day, counts: the names of the sites it checked for new chapters and
@@ -69,18 +81,31 @@
       an error the first time it happens in a day, five a day at most: where it
       happened, its type and a short code, never its text;
     </li>
-    <li>with each message, the extension version and the browser version.</li>
+    <li>
+      with the counts and the errors, the extension version and the browser
+      version.
+    </li>
   </ul>
   <p>
-    Except for the unreadable pages above, diagnostics carry no page address and
-    no series title, and none of them identifies your browser. A site you
-    request is sent to the developer too. Nothing else about you is sent.
+    Counts and errors carry no page address, no series title and no identifier
+    of you or your browser. The address you send in Request a site goes to the
+    developer too, even with tracking or diagnostics off. These messages pass
+    through a relay hosted by Vercel, which sees your IP address as any site
+    does, and are kept in a private GitHub repository. The developer reads them
+    with Claude, an AI assistant made by Anthropic.
   </p>
   <mat-slide-toggle
     [checked]="sendsParseReports()"
     (change)="parseReportsToggled.emit($event.checked)"
-    >Send anonymous diagnostics</mat-slide-toggle
+    >Send diagnostics to the developer</mat-slide-toggle
   >
+  <ul class="links">
+    <li>
+      <a [href]="privacyPolicyUrl" target="_blank" rel="noopener"
+        >Privacy policy</a
+      >
+    </li>
+  </ul>
 </section>
 
 <section aria-labelledby="about-feedback">

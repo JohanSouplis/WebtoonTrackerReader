@@ -9,9 +9,11 @@ import { CoverRepository } from '../ports/cover-repository.port';
 import { PageReaderPort } from '../ports/page-reader.port';
 import { ScanRepository } from '../ports/scan-repository.port';
 import { TelemetryRecorderPort } from '../ports/telemetry-recorder.port';
+import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
 
 export class RecordCoverUseCase {
   constructor(
+    private readonly trackingConsent: TrackingConsentRepository,
     private readonly scanRepository: ScanRepository,
     private readonly coverRepository: CoverRepository,
     private readonly pageReader: PageReaderPort,
@@ -21,6 +23,9 @@ export class RecordCoverUseCase {
   ) {}
 
   async execute(page: PageSignals): Promise<void> {
+    if ((await this.trackingConsent.load()) !== 'granted') {
+      return;
+    }
     const now = this.clock.now();
     const parsedPage = parsePage(page, now, 'this-device');
     if (parsedPage.kind !== 'reading') {
