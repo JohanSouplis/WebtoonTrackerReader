@@ -7,6 +7,12 @@ module.exports = {
       testMatch: ["<rootDir>/src/app/core/**/*.spec.ts"],
     },
     {
+      displayName: "entry-points",
+      preset: "ts-jest",
+      testEnvironment: "jsdom",
+      testMatch: ["<rootDir>/src/*.spec.ts"],
+    },
+    {
       displayName: "angular",
       preset: "jest-preset-angular",
       setupFilesAfterEnv: ["<rootDir>/src/test-setup.ts"],

@@ -1,4 +1,6 @@
 import { container } from './app/core/container';
+import { ChromeStorageTrackingConsentRepository } from './app/core/gateways/chrome-storage-tracking-consent-repository.gateway';
+import { AskForTrackingConsentUseCase } from './app/core/use-cases/ask-for-tracking-consent.use-case';
 import { BackfillCoversUseCase } from './app/core/use-cases/backfill-covers.use-case';
 import { CheckNewChaptersUseCase } from './app/core/use-cases/check-new-chapters.use-case';
 import { ImportReadingHistoryUseCase } from './app/core/use-cases/import-reading-history.use-case';
@@ -11,9 +13,8 @@ import { ShowNewChapterCountUseCase } from './app/core/use-cases/show-new-chapte
 import { parseCoverBackfillMessage } from './cover-backfill-message';
 import { watchNewChapters } from './new-chapters-alarm';
 import { parsePageSignals } from './page-signals-message';
+import { watchReadingHistory } from './reading-history-import';
 import { watchTelemetry } from './telemetry-alarm';
-
-const IMPORT_INTERVAL_MS = 3600000;
 
 watchTelemetry(
   container.get(RecordTelemetryUseCase),
@@ -21,13 +22,8 @@ watchTelemetry(
 );
 
 const recordVisitedPage = container.get(RecordVisitedPageUseCase);
-const importReadingHistory = container.get(ImportReadingHistoryUseCase);
 const recordCover = container.get(RecordCoverUseCase);
 const backfillCovers = container.get(BackfillCoversUseCase);
-
-const importHistory = (): void => {
-  void importReadingHistory.execute();
-};
 
 chrome.runtime.onMessage.addListener(
   (message: unknown, _sender, sendResponse) => {
@@ -48,13 +44,19 @@ chrome.runtime.onMessage.addListener(
 );
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
-  if (reason === chrome.runtime.OnInstalledReason.INSTALL) {
+  const { INSTALL, UPDATE } = chrome.runtime.OnInstalledReason;
+  if (reason === INSTALL) {
     void container.get(RecordFirstUseUseCase).execute();
+  }
+  if (reason === INSTALL || reason === UPDATE) {
+    void container.get(AskForTrackingConsentUseCase).execute();
   }
 });
 
-importHistory();
-setInterval(importHistory, IMPORT_INTERVAL_MS);
+watchReadingHistory(
+  container.get(ImportReadingHistoryUseCase),
+  new ChromeStorageTrackingConsentRepository(),
+);
 watchNewChapters(
   container.get(CheckNewChaptersUseCase),
   container.get(ShowNewChapterCountUseCase),
