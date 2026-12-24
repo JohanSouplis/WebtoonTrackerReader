@@ -49,11 +49,12 @@ export class RecordVisitedPageUseCase {
 ```
 src/
   background.ts            point d'entrée : écoute les événements Chrome, appelle les use-cases
-  content-script.ts        point d'entrée : envoie les PageSignals de la page au service worker
+  content-script.ts        point d'entrée : une fois le suivi accepté, envoie les PageSignals de la page au service worker
   offscreen.ts             point d'entrée : récupère une page et rend ses PageSignals au service worker
   page-signals-reader.ts   lit les PageSignals d'un Document, pour le content script et le document offscreen
   page-signals-message.ts  frontière : réduit le message du content script en PageSignals
   cover-backfill-message.ts frontière : la demande de la popup « cherche les couvertures de ces scans »
+  reading-history-import.ts l'import de l'historique : au réveil, toutes les heures et à chaque réponse au consentement
   new-chapters-alarm.ts    l'alarme de la veille des chapitres, et l'ouverture d'une notification cliquée
   telemetry-alarm.ts       l'alarme du résumé du jour, et les erreurs non rattrapées du service worker
   telemetry-message.ts     frontière : réduit le message d'erreur de la popup, de l'offscreen ou du content script
@@ -66,7 +67,7 @@ src/
                            cover.ts · cover-search.ts · series-page.ts · site.ts
                            chapter-watch.ts · chapter-check.ts · fetched-page.ts · report-settings.ts
                            rate-prompt.ts · telemetry.ts · scan-merge.ts
-                           series-suggestions.ts · reading-trust.ts
+                           series-suggestions.ts · reading-trust.ts · tracking-consent.ts
     use-cases/             record-visited-page.use-case.ts · import-reading-history.use-case.ts
                            delete-scan.use-case.ts · restore-scan.use-case.ts
                            rename-scan.use-case.ts · merge-scans.use-case.ts · unmerge-scans.use-case.ts
@@ -80,6 +81,8 @@ src/
                            record-telemetry.use-case.ts · send-daily-digest.use-case.ts
                            confirm-pending-series.use-case.ts · confirm-site-series.use-case.ts
                            dismiss-pending-series.use-case.ts · stop-ignoring-site.use-case.ts
+                           ask-for-tracking-consent.use-case.ts · grant-tracking-consent.use-case.ts
+                           decline-tracking-consent.use-case.ts
                                                                 (chacun avec son .spec.ts à côté)
     ports/                 scan-repository.port.ts · browser-history.port.ts · clock.port.ts
                            crash-reporter.port.ts · website-proposal.port.ts
@@ -90,6 +93,7 @@ src/
                            rate-prompt-repository.port.ts
                            telemetry.port.ts · telemetry-recorder.port.ts · telemetry-log-repository.port.ts
                            series-suggestions-repository.port.ts
+                           tracking-consent-repository.port.ts · consent-screen.port.ts
     gateways/              chrome-storage-scan-repository.gateway.ts · chrome-browser-history.gateway.ts
                            system-clock.gateway.ts · discord-crash-reporter.gateway.ts
                            discord-website-proposal.gateway.ts · chrome-storage-cover-repository.gateway.ts
@@ -105,6 +109,8 @@ src/
                            discord-telemetry.gateway.ts · chrome-storage-telemetry-log.gateway.ts
                            chrome-runtime-telemetry-recorder.gateway.ts · in-process-telemetry-recorder.gateway.ts
                            chrome-storage-series-suggestions-repository.gateway.ts
+                           chrome-storage-tracking-consent-repository.gateway.ts
+                           chrome-consent-screen.gateway.ts (ouvre index.html dans un onglet)
                            stored-reading-origin.ts (l'origine d'une lecture, dans les deux formats stockés)
       in-memory/           in-memory-scan-repository.gateway.ts · in-memory-browser-history.gateway.ts
                            fixed-clock.gateway.ts · in-memory-crash-reporter.gateway.ts
@@ -120,6 +126,7 @@ src/
                            in-memory-telemetry.gateway.ts · in-memory-telemetry-log.gateway.ts
                            in-memory-telemetry-recorder.gateway.ts
                            in-memory-series-suggestions-repository.gateway.ts · dev-series-suggestions.ts
+                           in-memory-tracking-consent-repository.gateway.ts · in-memory-consent-screen.gateway.ts
 ```
 
 Un dossier n'existe que s'il a du contenu. Le sous-dossier `src/` actuel (`core/src/domain`) disparaît avec la
@@ -150,6 +157,12 @@ chrome.runtime.onMessage.addListener((message: unknown) => {
 });
 ```
 
+`content-script.ts` ne lit rien de la page avant l'accord du lecteur. Il charge le consentement par son gateway, sans
+passer par `container.ts`, puis suit ses changements (`chrome.storage.onChanged`) : un accord donné dans un autre
+onglet démarre la lecture sans recharger la page, un retrait l'arrête. Un `load()` qui rejette ne démarre rien.
+Après une mise à jour de l'extension, l'ancien script reste dans les pages ouvertes avec un contexte invalidé
+(`chrome.runtime.id` absent) : il se tait, sans lever d'erreur.
+
 `content-script.ts` ne contient aucune règle. Il lit la page telle quelle (`document.title`, `location.href`,
 `og:title`, `og:site_name`, `canonical`, le premier `h1`, le fil d'Ariane, les nœuds JSON-LD, les options
 sélectionnées) et l'envoie. Il renvoie la page quand son titre change, car certains sites ne posent le titre du
@@ -169,6 +182,14 @@ chaque changement de titre. Une image reste si son texte alternatif ne nomme auc
 des titres de la page (`mayNameTheSeries`), un lien s'il reste sur le site et porte un texte (`isInsideSite`).
 Les doublons partent, puis 10 images et 50 liens au plus restent, ceux du fil d'Ariane d'abord. Le corpus de
 couvertures passe par la même réduction.
+
+`reading-history-import.ts` met les imports à la file : l'accord du lecteur réveille parfois le service worker, qui
+lance déjà un import. Deux imports en parallèle liraient le même registre et livreraient deux fois les mêmes visites.
+Chaque réponse au consentement lance un import, et le use-case décide seul s'il peut lire.
+
+Tous les écouteurs Chrome se posent au premier niveau de `background.ts`, de façon synchrone : Chrome ne rejoue
+l'événement qui a réveillé le service worker qu'à un écouteur déjà posé. Aucun n'attend le consentement, ce sont les
+use-cases qui le lisent.
 
 Une alarme (`chrome.alarms`, toutes les 30 minutes) lance la passe de la veille des chapitres
 (`CheckNewChaptersUseCase`). `new-chapters-alarm.ts` crée l'alarme si elle n'existe pas : la recréer à chaque
@@ -193,7 +214,8 @@ scan qu'elle supprime.
   La veille des chapitres suit la même règle : `watch:<SeriesKey>` pour un `ChapterWatch`, `host:<site>` pour un
   `HostProfile`, `watch-settings` pour la fréquence, `report-settings` pour le choix des rapports,
   `telemetry` pour le `TelemetryLog`, `series-suggestions` pour les `SeriesSuggestions`, `history-import` pour le registre de
-  l'import de l'historique. La demande de note vit sous `rate-prompt`, et le fait « le lecteur a
+  l'import de l'historique, `tracking-consent` pour la réponse au consentement (`choice`, `disclosureVersion`,
+  `answeredAt` en ISO). Une réponse absente ou mal formée se lit `not-asked`, jamais `granted`. La demande de note vit sous `rate-prompt`, et le fait « le lecteur a
   ouvert un nouveau chapitre signalé » sous `new-chapter-opened`, écrit sans rien relire.
 - **Le format stocké dans `chrome.storage.local` est un contrat public.** Les utilisateurs de la version
   publiée doivent relire leurs données après une mise à jour. Un changement de format ajoute la lecture de

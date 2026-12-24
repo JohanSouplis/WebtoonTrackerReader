@@ -45,12 +45,15 @@ src/app/angular/
   injection-tokens.ts                les InjectionToken des ports (SCAN_REPOSITORY, COVER_REPOSITORY...)
   shell/
     shell.providers.ts               la demande de note, les nouvelles séries à confirmer (la bibliothèque et About),
+                                     le consentement au suivi et le choix des rapports (l'amorçage et About),
                                      le recorder des diagnostics et l'ErrorHandler de l'application
     service/                         store-listing.port.ts
     gateways/                        chrome-store-listing.gateway.ts · in-memory-store-listing.gateway.ts
                                      telemetry-error-handler.gateway.ts (une erreur de la popup devient un diagnostic)
     ui/pages/app-shell/              app-shell.page.ts · .html · .css   (composant d'amorçage)
     ui/organisms/nav-bar/            nav-bar.component.ts · .html · .css   (barre de navigation)
+    ui/organisms/tracking-consent/   l'écran de consentement
+    ui/organisms/tracking-notice/    l'encart « Tracking is off », ou le consentement illisible et « Retry »
   design-system/
     atoms/      bell-toggle/ · monogram/ · cover/ · relative-date/ · qr-code/
     molecules/  search-field/ · banner/ · inline-edit/
@@ -77,7 +80,8 @@ src/app/angular/
       ui/
         pages/      about/           about.page.ts · .html · about.store.ts
         organisms/  about-sections/
-  shared/ui/                         organisms et templates partagés par 2 features ou plus
+  shared/ui/                         organisms, templates et stores partagés par 2 features ou plus
+    tracking-consent/                tracking-consent.store.ts (l'amorçage et About)
 ```
 
 - **Feature-first** : l'arbre annonce les onglets de l'extension, pas la technique.
@@ -85,6 +89,11 @@ src/app/angular/
   `add-website-pattern` n'a pas de `gateways/` : il lit la liste des sites vérifiés du core et écrit par
   `ProposeWebsiteUseCase`.
 - Le composant d'amorçage est traité comme une page : il injecte, il ne porte aucun markup métier.
+- **Rien ne s'affiche avant le consentement au suivi.** Le composant d'amorçage affiche une seule chose à la fois,
+  selon `TrackingConsentStore` : rien pendant le chargement, « Retry » si la lecture échoue, l'écran de consentement
+  sans navigation ni `<router-outlet>`, ou l'application. Sans `<router-outlet>`, aucune page ne se construit et
+  aucune ne lit ni ne déclenche rien. Après la réponse, l'application ouvre la page de l'adresse.
+- En développement (`ng serve`), le suivi est accepté d'office ; `?consent-not-asked` montre l'écran de consentement.
 
 ## Un composant, un dossier
 

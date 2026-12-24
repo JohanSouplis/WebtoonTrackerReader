@@ -12,6 +12,11 @@ Source canonique pour : la structure d'un use-case, ses ports, ses anti-patterns
 - Les ports arrivent par le constructeur, en `private readonly`. Jamais un gateway, jamais `container.get`.
 - **Une écriture est toujours un use-case**, même d'apparence triviale : supprimer un scan, le mettre en
   favori, le noter, proposer un site. C'est le seul endroit où vivent les invariants.
+- **Un use-case automatique lit d'abord le consentement au suivi.** Il part d'une page ouverte, d'une alarme ou de
+  l'ouverture de l'extension, sans que le lecteur l'ait demandé : la première ligne d'`execute()` lit
+  `TrackingConsentRepository` et s'arrête sans `granted`, avant tout autre port. Le garde est dans le use-case, pas
+  dans le point d'entrée : aucun nouvel appelant ne peut l'oublier ([`domain-model.md`](domain-model.md), « Le
+  consentement au suivi »).
 - **Une lecture n'a pas de use-case.** L'appelant lit le port directement (`scanRepository.load()`). Un
   use-case qui ne fait que retourner l'appel d'un port est une méthode passe-plat : supprime-le.
 - `execute()` retourne un résultat métier : le `snapshot()` de la bibliothèque après l'écriture, ou un

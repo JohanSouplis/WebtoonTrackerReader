@@ -14,6 +14,7 @@ déjà, complète-le au lieu d'en écrire un second.
 | Use-case | Jest pur, par `execute()`, traverse l'agrégat et les Value Objects | gateway in-memory selon la nature du port |
 | Gateway Chrome | Jest contre un faux `chrome.storage.local` en mémoire | aucun sous le gateway |
 | Gateway Discord | Jest, `fetch` remplacé par un enregistreur | aucun |
+| Point d'entrée (`src/*.ts`) | Jest en `jsdom` (projet `entry-points`), quand il porte un enchaînement : démarrer, arrêter, mettre à la file | `chrome.*` remplacé, use-cases et gateways réels ou in-memory |
 | Domaine (agrégat, Value Object, parser) | par le use-case qui l'utilise | aucun |
 
 ## Tests de use-case
@@ -30,6 +31,7 @@ déjà, complète-le au lieu d'en écrire un second.
     les appels, on assert sur la liste enregistrée. L'interaction est le contrat observable.
 - Le gateway in-memory reste fidèle au contrat du gateway réel : unicité par titre, rejet en cas d'erreur.
 - L'heure vient de `FixedClock`. Un test ne dépend jamais de l'heure réelle.
+- Un use-case automatique a un cas `not-asked` et un cas `declined` : aucun port n'est touché.
 - Couvre les cas limites et les échecs métier, pas seulement le cas nominal.
 
 ```ts
