@@ -1,16 +1,16 @@
-# Handoff : version 1.3.0 pour le Chrome Web Store (2026-12-24)
+# Handoff : version 1.3.1 pour le Chrome Web Store (2026-12-24)
 
 ## Où on en est
 
-Le Chrome Web Store affiche encore la 1.2.1. Tout le contenu de la 1.3.0 est prêt : relais des messages, accord et confidentialité, nouveau logo. La CI (`.github/workflows/ci.yml`) lance le build, Jest et les scénarios d'interface sur chaque pull request.
+Johan a envoyé la 1.3.0 en validation le 2026-12-24, sans le nouveau logo. La 1.3.1 ajoute le logo et la correction des lectures perdues quand plusieurs chapitres s'ouvrent en même temps. La CI (`.github/workflows/ci.yml`) lance le build, Jest et les scénarios d'interface sur chaque pull request.
 
 Vérifié le 2026-12-24 : build de production, 902 tests Jest, 51 scénarios d'interface. Dans un vrai Chromium, réseau simulé, avec l'archive construite : une bibliothèque de la 1.2.1 (chapitre, favori, note) est conservée, rien n'est suivi avant l'accord, et le suivi reprend après. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
 
-L'archive et les captures de la fiche ont été remises à Johan. Pour la refaire, depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
+L'archive 1.3.1 se construit une fois cette correction dans `main`, depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
 
 ## Ce qui reste à faire, dans l'ordre
 
-1. Johan envoie l'archive depuis son compte développeur, avec les déclarations de [`docs/chrome-web-store.md`](docs/chrome-web-store.md). Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
+1. Attendre la réponse de Google sur la 1.3.0, puis Johan envoie la 1.3.1 depuis son compte développeur, avec les déclarations de [`docs/chrome-web-store.md`](docs/chrome-web-store.md). Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
 2. Après la publication, supprimer les deux anciens webhooks Discord.
 
 ## Ce qui est livré sur `main`
