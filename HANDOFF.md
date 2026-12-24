@@ -10,7 +10,7 @@ Vérifié le 2026-12-24 : build de production, 792 tests Jest, 46 scénarios d'i
 
 ## Ce qui reste à faire, dans l'ordre
 
-1. Fusionner la protection des webhooks Discord. Absente de `main` au 2026-12-24.
+1. Fusionner la protection des accès Discord (pull request 1). Absente de `main` au 2026-12-24. Les messages de l'extension passeront par un relais vers un dépôt GitHub privé, et non plus vers Discord ; branchement en cours, à vérifier avant de refaire l'archive.
 2. Fusionner la mise en règle de la confidentialité (accord et politique). Absente de `main` au 2026-12-24.
 3. Refaire l'archive depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Vérifier qu'elle ne contient plus d'adresse de webhook : `unzip -p Extension_1.3.0.zip '*.js' | grep -c 'discord.com/api/webhooks'` doit afficher 0.
 4. Johan fait les essais dans un vrai Chrome, puis envoie l'archive depuis son compte développeur. Lui seul peut publier.
@@ -39,7 +39,7 @@ Conclusion de la boucle « viser 100 % » : des règles écrites à la main plaf
 
 ## Ce qu'on attend de Johan, avant la publication
 
-1. **Régénérer les deux webhooks Discord.** Leurs jetons sont publics dans l'historique du dépôt et dans les versions publiées. Ne pas remettre les nouvelles adresses dans le code de l'extension : elles y redeviendraient publiques. Suivre la solution retenue par le travail « protection des webhooks ».
+1. **Supprimer les deux anciens webhooks Discord.** Leurs jetons sont publics dans l'historique du dépôt et dans les versions publiées. Pas de nouveau webhook à créer : voir l'étape 1 ci-dessus. Tant que la 1.3.0 n'est pas publiée, la 1.2.1 installée chez les lecteurs perd ses envois dès la suppression.
 2. **Politique de confidentialité sur la fiche Chrome Web Store.** L'extension lit l'historique et envoie des diagnostics ; la fiche déclare aujourd'hui ne rien collecter.
 3. Décisions déjà prises : nom du manifeste inchangé, diagnostics activés par défaut, badge conservé quand les vérifications sont sur Off, IA de Chrome non intégrée.
 
