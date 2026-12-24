@@ -2,8 +2,8 @@ import { DailyDigest, TelemetryReport } from '../domain/telemetry';
 import { DiscordTelemetry } from './discord-telemetry.gateway';
 
 describe('DiscordTelemetry', () => {
-  it('should post a daily digest as one embed to the crash report webhook', async () => {
-    const requests = useWebhookAnswering(new Response(null, { status: 204 }));
+  it('should post a daily digest as one embed to the crash report relay', async () => {
+    const requests = useRelayAnswering(new Response(null, { status: 204 }));
 
     const result = await new DiscordTelemetry(INSTALL).send({
       kind: 'daily-digest',
@@ -12,7 +12,7 @@ describe('DiscordTelemetry', () => {
 
     expect(result).toEqual({ kind: 'sent' });
     expect(requests.map(({ url }) => url)).toEqual([
-      'https://discord.com/api/webhooks/1336426162653757450/wYGF0H04jEF0Z55H7xLhYV7dKrPLlDhXIMCwj0q21vx1Vhj2o8qUBHSt9DbyrsIMQ_ZH',
+      expect.stringMatching(/^https:\/\/[^/]+\/api\/reports$/),
     ]);
     expect(requests[0]?.init).toMatchObject({
       method: 'POST',
@@ -69,7 +69,7 @@ describe('DiscordTelemetry', () => {
   });
 
   it('should post an error report with its name, hash and place only', async () => {
-    const requests = useWebhookAnswering(new Response(null, { status: 204 }));
+    const requests = useRelayAnswering(new Response(null, { status: 204 }));
 
     await new DiscordTelemetry(INSTALL).send({
       kind: 'error-report',
@@ -102,7 +102,7 @@ describe('DiscordTelemetry', () => {
   });
 
   it('should keep the largest digest within the Discord embed limits', async () => {
-    const requests = useWebhookAnswering(new Response(null, { status: 204 }));
+    const requests = useRelayAnswering(new Response(null, { status: 204 }));
     const longHost = (index: number) =>
       `${String(index).padStart(2, '0')}${'a'.repeat(60)}.${'b'.repeat(60)}.${'c'.repeat(60)}.${'d'.repeat(60)}.com`;
     const outcomes = ['new', 'up-to-date', 'unsupported', 'failing'].map(
@@ -152,7 +152,7 @@ describe('DiscordTelemetry', () => {
   });
 
   it('should answer the delay Discord asks for when it rate limits', async () => {
-    useWebhookAnswering(
+    useRelayAnswering(
       new Response(JSON.stringify({ retry_after: 2.5, global: false }), {
         status: 429,
       }),
@@ -164,7 +164,7 @@ describe('DiscordTelemetry', () => {
   });
 
   it('should read the delay from the Retry-After header when the body has none', async () => {
-    useWebhookAnswering(
+    useRelayAnswering(
       new Response('slow down', {
         status: 429,
         headers: { 'Retry-After': '7' },
@@ -176,8 +176,8 @@ describe('DiscordTelemetry', () => {
     expect(result).toEqual({ kind: 'rate-limited', retryAfterMs: 7000 });
   });
 
-  it('should answer failed when the webhook answers an error', async () => {
-    useWebhookAnswering(new Response(null, { status: 404 }));
+  it('should answer failed when the relay answers an error', async () => {
+    useRelayAnswering(new Response(null, { status: 404 }));
 
     const result = await new DiscordTelemetry(INSTALL).send(ERROR_REPORT);
 
@@ -185,7 +185,7 @@ describe('DiscordTelemetry', () => {
   });
 
   it('should answer failed without rejecting when the request cannot be made', async () => {
-    useWebhookFailing(new TypeError('Failed to fetch'));
+    useRelayFailing(new TypeError('Failed to fetch'));
     const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     const result = await new DiscordTelemetry(INSTALL).send(ERROR_REPORT);
@@ -195,7 +195,7 @@ describe('DiscordTelemetry', () => {
   });
 
   it('should send nothing while the browser is offline', async () => {
-    const requests = useWebhookAnswering(new Response(null, { status: 204 }));
+    const requests = useRelayAnswering(new Response(null, { status: 204 }));
     Object.defineProperty(globalThis.navigator, 'onLine', {
       configurable: true,
       value: false,
@@ -296,7 +296,7 @@ type SentBody = {
   }[];
 };
 
-const useWebhookAnswering = (response: Response) => {
+const useRelayAnswering = (response: Response) => {
   const requests: { url: unknown; init: RequestInit; body: SentBody }[] = [];
   Object.defineProperty(globalThis, 'fetch', {
     configurable: true,
@@ -308,7 +308,7 @@ const useWebhookAnswering = (response: Response) => {
   return requests;
 };
 
-const useWebhookFailing = (error: Error) => {
+const useRelayFailing = (error: Error) => {
   Object.defineProperty(globalThis, 'fetch', {
     configurable: true,
     value: async () => {

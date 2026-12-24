@@ -1,8 +1,8 @@
 import { DiscordWebsiteProposal } from './discord-website-proposal.gateway';
 
 describe('DiscordWebsiteProposal', () => {
-  it('should post the proposed website to the proposal webhook', async () => {
-    const requests = useWebhookAnswering({
+  it('should post the proposed website to the proposal relay', async () => {
+    const requests = useRelayAnswering({
       ok: true,
       status: 200,
       statusText: 'OK',
@@ -12,7 +12,7 @@ describe('DiscordWebsiteProposal', () => {
 
     expect(requests).toEqual([
       {
-        url: expect.stringMatching(/^https:\/\/discord\.com\/api\/webhooks\//),
+        url: expect.stringMatching(/^https:\/\/[^/]+\/api\/proposals$/),
         init: {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -24,16 +24,16 @@ describe('DiscordWebsiteProposal', () => {
     ]);
   });
 
-  it('should reject when the webhook answers an error', async () => {
-    useWebhookAnswering({ ok: false, status: 500, statusText: 'Server Error' });
+  it('should reject when the relay answers an error', async () => {
+    useRelayAnswering({ ok: false, status: 500, statusText: 'Server Error' });
 
     await expect(
       new DiscordWebsiteProposal().propose('example-scans.com'),
-    ).rejects.toThrow('The proposal webhook answered HTTP 500');
+    ).rejects.toThrow('The proposal relay answered HTTP 500');
   });
 });
 
-const useWebhookAnswering = (
+const useRelayAnswering = (
   response: Pick<Response, 'ok' | 'status' | 'statusText'>,
 ) => {
   const requests: { url: unknown; init: unknown }[] = [];
