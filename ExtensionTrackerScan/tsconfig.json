@@ -23,11 +23,6 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["chrome", "node", "jest", "mocha", "inversify"]
   },
-  "tsc-alias": {
-    "resolveFullPaths": true,
-    "resolveJsonModule": true,
-    "verbose": false
-  },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "src/main.ts"],
   "angularCompilerOptions": {
