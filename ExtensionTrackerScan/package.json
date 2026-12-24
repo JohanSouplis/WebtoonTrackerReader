@@ -27,7 +27,6 @@
     "@angular/forms": "^22.3.4",
     "@angular/material": "^22.3.5",
     "@angular/platform-browser": "^22.3.4",
-    "@angular/platform-browser-dynamic": "^22.3.4",
     "@angular/router": "^22.3.4",
     "inversify": "^6.2.1",
     "qrcode-generator": "2.0.4",
@@ -37,7 +36,7 @@
     "zone.js": "~0.16.4"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^22.3.2",
+    "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "@playwright/test": "1.56.1",
