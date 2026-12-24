@@ -8,6 +8,7 @@ import { InMemoryTelemetryRecorder } from './app/core/gateways/in-memory/in-memo
 import { InMemoryTrackingConsentRepository } from './app/core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { HistoryVisit } from './app/core/ports/browser-history.port';
 import { ImportReadingHistoryUseCase } from './app/core/use-cases/import-reading-history.use-case';
+import { LibraryWriteQueue } from './library-write-queue';
 import { watchReadingHistory } from './reading-history-import';
 
 describe('watchReadingHistory', () => {
@@ -100,6 +101,7 @@ const wakeServiceWorker = async (
       new InMemoryTelemetryRecorder(),
     ),
     trackingConsent,
+    new LibraryWriteQueue(),
   );
   await jest.advanceTimersByTimeAsync(0);
   return {
