@@ -81,3 +81,23 @@ export const sessionEnded =
           syncsSince: stored.syncsSince,
         }
       : stored;
+
+export const accountConnected =
+  (grant: ListGrant, now: Date): AccountChange =>
+  (stored) => ({
+    kind: 'connected',
+    session: sessionOf(grant, now),
+    syncsSince: stored?.syncsSince ?? now,
+  });
+
+export const connectionMissed =
+  (cause: ConnectionFailure): AccountChange =>
+  (stored) =>
+    stored?.kind === 'connected'
+      ? stored
+      : { kind: 'interrupted', cause, syncsSince: stored?.syncsSince };
+
+export const wholeLibraryWanted: AccountChange = (stored) =>
+  stored?.kind === 'connected'
+    ? { ...stored, syncsSince: WHOLE_LIBRARY }
+    : stored;
