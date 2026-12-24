@@ -11,7 +11,8 @@ import {
   afterSearch,
   firstStep,
   LIST_REQUEST_SPACING,
-  seriesToSync,
+  seriesDue,
+  seriesOfOnePass,
 } from '../domain/list-sync';
 import { ReadingList } from '../domain/reading-lists';
 import { ScanTitle } from '../domain/scan-title';
@@ -75,7 +76,9 @@ export class SyncReadingListsUseCase {
           (await this.trackingConsent.load()) === 'granted' &&
           usesSession((await this.accountRepository.load()).get(list), session);
         const links = await this.linkRepository.find(list, titles);
-        const due = seriesToSync(scans, links, account.syncsSince, now);
+        const due = seriesOfOnePass(
+          seriesDue(scans, links, account.syncsSince, now),
+        );
         for (const series of due) {
           let step = firstStep(series);
           while (step.kind !== 'settled' && step.kind !== 'interrupted') {

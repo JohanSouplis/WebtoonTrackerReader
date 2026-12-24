@@ -1,24 +1,48 @@
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { ListAccount } from '../../../../../../core/domain/list-account';
+import {
+  ReadingList,
+  READING_LISTS,
+} from '../../../../../../core/domain/reading-lists';
 import { FixedClock } from '../../../../../../core/gateways/in-memory/fixed-clock.gateway';
+import { InMemoryListAccountRepository } from '../../../../../../core/gateways/in-memory/in-memory-list-account-repository.gateway';
+import { InMemoryListAuthorization } from '../../../../../../core/gateways/in-memory/in-memory-list-authorization.gateway';
 import { InMemoryRatePromptRepository } from '../../../../../../core/gateways/in-memory/in-memory-rate-prompt-repository.gateway';
 import { InMemoryReportSettingsRepository } from '../../../../../../core/gateways/in-memory/in-memory-report-settings-repository.gateway';
+import { InMemoryScanRepository } from '../../../../../../core/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemorySeriesLinkRepository } from '../../../../../../core/gateways/in-memory/in-memory-series-link-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../../../../../../core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTrackingConsentRepository } from '../../../../../../core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
 import { ChangeParseReportsUseCase } from '../../../../../../core/use-cases/change-parse-reports.use-case';
+import { ConnectReadingListUseCase } from '../../../../../../core/use-cases/connect-reading-list.use-case';
 import { DeclineTrackingConsentUseCase } from '../../../../../../core/use-cases/decline-tracking-consent.use-case';
+import { DisconnectReadingListUseCase } from '../../../../../../core/use-cases/disconnect-reading-list.use-case';
 import {
   hostTrust,
   waiting,
 } from '../../../../../../core/use-cases/pending-series.fixture';
+import {
+  aConnectedAccount,
+  CONNECTED_AT,
+} from '../../../../../../core/use-cases/reading-lists.fixture';
+import { aScan } from '../../../../../../core/use-cases/scans.fixture';
+import { SendWholeLibraryUseCase } from '../../../../../../core/use-cases/send-whole-library.use-case';
 import { StopIgnoringSiteUseCase } from '../../../../../../core/use-cases/stop-ignoring-site.use-case';
 import {
+  CLOCK,
+  LIST_ACCOUNT_REPOSITORY,
+  OFFERED_READING_LISTS,
+  READING_LIST_SYNC,
   REPORT_SETTINGS_REPOSITORY,
+  SCAN_REPOSITORY,
+  SERIES_LINK_REPOSITORY,
   SERIES_SUGGESTIONS_REPOSITORY,
   STORE_LISTING,
 } from '../../../../../injection-tokens';
 import { TrackingConsentStore } from '../../../../../shared/ui/tracking-consent/tracking-consent.store';
+import { InMemoryReadingListSync } from '../../../gateways/in-memory-reading-list-sync.gateway';
 import { AboutPage } from './about.page';
 
 describe('AboutPage', () => {
@@ -129,16 +153,69 @@ describe('AboutPage', () => {
 
     await waitFor(() => expect(statesWhenOpened).toEqual([{ kind: 'rated' }]));
   });
+
+  it('should connect then disconnect the account of a reading list', async () => {
+    const { listAccounts } = await renderPage();
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Connect AniList' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Disconnect AniList' }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Connect AniList' }),
+    ).toBeInTheDocument();
+    expect((await listAccounts.load()).size).toBe(0);
+  });
+
+  it('should show what is synced and send the rest of the library when the reader asks for it', async () => {
+    await renderPage(undefined, {
+      accounts: [['anilist', aConnectedAccount()]],
+    });
+
+    expect(await screen.findByText('1 series synced.')).toBeInTheDocument();
+    expect(screen.getByText('1 series not found')).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Send my whole library to AniList',
+      }),
+    );
+
+    expect(
+      await screen.findByText('1 series synced, 1 to send.'),
+    ).toBeInTheDocument();
+  });
+
+  it('should show no reading list while none is offered', async () => {
+    await renderPage(undefined, {
+      offered: [],
+      accounts: [['anilist', aConnectedAccount()]],
+    });
+
+    expect(
+      screen.queryByText(/your list there follows the chapters/),
+    ).not.toBeInTheDocument();
+  });
 });
 
+const AFTER_CONNECTION = new Date(CONNECTED_AT.getTime() + 1000);
+
+const BEFORE_CONNECTION = new Date(CONNECTED_AT.getTime() - 1000);
+
 const renderPage = async (
-  settingsRepository: InMemoryReportSettingsRepository,
+  settingsRepository = new InMemoryReportSettingsRepository(),
   {
+    offered = READING_LISTS,
+    accounts = [],
     openReviews = jest.fn(),
     ratePromptRepository = new InMemoryRatePromptRepository(),
     suggestionsRepository = new InMemorySeriesSuggestionsRepository(),
     trackingConsent = new InMemoryTrackingConsentRepository('granted'),
   }: {
+    offered?: typeof READING_LISTS;
+    accounts?: [ReadingList, ListAccount][];
     openReviews?: () => void;
     ratePromptRepository?: InMemoryRatePromptRepository;
     suggestionsRepository?: InMemorySeriesSuggestionsRepository;
@@ -150,8 +227,41 @@ const renderPage = async (
   if (consent !== 'not-asked') {
     consentStore.showAnswer(consent);
   }
+  const clock = new FixedClock(AFTER_CONNECTION);
+  const listAccounts = new InMemoryListAccountRepository(new Map(accounts));
+  const seriesLinks = new InMemorySeriesLinkRepository({
+    anilist: {
+      Synced: { kind: 'linked', mediaId: 1, settledChapter: 10 },
+      'Not there': { kind: 'not-found', triedAt: AFTER_CONNECTION },
+    },
+  });
   await render(AboutPage, {
     providers: [
+      { provide: CLOCK, useValue: clock },
+      { provide: OFFERED_READING_LISTS, useValue: offered },
+      { provide: LIST_ACCOUNT_REPOSITORY, useValue: listAccounts },
+      { provide: SERIES_LINK_REPOSITORY, useValue: seriesLinks },
+      {
+        provide: SCAN_REPOSITORY,
+        useValue: new InMemoryScanRepository([
+          aScan({ title: 'Synced', chapter: 10, readAt: AFTER_CONNECTION }),
+          aScan({ title: 'Not there', readAt: AFTER_CONNECTION }),
+          aScan({ title: 'Read before', readAt: BEFORE_CONNECTION }),
+        ]),
+      },
+      {
+        provide: READING_LIST_SYNC,
+        useValue: new InMemoryReadingListSync(
+          new ConnectReadingListUseCase(
+            new Map([['anilist', new InMemoryListAuthorization()]]),
+            listAccounts,
+            seriesLinks,
+            clock,
+          ),
+          new DisconnectReadingListUseCase(listAccounts, seriesLinks),
+          new SendWholeLibraryUseCase(listAccounts),
+        ),
+      },
       { provide: REPORT_SETTINGS_REPOSITORY, useValue: settingsRepository },
       {
         provide: SERIES_SUGGESTIONS_REPOSITORY,
@@ -183,5 +293,5 @@ const renderPage = async (
       },
     ],
   });
-  return { consentStore };
+  return { consentStore, listAccounts };
 };

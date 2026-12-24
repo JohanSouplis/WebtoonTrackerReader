@@ -1,0 +1,102 @@
+<section aria-labelledby="about-reading-lists">
+  <h2 id="about-reading-lists">
+    <mat-icon>playlist_add</mat-icon>{{ heading() }}
+  </h2>
+  <p>
+    Connect your account and your list there follows the chapters you read here.
+    Scan Tracker never lowers your progress there, and changes nothing in your
+    library.
+  </p>
+  @if (!isTracking()) {
+    <p>Tracking is off, so nothing is sent.</p>
+  }
+  @for (list of lists(); track list.id) {
+    <div
+      class="list"
+      role="group"
+      attr.aria-labelledby="reading-list-{{ list.id }}"
+    >
+      <h3 id="reading-list-{{ list.id }}" tabindex="-1" #name>
+        {{ list.name }}
+      </h3>
+      <p role="status">
+        {{ list.kind === "connected" ? "Connected." : list.status }}
+      </p>
+      @switch (list.kind) {
+        @case ("connected") {
+          <p>{{ list.progress }}</p>
+          @if (list.notFoundTitles.length > 0) {
+            <details>
+              <summary>
+                {{ list.notFoundTitles.length }} series not found
+              </summary>
+              <p>
+                Rename one in your library to the title {{ list.name }} uses,
+                and Scan Tracker looks for it again.
+              </p>
+              <ul aria-label="Series not found">
+                @for (title of list.notFoundTitles; track title) {
+                  <li>{{ title }}</li>
+                }
+              </ul>
+            </details>
+          }
+          @if (!list.sendsWholeLibrary) {
+            <p>
+              Only chapters read since you connected are sent. You can send the
+              rest of your library too.
+            </p>
+          }
+        }
+        @case ("to-reconnect") {
+          <p>Reconnect to send the chapters you read in the meantime.</p>
+        }
+        @default {
+          <p>
+            Once connected, Scan Tracker sends {{ list.name }} the title of each
+            series you read from now on, to find it there, then the number of
+            the chapter.
+          </p>
+        }
+      }
+      <div class="actions">
+        <button
+          type="button"
+          [class.quiet]="list.kind === 'connected'"
+          (click)="toggleConnection(list)"
+        >
+          @switch (list.kind) {
+            @case ("connected") {
+              Disconnect
+            }
+            @case ("to-reconnect") {
+              Reconnect
+            }
+            @default {
+              Connect
+            }
+          }
+          {{ list.name }}
+        </button>
+        @if (list.kind === "to-reconnect") {
+          <button
+            type="button"
+            class="quiet"
+            (click)="disconnectRequested.emit(list.id)"
+          >
+            Disconnect {{ list.name }}
+          </button>
+        }
+        @if (list.kind === "connected" && !list.sendsWholeLibrary) {
+          <button
+            type="button"
+            attr.aria-label="Send my whole library to {{ list.name }}"
+            (click)="requestWholeLibrary(list.id, name)"
+          >
+            Send my whole library
+          </button>
+        }
+      </div>
+    </div>
+  }
+</section>

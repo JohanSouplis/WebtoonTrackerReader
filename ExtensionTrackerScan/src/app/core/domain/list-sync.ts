@@ -69,7 +69,7 @@ const isDue = (
   }
 };
 
-export const seriesToSync = (
+export const seriesDue = (
   scans: readonly ScanSnapshot[],
   links: SeriesLinks,
   syncsSince: Date,
@@ -85,7 +85,10 @@ export const seriesToSync = (
     .filter(
       ({ chapter, readAt, link }) =>
         chapter >= 1 && readAt >= syncsSince && isDue(link, chapter, now),
-    )
+    );
+
+export const seriesOfOnePass = (due: readonly SeriesToSync[]): SeriesToSync[] =>
+  [...due]
     .sort((a, b) => b.readAt.getTime() - a.readAt.getTime())
     .slice(0, SERIES_PER_PASS);
 
