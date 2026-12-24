@@ -7,9 +7,11 @@ import { ClockPort } from '../ports/clock.port';
 import { ReportSettingsRepository } from '../ports/report-settings-repository.port';
 import { TelemetryLogRepository } from '../ports/telemetry-log-repository.port';
 import { TelemetryPort } from '../ports/telemetry.port';
+import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
 
 export class RecordTelemetryUseCase {
   constructor(
+    private readonly trackingConsent: TrackingConsentRepository,
     private readonly reportSettings: ReportSettingsRepository,
     private readonly telemetryLog: TelemetryLogRepository,
     private readonly telemetry: TelemetryPort,
@@ -17,6 +19,9 @@ export class RecordTelemetryUseCase {
   ) {}
 
   async execute(event: TelemetryEvent): Promise<void> {
+    if ((await this.trackingConsent.load()) !== 'granted') {
+      return;
+    }
     if (!(await this.reportSettings.load()).sendsParseReports) {
       return;
     }

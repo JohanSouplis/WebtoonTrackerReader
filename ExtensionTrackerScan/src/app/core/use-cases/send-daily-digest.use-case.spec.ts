@@ -5,10 +5,12 @@ import {
   TelemetryLog,
   TelemetryReport,
 } from '../domain/telemetry';
+import { answerDisclosure } from '../domain/tracking-consent';
 import { FixedClock } from '../gateways/in-memory/fixed-clock.gateway';
 import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemoryTelemetryLog } from '../gateways/in-memory/in-memory-telemetry-log.gateway';
 import { InMemoryTelemetry } from '../gateways/in-memory/in-memory-telemetry.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { RecordTelemetryUseCase } from './record-telemetry.use-case';
 import { SendDailyDigestUseCase } from './send-daily-digest.use-case';
 
@@ -292,6 +294,22 @@ describe('SendDailyDigestUseCase', () => {
 
     expect(telemetry.sentReports).toEqual([]);
   });
+
+  it('should send nothing and forget the counts when the reader stopped tracking', async () => {
+    const { telemetry, trackingConsent, recordAt, sendDigestAt } = aTelemetry();
+    await recordAt('2026-10-22T10:00:00Z', check('toonily.com', 'up-to-date'));
+    await trackingConsent.save(
+      answerDisclosure('declined', new Date('2026-10-22T11:00:00Z')),
+    );
+
+    await sendDigestAt('2026-10-23T00:10:00Z');
+    await trackingConsent.save(
+      answerDisclosure('granted', new Date('2026-10-23T01:00:00Z')),
+    );
+    await sendDigestAt('2026-10-23T01:10:00Z');
+
+    expect(telemetry.sentReports).toEqual([]);
+  });
 });
 
 const check = (
@@ -316,10 +334,12 @@ const aTelemetry = ({
   answers?: SendResult[];
   log?: TelemetryLog;
 } = {}) => {
+  const trackingConsent = new InMemoryTrackingConsentRepository('granted');
   const telemetryLog = new InMemoryTelemetryLog(log);
   const telemetry = new InMemoryTelemetry(answers);
   const recordAt = (at: string, event: TelemetryEvent) =>
     new RecordTelemetryUseCase(
+      trackingConsent,
       settings,
       telemetryLog,
       new InMemoryTelemetry(),
@@ -327,6 +347,7 @@ const aTelemetry = ({
     ).execute(event);
   const sendDigestAt = (at: string) =>
     new SendDailyDigestUseCase(
+      trackingConsent,
       settings,
       telemetryLog,
       telemetry,
@@ -336,5 +357,5 @@ const aTelemetry = ({
     telemetry.sentReports.flatMap((report: TelemetryReport) =>
       report.kind === 'daily-digest' ? [report.digest] : [],
     );
-  return { telemetry, digests, recordAt, sendDigestAt };
+  return { telemetry, trackingConsent, digests, recordAt, sendDigestAt };
 };

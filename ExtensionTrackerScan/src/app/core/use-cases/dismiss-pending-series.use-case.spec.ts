@@ -9,6 +9,7 @@ import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memor
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { ConfirmPendingSeriesUseCase } from './confirm-pending-series.use-case';
 import { DismissPendingSeriesUseCase } from './dismiss-pending-series.use-case';
 import {
@@ -144,6 +145,7 @@ const setUp = (suggestions: SeriesSuggestionsSnapshot) => {
     confirm: (title: string) =>
       confirmPendingSeries.execute(refOf(title), { kind: 'as-detected' }),
     recordVisitedPage: new RecordVisitedPageUseCase(
+      new InMemoryTrackingConsentRepository('granted'),
       scanRepository,
       suggestionsRepository,
       new InMemoryCrashReporter(),

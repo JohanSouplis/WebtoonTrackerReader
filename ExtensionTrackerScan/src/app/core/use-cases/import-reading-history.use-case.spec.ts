@@ -1,4 +1,5 @@
 import { ScanSnapshot } from '../domain/scan-library';
+import { answerDisclosure, TrackingConsent } from '../domain/tracking-consent';
 import {
   InMemoryBrowserHistory,
   SyncedVisit,
@@ -8,6 +9,7 @@ import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memor
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { ImportReadingHistoryUseCase } from './import-reading-history.use-case';
 import { pendingSeries, uncertainPage } from './pending-series.fixture';
 import { aScan } from './scans.fixture';
@@ -228,6 +230,43 @@ describe('ImportReadingHistoryUseCase', () => {
 
     expect(crashReporter.reportedPages).toEqual([]);
   });
+
+  it.each(['not-asked', 'declined'] as const)(
+    'should leave the history unread while the tracking consent is %s, then import all of it once granted',
+    async (consent) => {
+      const {
+        importReadingHistory,
+        scans,
+        crashReporter,
+        telemetry,
+        trackingConsent,
+      } = setUp(
+        [
+          visit('Overgeared Chapter 266 - Manganato', MANGANATO_URL, LATER),
+          visit(
+            'Lore Olympus | WEBTOON',
+            'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+            LATER,
+          ),
+        ],
+        [aScan({ title: 'Overgeared', chapter: 1 })],
+        new InMemoryReportSettingsRepository(),
+        consent,
+      );
+
+      await importReadingHistory.execute();
+
+      expect(await scans()).toMatchObject([{ chapter: 1 }]);
+      expect(crashReporter.reportedPages).toEqual([]);
+      expect(telemetry.recordedEvents).toEqual([]);
+
+      await trackingConsent.save(answerDisclosure('granted', LATER));
+      await importReadingHistory.execute();
+
+      expect(await scans()).toMatchObject([{ chapter: 266 }]);
+      expect(crashReporter.reportedPages).toHaveLength(1);
+    },
+  );
 });
 
 const EARLIER = new Date('2025-03-01T10:00:00Z');
@@ -254,18 +293,22 @@ const setUp = (
   visits: SyncedVisit[],
   followed: ScanSnapshot[] = [],
   reportSettings = new InMemoryReportSettingsRepository(),
+  consent: TrackingConsent = 'granted',
 ) => {
+  const trackingConsent = new InMemoryTrackingConsentRepository(consent);
   const scanRepository = new InMemoryScanRepository(followed);
   const suggestionsRepository = new InMemorySeriesSuggestionsRepository();
   const crashReporter = new InMemoryCrashReporter();
   const telemetry = new InMemoryTelemetryRecorder();
   return {
+    trackingConsent,
     crashReporter,
     telemetry,
     scans: async () => (await scanRepository.load()).snapshot(),
     pending: async () =>
       (await suggestionsRepository.load()).snapshot().pending,
     importReadingHistory: new ImportReadingHistoryUseCase(
+      trackingConsent,
       new InMemoryBrowserHistory(visits),
       scanRepository,
       suggestionsRepository,

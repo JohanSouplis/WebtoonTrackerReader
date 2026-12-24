@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+button {
+  --mat-button-filled-container-shape: 10px;
+  --mat-button-filled-container-height: 32px;
+  --mat-button-filled-container-color: var(--app-accent);
+  --mat-button-filled-label-text-color: var(--app-accent-ink);
+  --mat-button-filled-label-text-weight: 700;
+  --mat-button-filled-label-text-size: 13px;
+  --mat-button-filled-label-text-font: inherit;
+  --mat-button-filled-horizontal-padding: 14px;
+}

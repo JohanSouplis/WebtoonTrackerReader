@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
 import { ChangeParseReportsUseCase } from '../../../../../../core/use-cases/change-parse-reports.use-case';
+import { DeclineTrackingConsentUseCase } from '../../../../../../core/use-cases/decline-tracking-consent.use-case';
 import { StopIgnoringSiteUseCase } from '../../../../../../core/use-cases/stop-ignoring-site.use-case';
 import manifest from '../../../../../../../manifest.json';
 import {
@@ -13,6 +14,7 @@ import {
   SERIES_SUGGESTIONS_REPOSITORY,
   STORE_LISTING,
 } from '../../../../../injection-tokens';
+import { TrackingConsentStore } from '../../../../../shared/ui/tracking-consent/tracking-consent.store';
 import { AboutSectionsComponent } from '../../organisms/about-sections/about-sections.component';
 import { AboutStore } from './about.store';
 
@@ -27,6 +29,9 @@ import { AboutStore } from './about.store';
 export class AboutPage implements OnInit {
   private readonly settingsRepository = inject(REPORT_SETTINGS_REPOSITORY);
   private readonly changeParseReports = inject(ChangeParseReportsUseCase);
+  private readonly declineTrackingConsent = inject(
+    DeclineTrackingConsentUseCase,
+  );
   private readonly suggestionsRepository = inject(
     SERIES_SUGGESTIONS_REPOSITORY,
   );
@@ -34,6 +39,7 @@ export class AboutPage implements OnInit {
   private readonly answerRatePrompt = inject(AnswerRatePromptUseCase);
   private readonly storeListing = inject(STORE_LISTING);
   protected readonly store = inject(AboutStore);
+  protected readonly consentStore = inject(TrackingConsentStore);
   protected readonly version = manifest.version;
 
   ngOnInit(): void {
@@ -57,6 +63,14 @@ export class AboutPage implements OnInit {
     this.store.showIgnoredSites(
       await this.stopIgnoringSiteUseCase.execute(host),
     );
+  }
+
+  protected async toggleTracking(isWanted: boolean): Promise<void> {
+    if (isWanted) {
+      this.consentStore.ask(await this.settingsRepository.load());
+      return;
+    }
+    this.consentStore.showAnswer(await this.declineTrackingConsent.execute());
   }
 
   protected async toggleParseReports(isWanted: boolean): Promise<void> {

@@ -1,0 +1,9 @@
+<ds-banner
+  icon="info"
+  [heading]="notice().heading"
+  [message]="notice().message"
+>
+  <button mat-flat-button type="button" (click)="acted.emit()">
+    {{ notice().action }}
+  </button>
+</ds-banner>

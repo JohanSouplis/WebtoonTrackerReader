@@ -16,7 +16,8 @@ possède.
 - Il ne fait aucune I/O et rien d'asynchrone.
 - **La page est la seule à écrire dedans** : elle appelle le use-case, reçoit son résultat, l'applique.
 - Il est fourni dans les `providers` de la page. `providedIn: 'root'` est réservé à un état partagé entre
-  features, et il n'en existe aucun aujourd'hui.
+  features. Il en existe un, `TrackingConsentStore` (`shared/ui/tracking-consent/`) : le composant d'amorçage en
+  affiche l'issue, et About, qui arrête le suivi ou redemande le consentement, y écrit aussi.
 - Une donnée dérivée est un `computed`, jamais un champ recalculé à la main.
 - Un chargement qui peut échouer est une union (`loading`, `failed`, `loaded`), pas un `undefined` doublé d'un
   booléen d'erreur : l'écran affiche chaque issue, et les outils (filtres, tri) se masquent quand il n'y a rien
@@ -67,15 +68,18 @@ async deleteScan(title: string): Promise<void> {
 
 ## Ports propres à Angular
 
-- Un port propre à Angular est une interface de `service/*.port.ts`, sans import Angular. Aujourd'hui, trois
+- Un port propre à Angular est une interface de `service/*.port.ts`, sans import Angular. Aujourd'hui, quatre
   en ont besoin : `StoreListingPort`, qui ouvre les avis de l'extension sur le Chrome Web Store dans un onglet,
   `NotificationPermissionPort`, qui demande ou rend la permission des notifications (elle seule dit si les
-  notifications sont actives : aucun réglage ne la double), et `CoverBackfillPort`, qui demande au service worker de chercher les couvertures des lignes affichées sans couverture. Le use-case
+  notifications sont actives : aucun réglage ne la double), `LibraryChangesPort`, qui signale que la bibliothèque ou les
+  séries à confirmer viennent d'être enregistrées (une bibliothèque ouverte et vide montre ainsi les premières séries
+  importées après l'accord, sans être rouverte), et `CoverBackfillPort`, qui demande au service worker de chercher les couvertures des lignes affichées sans couverture. Le use-case
   `BackfillCoversUseCase` tourne dans le service worker, seul à enregistrer les couvertures : la popup ne fait que
   le demander, puis relit les couvertures par `CoverRepository` chaque fois que le port lui signale une couverture
   enregistrée.
 - Son gateway Chrome et sa variante in-memory vivent dans `gateways/` de la même feature ou de `shell/`.
-- Un port que le shell et une feature partagent (`StoreListingPort`, `RatePromptRepository`) se câble une fois,
+- Un port que le shell et une feature partagent (`StoreListingPort`, `RatePromptRepository`,
+  `TrackingConsentRepository`, `ReportSettingsRepository`) se câble une fois,
   dans `shell.providers.ts`, et la feature l'injecte : une seconde instance in-memory ne verrait pas les écritures
   de la première.
 - Ouvrir un onglet ferme la popup sur-le-champ. Une écriture qui charge avant d'enregistrer, lancée par le clic

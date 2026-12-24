@@ -33,25 +33,22 @@ p {
   line-height: 1.55;
 }
 
+.tracking {
+  --mat-button-outlined-container-shape: 10px;
+  --mat-button-outlined-container-height: 36px;
+  --mat-button-outlined-outline-color: var(--app-accent-line);
+  --mat-button-outlined-label-text-color: var(--app-accent);
+  --mat-button-outlined-label-text-weight: 700;
+  --mat-button-outlined-label-text-size: 14px;
+  --mat-button-outlined-label-text-font: inherit;
+  align-self: flex-start;
+}
+
 mat-slide-toggle {
   --mat-slide-toggle-label-text-color: var(--app-text);
   --mat-slide-toggle-label-text-font: inherit;
   --mat-slide-toggle-label-text-weight: 600;
   --mat-slide-toggle-label-text-size: 14px;
-  --mat-slide-toggle-selected-hover-state-layer-opacity: 0.04;
-  --mat-slide-toggle-unselected-hover-state-layer-opacity: 0.04;
-  --mat-slide-toggle-selected-focus-state-layer-opacity: 0;
-  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0;
-}
-
-mat-slide-toggle:hover {
-  --mat-slide-toggle-selected-focus-state-layer-opacity: 0.04;
-  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0.04;
-}
-
-mat-slide-toggle.mat-mdc-slide-toggle-focused {
-  --mat-slide-toggle-selected-focus-state-layer-opacity: 0.12;
-  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0.12;
 }
 
 .diagnostics {

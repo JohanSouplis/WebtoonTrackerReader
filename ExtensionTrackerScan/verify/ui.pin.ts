@@ -140,6 +140,119 @@ async function goToAddWebsite(page: Page) {
   ).toBeVisible();
 }
 
+function consentScreen(page: Page): Locator {
+  return page.getByRole('heading', {
+    name: 'Let Scan Tracker track your reading?',
+  });
+}
+
+function agreeButton(page: Page): Locator {
+  return page.getByRole('button', { name: 'Agree and start tracking' });
+}
+
+function notNowButton(page: Page): Locator {
+  return page.getByRole('button', { name: 'Not now' });
+}
+
+async function openConsentScreen(page: Page) {
+  await page.goto('/?popup&consent-not-asked');
+  await expect(consentScreen(page)).toBeFocused();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await expect(library(page)).toHaveCount(0);
+}
+
+async function expectAnswersInView(page: Page) {
+  await expect(agreeButton(page)).toBeInViewport({ ratio: 1 });
+  await expect(notNowButton(page)).toBeInViewport({ ratio: 1 });
+}
+
+test.describe('tracking consent', () => {
+  test('the popup shows only the consent screen until the reader answers', async ({
+    page,
+  }) => {
+    await openConsentScreen(page);
+    await expectAnswersInView(page);
+    await expect(
+      page.getByRole('link', { name: 'Privacy policy' }),
+    ).toHaveAttribute(
+      'href',
+      'https://github.com/JohanSouplis/WebtoonTrackerReader/blob/main/PRIVACY.md',
+    );
+    await pin(page, 'consent-01-popup');
+  });
+
+  test('the consent screen fits a narrow window with both answers in view', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 380, height: 600 });
+    await page.goto('/?consent-not-asked');
+    await expect(consentScreen(page)).toBeFocused();
+    await expectAnswersInView(page);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(380);
+    await pin(page, 'consent-02-narrow');
+  });
+
+  test('agreeing opens the library and keeps the diagnostics choice', async ({
+    page,
+  }) => {
+    await openConsentScreen(page);
+    await page
+      .getByRole('switch', { name: 'Send diagnostics to the developer' })
+      .click();
+    await agreeButton(page).click();
+    await expect(library(page).getByRole('listitem')).toHaveCount(10);
+    await expect(
+      page.getByRole('region', { name: 'Tracking is off.' }),
+    ).toHaveCount(0);
+    await pin(page, 'consent-03-agreed');
+    await page.getByRole('button', { name: 'About' }).click();
+    await expect(
+      page.getByRole('switch', { name: 'Send diagnostics to the developer' }),
+    ).not.toBeChecked();
+  });
+
+  test('not now keeps the library usable and offers the consent screen again', async ({
+    page,
+  }) => {
+    await openConsentScreen(page);
+    await notNowButton(page).click();
+    await expect(library(page).getByRole('listitem')).toHaveCount(10);
+    await pin(page, 'consent-04-declined');
+    await page
+      .getByRole('region', { name: 'Tracking is off.' })
+      .getByRole('button', { name: 'Turn on tracking' })
+      .click();
+    await expect(consentScreen(page)).toBeFocused();
+    await agreeButton(page).click();
+    await expect(library(page).getByRole('listitem')).toHaveCount(10);
+    await expect(
+      page.getByRole('region', { name: 'Tracking is off.' }),
+    ).toHaveCount(0);
+  });
+
+  test('about stops tracking and turns it on through the consent screen', async ({
+    page,
+  }) => {
+    await openLibrary(page);
+    await page.getByRole('button', { name: 'About' }).click();
+    const privacy = page.getByRole('region', { name: 'Privacy' });
+    await privacy.getByRole('button', { name: 'Stop tracking' }).click();
+    await expect(
+      page.getByRole('region', { name: 'Tracking is off.' }),
+    ).toBeVisible();
+    await privacy.scrollIntoViewIfNeeded();
+    await pin(page, 'consent-05-about-stopped');
+    await privacy.getByRole('button', { name: 'Turn on tracking' }).click();
+    await expect(consentScreen(page)).toBeFocused();
+    await agreeButton(page).click();
+    await expect(
+      privacy.getByRole('button', { name: 'Stop tracking' }),
+    ).toBeVisible();
+  });
+});
+
 test.describe('navbar', () => {
   test('navbar switches between library and add website', async ({ page }) => {
     await openLibrary(page);
@@ -176,7 +289,7 @@ test.describe('navbar', () => {
     ).toBeVisible();
     await pin(page, 'nav-04-about');
     const reports = page.getByRole('switch', {
-      name: 'Send anonymous diagnostics',
+      name: 'Send diagnostics to the developer',
     });
     await expect(reports).toBeChecked();
     await reports.click();

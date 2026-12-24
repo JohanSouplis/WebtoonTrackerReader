@@ -6,10 +6,12 @@ import {
   TelemetryLog,
   TelemetryReport,
 } from '../domain/telemetry';
+import { TrackingConsent } from '../domain/tracking-consent';
 import { FixedClock } from '../gateways/in-memory/fixed-clock.gateway';
 import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemoryTelemetryLog } from '../gateways/in-memory/in-memory-telemetry-log.gateway';
 import { InMemoryTelemetry } from '../gateways/in-memory/in-memory-telemetry.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { RecordTelemetryUseCase } from './record-telemetry.use-case';
 
 describe('RecordTelemetryUseCase', () => {
@@ -135,6 +137,17 @@ describe('RecordTelemetryUseCase', () => {
     expect(telemetry.sentReports).toEqual([]);
   });
 
+  it.each(['not-asked', 'declined'] as const)(
+    'should send nothing when the tracking consent is %s',
+    async (consent) => {
+      const { telemetry, recordAt } = aTelemetry({ consent });
+
+      await recordAt('2026-10-22T08:00:00Z', SERVICE_WORKER_ERROR);
+
+      expect(telemetry.sentReports).toEqual([]);
+    },
+  );
+
   it('should send no error while Discord asks to wait, then send the next one', async () => {
     const { telemetry, recordAt } = aTelemetry({
       answers: [{ kind: 'rate-limited', retryAfterMs: 30000 }],
@@ -184,16 +197,19 @@ const aTelemetry = ({
   settings = { sendsParseReports: true },
   answers = [],
   log,
+  consent = 'granted',
 }: {
   settings?: ReportSettings;
   answers?: SendResult[];
   log?: TelemetryLog;
+  consent?: TrackingConsent;
 } = {}) => {
   const reportSettings = new InMemoryReportSettingsRepository(settings);
   const telemetryLog = new InMemoryTelemetryLog(log);
   const telemetry = new InMemoryTelemetry(answers);
   const recordAt = (at: string, event: TelemetryEvent) =>
     new RecordTelemetryUseCase(
+      new InMemoryTrackingConsentRepository(consent),
       reportSettings,
       telemetryLog,
       telemetry,

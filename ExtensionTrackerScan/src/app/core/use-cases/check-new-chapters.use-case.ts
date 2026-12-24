@@ -19,11 +19,13 @@ import { NewChapterAlertsPort } from '../ports/new-chapter-alerts.port';
 import { ScanRepository } from '../ports/scan-repository.port';
 import { TelemetryRecorderPort } from '../ports/telemetry-recorder.port';
 import { TimerPort } from '../ports/timer.port';
+import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
 import { WatchSettingsRepository } from '../ports/watch-settings-repository.port';
 import { WebPagePort } from '../ports/web-page.port';
 
 export class CheckNewChaptersUseCase {
   constructor(
+    private readonly trackingConsent: TrackingConsentRepository,
     private readonly scanRepository: ScanRepository,
     private readonly watchRepository: ChapterWatchRepository,
     private readonly hostRepository: HostProfileRepository,
@@ -36,6 +38,9 @@ export class CheckNewChaptersUseCase {
   ) {}
 
   async execute(): Promise<void> {
+    if ((await this.trackingConsent.load()) !== 'granted') {
+      return;
+    }
     const settings = await this.settingsRepository.load();
     const scans = (await this.scanRepository.load()).snapshot();
     const watches = new Map(
@@ -55,6 +60,9 @@ export class CheckNewChaptersUseCase {
         const newChapters: NewChapter[] = [];
         let hasFetched = false;
         for (const planned of lane) {
+          if ((await this.trackingConsent.load()) !== 'granted') {
+            break;
+          }
           const { scan, previous } = planned;
           const check = startCheck(planned, hosts.get(scan.site), now);
           let step = check.nextStep();

@@ -1,8 +1,10 @@
 <app-about-sections
   [version]="version"
+  [isTracking]="consentStore.isTracking()"
   [sendsParseReports]="store.sendsParseReports()"
   [ignoredSites]="store.ignoredSites()"
   (stopIgnoringRequested)="stopIgnoringSite($event)"
+  (trackingToggled)="toggleTracking($event)"
   (parseReportsToggled)="toggleParseReports($event)"
   (rateRequested)="openReviews()"
 />

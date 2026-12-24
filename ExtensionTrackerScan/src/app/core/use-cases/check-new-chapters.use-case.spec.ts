@@ -6,11 +6,13 @@ import {
 import { FetchedPage } from '../domain/fetched-page';
 import { ScanSnapshot } from '../domain/scan-library';
 import { ScanTitle } from '../domain/scan-title';
+import { answerDisclosure, TrackingConsent } from '../domain/tracking-consent';
 import { FixedClock } from '../gateways/in-memory/fixed-clock.gateway';
 import { InMemoryChapterWatchRepository } from '../gateways/in-memory/in-memory-chapter-watch-repository.gateway';
 import { InMemoryHostProfileRepository } from '../gateways/in-memory/in-memory-host-profile-repository.gateway';
 import { InMemoryNewChapterAlerts } from '../gateways/in-memory/in-memory-new-chapter-alerts.gateway';
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { InMemoryWatchSettingsRepository } from '../gateways/in-memory/in-memory-watch-settings-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryWebPages } from '../gateways/in-memory/in-memory-web-pages.gateway';
@@ -506,6 +508,45 @@ describe('CheckNewChaptersUseCase', () => {
 
     expect(web.fetchedUrls).toEqual([FEED, SERIES]);
   });
+
+  it.each(['not-asked', 'declined'] as const)(
+    'should check no favorite and leave the count alone when the tracking consent is %s',
+    async (consent) => {
+      const { checkNewChapters, web, alerts, watchOf } = setUp({
+        scans: [aFavorite('Solo Leveling', 100)],
+        pages: { [SERIES]: seriesPage([98, 99, 100, 101, 102]) },
+        consent,
+      });
+
+      await checkNewChapters();
+
+      expect(web.events).toEqual([]);
+      expect(await watchOf('Solo Leveling')).toBeUndefined();
+      expect(alerts.announcements).toEqual([]);
+      expect(alerts.counts).toEqual([]);
+    },
+  );
+
+  it('should check no other favorite once the reader stops the tracking', async () => {
+    const { checkNewChapters, web, trackingConsent } = setUp({
+      scans: [
+        aFavorite('Solo Leveling', 100),
+        aFavorite('Nano Machine', 10, `${SERIES_HOST}/manga/nano-machine/`),
+      ],
+    });
+    const fetchPage = web.fetchPage.bind(web);
+    web.fetchPage = async (url) => {
+      await trackingConsent.save(answerDisclosure('declined', NOW));
+      return fetchPage(url);
+    };
+
+    await checkNewChapters();
+
+    expect(
+      web.fetchedUrls.filter((url) => url.includes('nano-machine')),
+    ).toEqual([]);
+    expect(web.fetchedUrls).not.toEqual([]);
+  });
 });
 
 const NOW = new Date('2026-10-23T12:00:00Z');
@@ -582,13 +623,16 @@ const setUp = ({
   watches = {},
   hosts = {},
   settings = { checkEvery: '6h' },
+  consent = 'granted',
 }: {
   scans: ScanSnapshot[];
   pages?: Readonly<Record<string, FetchedPage>>;
   watches?: Readonly<Record<string, ChapterWatch>>;
   hosts?: Readonly<Record<string, HostProfile>>;
   settings?: WatchSettings;
+  consent?: TrackingConsent;
 }) => {
+  const trackingConsent = new InMemoryTrackingConsentRepository(consent);
   const scanRepository = new InMemoryScanRepository(scans);
   const watchRepository = new InMemoryChapterWatchRepository(watches);
   const hostRepository = new InMemoryHostProfileRepository(hosts);
@@ -598,6 +642,7 @@ const setUp = ({
   const telemetry = new InMemoryTelemetryRecorder();
   const runAt = (date: Date): Promise<void> =>
     new CheckNewChaptersUseCase(
+      trackingConsent,
       scanRepository,
       watchRepository,
       hostRepository,
@@ -611,6 +656,7 @@ const setUp = ({
   return {
     checkNewChapters: () => runAt(NOW),
     runAt,
+    trackingConsent,
     web,
     alerts,
     telemetry,

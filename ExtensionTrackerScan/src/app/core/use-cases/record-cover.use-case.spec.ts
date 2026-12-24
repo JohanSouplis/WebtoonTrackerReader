@@ -2,6 +2,7 @@ import { Cover } from '../domain/cover';
 import { PageSignals } from '../domain/parsed-page';
 import { ScanSnapshot } from '../domain/scan-library';
 import { ScanTitle } from '../domain/scan-title';
+import { TrackingConsent } from '../domain/tracking-consent';
 import { FixedClock } from '../gateways/in-memory/fixed-clock.gateway';
 import { InMemoryCoverRepository } from '../gateways/in-memory/in-memory-cover-repository.gateway';
 import { InMemoryCrashReporter } from '../gateways/in-memory/in-memory-crash-reporter.gateway';
@@ -9,6 +10,7 @@ import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memor
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import {
   ImageSize,
   InMemoryWeb,
@@ -103,6 +105,7 @@ describe('RecordCoverUseCase', () => {
 
     await Promise.all([
       new BackfillCoversUseCase(
+        new InMemoryTrackingConsentRepository('granted'),
         scanRepository,
         coverRepository,
         web,
@@ -111,6 +114,7 @@ describe('RecordCoverUseCase', () => {
         new InMemoryTelemetryRecorder(),
       ).execute([ScanTitle.of('Nano Machine')]),
       new RecordCoverUseCase(
+        new InMemoryTrackingConsentRepository('granted'),
         scanRepository,
         coverRepository,
         web,
@@ -182,6 +186,23 @@ describe('RecordCoverUseCase', () => {
 
     expect(web.requests).toEqual([]);
   });
+
+  it.each(['not-asked', 'declined'] as const)(
+    'should contact no site for a cover when the tracking consent is %s',
+    async (consent) => {
+      const { page, images, seriesTitle } = coverPageOf('asurascans.com');
+      const { readPage, coverOf, web } = setUp({
+        followed: [aScan({ title: seriesTitle })],
+        images,
+        consent,
+      });
+
+      await readPage(page);
+
+      expect(web.requests).toEqual([]);
+      expect(await coverOf(seriesTitle)).toBeUndefined();
+    },
+  );
 });
 
 const NOW = new Date('2025-03-10T12:00:00Z');
@@ -240,12 +261,15 @@ const setUp = ({
   covers = {},
   pages = [],
   images = {},
+  consent = 'granted',
 }: {
   followed?: ScanSnapshot[];
   covers?: Record<string, Cover>;
   pages?: PageSignals[];
   images?: Readonly<Record<string, ImageSize>>;
+  consent?: TrackingConsent;
 }) => {
+  const trackingConsent = new InMemoryTrackingConsentRepository(consent);
   const scanRepository = new InMemoryScanRepository(followed);
   const coverRepository = new InMemoryCoverRepository(covers);
   const web = new InMemoryWeb(
@@ -255,6 +279,7 @@ const setUp = ({
   const clock = new FixedClock(NOW);
   const telemetry = new InMemoryTelemetryRecorder();
   const recordVisitedPage = new RecordVisitedPageUseCase(
+    trackingConsent,
     scanRepository,
     new InMemorySeriesSuggestionsRepository(),
     new InMemoryCrashReporter(),
@@ -263,6 +288,7 @@ const setUp = ({
     new InMemoryTelemetryRecorder(),
   );
   const recordCover = new RecordCoverUseCase(
+    trackingConsent,
     scanRepository,
     coverRepository,
     web,

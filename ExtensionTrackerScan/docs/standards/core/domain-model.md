@@ -260,13 +260,40 @@ trop tôt ou trop souvent coûte plus cher qu'une note manquée : **dans le dout
 
 Les valeurs vivent dans une seule table du code, `RATE_PROMPT_RULES`.
 
+## Le consentement au suivi
+
+L'extension ne lit, ne récupère et n'envoie rien d'elle-même avant l'accord du lecteur sur un écran de l'extension.
+Le Chrome Web Store demande que ce texte soit dans le produit et que l'accord soit un geste précis, avant la première
+collecte.
+
+- `TrackingConsent` (`tracking-consent.ts`) vaut `not-asked`, `granted` ou `declined`. Une `ConsentAnswer` garde le
+  choix, la date et la version du texte auquel le lecteur a répondu.
+- **Une réponse ne vaut que pour le texte lu.** `consentOf` rend `not-asked` sans réponse, ou pour une réponse à une
+  autre version que `DISCLOSURE_VERSION`. Changer ce que l'extension lit, contacte ou envoie augmente
+  `DISCLOSURE_VERSION` : chaque lecteur est de nouveau interrogé. Corriger une faute ne l'augmente pas.
+- **Sans `granted`, rien ne se passe** dans les use-cases automatiques : `RecordVisitedPageUseCase`,
+  `ImportReadingHistoryUseCase`, `RecordCoverUseCase`, `BackfillCoversUseCase`, `CheckNewChaptersUseCase`,
+  `RecordTelemetryUseCase` et `SendDailyDigestUseCase`. L'import s'arrête avant de chercher les visites : son
+  registre n'avance pas, et l'historique antérieur à l'accord s'importe à l'accord. Le résumé du jour oublie ses
+  décomptes, comme quand les diagnostics sont coupés. La veille relit le consentement avant chaque favori : une
+  passe dure plusieurs minutes, et le lecteur peut arrêter le suivi pendant ce temps.
+- `ProposeWebsiteUseCase` n'est pas concerné : le lecteur envoie lui-même l'adresse.
+- `GrantTrackingConsentUseCase` enregistre le choix des diagnostics **avant** l'accord : aucun diagnostic ne part avec
+  un réglage que le lecteur n'a pas encore donné. Un arrêt entre les deux laisse `not-asked`.
+- « Not now » et « Stop tracking » enregistrent `declined` (`DeclineTrackingConsentUseCase`). La bibliothèque reste
+  entière et utilisable.
+- À l'installation et à chaque mise à jour, `AskForTrackingConsentUseCase` ouvre l'écran dans un onglet si le
+  consentement est `not-asked`. Un lecteur déjà installé n'a pas de réponse stockée : il est interrogé comme les autres,
+  sans rien perdre.
+
 ## Les diagnostics
 
-Le développeur apprend comment l'extension se comporte chez ses lecteurs sans rien apprendre d'eux. Les
-diagnostics sont anonymes : ni historique de lecture, ni titre de série, ni adresse de page, ni identifiant
-d'installation. Ils ne portent que des sites (le nom d'hôte, jamais le chemin), des compteurs, des natures
-d'erreur, la version de l'extension et la version majeure du navigateur. Ils partent seulement si le lecteur
-garde les rapports (`ReportSettings`, le même interrupteur que le signalement des pages illisibles).
+Le développeur apprend comment l'extension se comporte chez ses lecteurs. Les décomptes et les erreurs décrits ici ne
+portent ni historique de lecture, ni titre de série, ni adresse de page, ni identifiant d'installation. Ils ne
+portent que des sites (le nom d'hôte, jamais le chemin), des compteurs, des natures d'erreur, la version de
+l'extension et la version majeure du navigateur. Ils partent seulement si le suivi est accepté et si le lecteur garde
+les rapports (`ReportSettings`). Le même interrupteur garde le signalement d'une page illisible, qui porte, lui,
+l'adresse et le titre de la page (« Le catalogue des sites ») : l'interface ne dit donc jamais « anonymous ».
 
 - `TelemetryEvent` (`telemetry.ts`) est un fait observé, en union discriminée : `unhandled-error` (le contexte
   `service-worker`, `popup`, `content-script` ou `offscreen`, le nom de l'erreur, l'empreinte de son message,
@@ -427,8 +454,8 @@ déjà décidé.
   pas un objet indexé par `'1'`, `'2'`, `'3'`.
 - Le catalogue garde la priorité. Une page d'un site supporté qui ne suit aucun format est signalée, jamais
   confiée à l'analyse générique. Le signalement envoie l'adresse et le titre de la page au développeur : il
-  n'a lieu que si le lecteur garde les rapports (`ReportSettings`, activés par défaut, désactivables dans
-  l'écran About). Le même choix garde les diagnostics (voir « Les diagnostics »).
+  n'a lieu que si le suivi est accepté et si le lecteur garde les rapports (`ReportSettings`, activés par défaut,
+  à choisir sur l'écran de consentement ou dans l'écran About). Le même choix garde les diagnostics (voir « Les diagnostics »).
 - Ajouter un site, c'est ajouter une entrée au catalogue et une ligne au tableau de cas de la spec
   ([`testing.md`](testing.md)).
 - Un site n'entre ou ne reste au catalogue que si ses formats battent l'analyse générique sur

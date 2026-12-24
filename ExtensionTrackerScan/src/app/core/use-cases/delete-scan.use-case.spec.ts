@@ -10,6 +10,7 @@ import { FixedClock } from '../gateways/in-memory/fixed-clock.gateway';
 import { InMemoryCrashReporter } from '../gateways/in-memory/in-memory-crash-reporter.gateway';
 import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { DeleteScanUseCase } from './delete-scan.use-case';
 import { RecordVisitedPageUseCase } from './record-visited-page.use-case';
 import { aScan } from './scans.fixture';
@@ -47,6 +48,7 @@ describe('DeleteScanUseCase', () => {
     };
 
     await new RecordVisitedPageUseCase(
+      new InMemoryTrackingConsentRepository('granted'),
       scanRepository,
       new InMemorySeriesSuggestionsRepository(),
       new InMemoryCrashReporter(),

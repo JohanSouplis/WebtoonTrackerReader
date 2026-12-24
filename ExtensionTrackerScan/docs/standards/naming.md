@@ -57,8 +57,11 @@ pas un synonyme.
 | `ChapterCheck` | Une vérification des chapitres parus d'un favori, étape par étape | `poll`, `scrape`, `crawl` |
 | `NewChapter` | Un chapitre paru après le dernier lu, sur le même site | `update`, `release` |
 | `HostProfile` | Ce que l'extension a appris d'un site pour vérifier ses chapitres, et sa pause en cours | `siteConfig`, `hostInfo` |
-| `ReportSettings` | Le choix du lecteur d'envoyer ou non au développeur les pages qu'un site supporté n'a pas permis de lire et les diagnostics anonymes (`sendsParseReports`, oui par défaut ; l'interface dit « Send anonymous diagnostics ») | `consent`, `privacy` pour ce sens |
-| `TelemetryEvent` | Un fait anonyme observé par l'extension (erreur, vérification, couverture...), compté pour les diagnostics | `metric`, `log`, `analytics` |
+| `ReportSettings` | Le choix du lecteur d'envoyer ou non au développeur les pages qu'un site supporté n'a pas permis de lire et les diagnostics (`sendsParseReports`, oui par défaut ; l'interface dit « Send diagnostics to the developer », jamais « anonymous » : un signalement porte l'adresse d'une page) | `consent`, `privacy` pour ce sens |
+| `TrackingConsent` | L'accord du lecteur pour que l'extension lise ses pages et son historique, contacte les sites et envoie les diagnostics : `not-asked`, `granted` ou `declined`. L'interface dit « tracking » (« Agree and start tracking », « Tracking is off », « Stop tracking ») | `permission` (celle de Chrome), `privacySettings`, `optIn` |
+| `ConsentAnswer` | Une réponse du lecteur à l'écran de consentement : son choix, la version du texte lu et la date | `consentRecord` |
+| `DISCLOSURE_VERSION` | La version du texte de l'écran de consentement (la « disclosure ») | `consentVersion`, `termsVersion` |
+| `TelemetryEvent` | Un fait observé par l'extension (erreur, vérification, couverture...), compté pour les diagnostics | `metric`, `log`, `analytics` |
 | `TelemetryLog` | Les décomptes de l'installation, jour par jour, et l'état de leurs envois | `stats`, `metrics` |
 | `DailyDigest` | Le résumé d'un jour de décomptes, envoyé une fois au développeur | `report` seul, `summary` |
 | `WatchSettings` | La fréquence de vérification choisie par le lecteur (`CheckFrequency` : un `CheckInterval` ou `off`) | `preferences`, `options` |

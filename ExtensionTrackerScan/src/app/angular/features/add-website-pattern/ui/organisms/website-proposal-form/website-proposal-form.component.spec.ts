@@ -19,6 +19,14 @@ describe('WebsiteProposalFormComponent', () => {
     );
   });
 
+  it('should say that the address goes to the developer', async () => {
+    const { container } = await renderForm({ status: 'idle' });
+
+    expect(container).toHaveTextContent(
+      'Send the address of one of its chapter pages. It is sent to the developer, who will look at it.',
+    );
+  });
+
   it('should keep Send request disabled and explain when the text is not an address', async () => {
     await renderForm({ status: 'idle' });
 

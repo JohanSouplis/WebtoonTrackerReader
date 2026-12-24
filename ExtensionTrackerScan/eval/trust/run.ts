@@ -10,6 +10,7 @@ import { InMemoryReportSettingsRepository } from '../../src/app/core/gateways/in
 import { InMemoryScanRepository } from '../../src/app/core/gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../../src/app/core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../../src/app/core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../../src/app/core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { ConfirmPendingSeriesUseCase } from '../../src/app/core/use-cases/confirm-pending-series.use-case';
 import { DismissPendingSeriesUseCase } from '../../src/app/core/use-cases/dismiss-pending-series.use-case';
 import { ImportReadingHistoryUseCase } from '../../src/app/core/use-cases/import-reading-history.use-case';
@@ -169,6 +170,7 @@ const reader = () => {
         return false;
       }
       await new ImportReadingHistoryUseCase(
+        new InMemoryTrackingConsentRepository('granted'),
         new InMemoryBrowserHistory([{ page: page.history, readAt }]),
         scanRepository,
         suggestionsRepository,
@@ -179,6 +181,7 @@ const reader = () => {
       return true;
     }
     const recordVisitedPage = new RecordVisitedPageUseCase(
+      new InMemoryTrackingConsentRepository('granted'),
       scanRepository,
       suggestionsRepository,
       new InMemoryCrashReporter(),

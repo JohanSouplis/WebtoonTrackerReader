@@ -27,7 +27,7 @@ L'extension tourne dans quatre contextes qui partagent un seul métier, le **cor
 | Contexte | Point d'entrée | Rôle |
 |---|---|---|
 | Service worker | `src/background.ts` | Rôle « back » : reçoit les pages visitées, importe l'historique, appelle les use-cases |
-| Page web lue | `src/content-script.ts` | Envoie les signaux de la page (titre, URL, `og:title`, `h1`, JSON-LD...) au service worker |
+| Page web lue | `src/content-script.ts` | Une fois le suivi accepté, envoie les signaux de la page (titre, URL, `og:title`, `h1`, JSON-LD...) au service worker |
 | Popup et page complète | `src/main.ts` (Angular 22) | Affiche la liste des scans, propose un site |
 | Document offscreen | `src/offscreen.ts` | Lit une page récupérée par le service worker, qui n'a pas de DOM, et lui rend ses `PageSignals` |
 

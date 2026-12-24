@@ -7,8 +7,10 @@ import { ReportSettingsRepository } from '../core/ports/report-settings-reposito
 import { ScanRepository } from '../core/ports/scan-repository.port';
 import { SeriesSuggestionsRepository } from '../core/ports/series-suggestions-repository.port';
 import { TelemetryRecorderPort } from '../core/ports/telemetry-recorder.port';
+import { TrackingConsentRepository } from '../core/ports/tracking-consent-repository.port';
 import { WatchSettingsRepository } from '../core/ports/watch-settings-repository.port';
 import { CoverBackfillPort } from './features/scan-list/service/cover-backfill.port';
+import { LibraryChangesPort } from './features/scan-list/service/library-changes.port';
 import { NotificationPermissionPort } from './features/scan-list/service/notification-permission.port';
 import { StoreListingPort } from './shell/service/store-listing.port';
 
@@ -24,6 +26,10 @@ export const COVER_REPOSITORY = new InjectionToken<CoverRepository>(
 
 export const COVER_BACKFILL = new InjectionToken<CoverBackfillPort>(
   'CoverBackfillPort',
+);
+
+export const LIBRARY_CHANGES = new InjectionToken<LibraryChangesPort>(
+  'LibraryChangesPort',
 );
 
 export const CHAPTER_WATCH_REPOSITORY =
@@ -54,3 +60,6 @@ export const SERIES_SUGGESTIONS_REPOSITORY =
 export const TELEMETRY_RECORDER = new InjectionToken<TelemetryRecorderPort>(
   'TelemetryRecorderPort',
 );
+
+export const TRACKING_CONSENT_REPOSITORY =
+  new InjectionToken<TrackingConsentRepository>('TrackingConsentRepository');

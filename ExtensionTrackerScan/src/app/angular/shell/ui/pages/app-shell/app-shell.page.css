@@ -6,8 +6,13 @@
   margin: 0 auto;
 }
 
-app-nav-bar {
+app-nav-bar,
+:host > app-tracking-notice {
   flex: none;
+}
+
+:host > app-tracking-notice {
+  padding: 4px 24px 8px;
 }
 
 .skip-link {
@@ -42,6 +47,10 @@ main {
 }
 
 @media (max-width: 560px) {
+  :host > app-tracking-notice {
+    padding: 4px 12px 8px;
+  }
+
   main {
     padding: 4px 12px 0;
   }
