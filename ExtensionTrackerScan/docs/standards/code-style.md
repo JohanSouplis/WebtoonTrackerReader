@@ -1,10 +1,10 @@
 # Style de code
 
-Source canonique pour : les idiomes Angular 19, le typage TypeScript, le formatage, les commentaires.
+Source canonique pour : les idiomes Angular 22, le typage TypeScript, le formatage, les commentaires.
 
-## Angular 19
+## Angular 22
 
-- **Composants standalone**, sans `NgModule`. `standalone: true` est la valeur par défaut d'Angular 19 :
+- **Composants standalone**, sans `NgModule`. `standalone: true` est la valeur par défaut d'Angular 22 :
   ne l'écris pas.
 - **Signals** pour l'état et les données dérivées : `signal`, `computed`, `input()`, `output()`,
   `viewChild()`. RxJS reste admis pour un flux d'événements Angular (`router.events`), converti par
