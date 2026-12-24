@@ -26,7 +26,12 @@ Conclusion de la boucle « viser 100 % » : des règles écrites à la main plaf
 
 ## Actions pour le propriétaire, avant la prochaine publication
 
-1. **Régénérer les deux webhooks Discord.** Leurs jetons sont publics dans l'historique du dépôt et dans les versions publiées. Mettre les nouvelles adresses dans `ExtensionTrackerScan/src/app/core/gateways/discord-webhooks.ts`.
+1. **Mettre en service le relais Discord.** L'extension ne contient plus les adresses des webhooks : elle poste à un relais (`ExtensionTrackerScan/relay/`) qui les garde en variables d'environnement. `npm run publish` refuse de créer l'archive tant que le relais n'est pas configuré.
+   1. Créer deux nouveaux webhooks dans Discord.
+   2. Déployer le relais avec leurs adresses : [`relay/README.md`](ExtensionTrackerScan/relay/README.md).
+   3. Mettre l'origine du relais dans `RELAY_ORIGIN` (`ExtensionTrackerScan/src/app/core/gateways/discord-relay.ts`).
+   4. Publier la nouvelle version de l'extension.
+   5. Supprimer les deux anciens webhooks. Leurs adresses restent lisibles dans l'historique git et dans les versions déjà publiées : seule leur suppression les rend inutilisables.
 2. **Politique de confidentialité sur la fiche Chrome Web Store.** L'extension lit l'historique et envoie des diagnostics ; la fiche déclare aujourd'hui ne rien collecter.
 3. Décisions déjà prises : nom du manifeste inchangé, diagnostics activés par défaut, badge conservé quand les vérifications sont sur Off, IA de Chrome non intégrée.
 

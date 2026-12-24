@@ -6,7 +6,7 @@ import {
   TelemetryReport,
 } from '../domain/telemetry';
 import { TelemetryPort } from '../ports/telemetry.port';
-import { CRASH_REPORT_WEBHOOK_URL } from './discord-webhooks';
+import { CRASH_REPORT_RELAY_URL } from './discord-relay';
 
 export type InstallInfo = {
   readonly extensionVersion: string;
@@ -164,7 +164,7 @@ export class DiscordTelemetry implements TelemetryPort {
       return { kind: 'offline' };
     }
     try {
-      const response = await fetch(CRASH_REPORT_WEBHOOK_URL, {
+      const response = await fetch(CRASH_REPORT_RELAY_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(discordMessageOf(report, this.install)),

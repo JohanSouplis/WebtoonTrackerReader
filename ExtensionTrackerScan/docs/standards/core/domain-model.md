@@ -305,8 +305,8 @@ garde les rapports (`ReportSettings`, le même interrupteur que le signalement d
   envoient leurs erreurs par message ; il ne retient de ces messages que les erreurs et l'échec d'une demande
   d'ajout, après en avoir revalidé chaque champ.
 - La destination est un seul port, `TelemetryPort`, qui envoie un rapport et rend son issue (`sent`,
-  `rate-limited`, `offline`, `failed`). Le gateway Discord réutilise le webhook des signalements. Remplacer
-  Discord par un relais ne change que ce gateway.
+  `rate-limited`, `offline`, `failed`). Le gateway Discord poste au relais (`relay/`), sur le canal des signalements.
+  Seul le relais connaît les adresses des webhooks : l'extension et le dépôt sont publics et n'en contiennent aucune.
 
 ## Les nouvelles séries à confirmer
 

@@ -1,6 +1,6 @@
 import { VisitedPage } from '../domain/parsed-page';
 import { CrashReporterPort } from '../ports/crash-reporter.port';
-import { CRASH_REPORT_WEBHOOK_URL } from './discord-webhooks';
+import { CRASH_REPORT_RELAY_URL } from './discord-relay';
 
 const toMessage = (page: VisitedPage): string =>
   [
@@ -12,7 +12,7 @@ const toMessage = (page: VisitedPage): string =>
 
 const post = async (page: VisitedPage): Promise<void> => {
   try {
-    const response = await fetch(CRASH_REPORT_WEBHOOK_URL, {
+    const response = await fetch(CRASH_REPORT_RELAY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ content: toMessage(page) }),
@@ -20,7 +20,7 @@ const post = async (page: VisitedPage): Promise<void> => {
     if (!response.ok) {
       console.error('Error when sending to discord', response.statusText);
       throw new Error(
-        `The crash report webhook answered HTTP ${response.status}`,
+        `The crash report relay answered HTTP ${response.status}`,
       );
     }
   } catch (error) {
