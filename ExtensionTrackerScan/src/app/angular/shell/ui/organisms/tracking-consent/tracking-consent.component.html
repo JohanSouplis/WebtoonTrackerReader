@@ -1,0 +1,59 @@
+<h1 tabindex="-1" #heading>
+  <span class="logo"><mat-icon class="is-filled">auto_stories</mat-icon></span>
+  Let Scan Tracker track your reading?
+</h1>
+<ul>
+  <li>
+    <mat-icon>history</mat-icon>
+    <p>
+      <strong>It reads your browser history and the pages you open.</strong>
+      First all the history Chrome has kept, then new visits at least once an
+      hour. On each page you open, it reads the title, the address and part of
+      the text, links and images, to recognize chapters.
+    </p>
+  </li>
+  <li>
+    <mat-icon>travel_explore</mat-icon>
+    <p>
+      <strong>It contacts the reading sites and their image hosts,</strong>
+      with your cookies for them, to find covers and to check for new chapters
+      of the series you follow.
+    </p>
+  </li>
+  <li>
+    <mat-icon>bookmarks</mat-icon>
+    <p><strong>Your library stays in this browser.</strong></p>
+  </li>
+  <li>
+    <mat-icon>send</mat-icon>
+    <div>
+      <mat-slide-toggle
+        [checked]="reportSettings().sendsParseReports"
+        aria-describedby="consent-diagnostics"
+        #diagnostics
+        >Send diagnostics to the developer</mat-slide-toggle
+      >
+      <p id="consent-diagnostics">
+        When on, the developer receives through Discord, and reads, the full
+        address and title of pages of supported sites that Scan Tracker can't
+        read, plus daily counts per site and errors.
+      </p>
+    </div>
+  </li>
+</ul>
+<p class="promise">
+  Nothing is read or sent until you agree. You can stop any time in About.
+  <a [href]="privacyPolicyUrl" target="_blank" rel="noopener">Privacy policy</a>
+</p>
+<div class="actions">
+  <button
+    mat-flat-button
+    type="button"
+    (click)="agreed.emit({ sendsParseReports: diagnostics.checked })"
+  >
+    Agree and start tracking
+  </button>
+  <button mat-stroked-button type="button" (click)="declined.emit()">
+    Not now
+  </button>
+</div>
