@@ -1,0 +1,55 @@
+- button "Skip to content"
+- text: Scan Tracker
+- navigation "Main":
+  - button "Library"
+  - button "Request a site"
+- button "About"
+- main:
+  - region "What gets tracked":
+    - heading "What gets tracked" [level=2]
+    - paragraph: "Scan Tracker remembers the last chapter you read of each series. While tracking is on, it reads your browser history at least once an hour, and the title, the address and part of the text, links and images of the pages you open. There is nothing to add by hand: read a chapter on a supported site and the series shows up in your library."
+    - paragraph: Removing a series deletes it from your library. Reading it again adds it back.
+    - paragraph: On a site it can't read for sure, a new series waits at the top of your library until you add it, correct its title or say it isn't a series. Once you add three series of a site as they are, its next ones come in by themselves. Say twice in a row that a site's pages aren't series, and Scan Tracker stops suggesting them.
+  - region "New chapters":
+    - heading "New chapters" [level=2]
+    - paragraph: Follow a series with its bell and Scan Tracker checks it for new chapters from your browser, without any server, as often as you choose in the library. A new chapter shows on its row and as a count on the toolbar icon. Desktop alerts are optional.
+  - region "AniList and MyAnimeList":
+    - heading "AniList and MyAnimeList" [level=2]
+    - paragraph: Connect your account and your list there follows the chapters you read here. Scan Tracker never lowers your progress there, and changes nothing in your library.
+    - group "AniList":
+      - heading "AniList" [level=3]
+      - status: Not connected.
+      - paragraph: Once connected, Scan Tracker sends AniList the title of each series you read from now on, to find it there, then the number of the chapter.
+      - button "Connect AniList"
+    - group "MyAnimeList":
+      - heading "MyAnimeList" [level=3]
+      - status: Not connected.
+      - paragraph: Once connected, Scan Tracker sends MyAnimeList the title of each series you read from now on, to find it there, then the number of the chapter.
+      - button "Connect MyAnimeList"
+  - region "Privacy":
+    - heading "Privacy" [level=2]
+    - paragraph: Tracking is on. If you stop it, your library stays as it is.
+    - button "Stop tracking"
+    - paragraph: Your library stays in this browser. If you connect AniList or MyAnimeList, the titles and the chapters you read go to that service too. To find covers and to check for new chapters, Scan Tracker loads pages and images from the reading sites and their image hosts, with your cookies for them.
+    - paragraph: "With diagnostics on, Scan Tracker also sends the developer:"
+    - list:
+      - listitem: the full address and title of a page of a supported site it can't read, so the site can be fixed;
+      - listitem: "once a day, counts: the names of the sites it checked for new chapters and how each check ended, the sites whose pages it couldn't read, the covers it found or missed, how you answered new series to confirm on each site, and its errors;"
+      - listitem: "an error the first time it happens in a day, five a day at most: where it happened, its type and a short code, never its text;"
+      - listitem: with the counts and the errors, the extension version and the browser version.
+    - paragraph: Counts and errors carry no page address, no series title and no identifier of you or your browser. The address you send in Request a site goes to the developer too, even with tracking or diagnostics off. These messages pass through a relay hosted by Vercel, which sees your IP address as any site does, and are kept in a private GitHub repository. The developer reads them with Claude, an AI assistant made by Anthropic.
+    - switch "Send diagnostics to the developer" [checked]
+    - text: Send diagnostics to the developer
+    - list:
+      - listitem:
+        - link "Privacy policy":
+          - /url: https://github.com/JohanSouplis/WebtoonTrackerReader/blob/main/PRIVACY.md
+  - region "Feedback":
+    - heading "Feedback" [level=2]
+    - list:
+      - listitem:
+        - link "Report a problem or ask a question on GitHub":
+          - /url: https://github.com/JohanSouplis/WebtoonTrackerReader/issues
+      - listitem:
+        - button "Rate the extension"
+  - paragraph: Scan Tracker · version 1.3.1
