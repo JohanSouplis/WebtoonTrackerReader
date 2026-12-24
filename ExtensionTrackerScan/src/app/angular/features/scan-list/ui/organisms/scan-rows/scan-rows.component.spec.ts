@@ -1,5 +1,5 @@
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { render, screen, within } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { ScanListView } from '../../../service/scan-list-view.vm';
 import { aShownScan } from '../../../service/scan-rows.fixture';
@@ -22,9 +22,11 @@ describe('ScanRowsComponent', () => {
   it('should describe the title link as a way to continue reading', async () => {
     await renderRows(SHOWN_SCANS);
 
-    expect(
-      screen.getByRole('link', { name: 'Solo Leveling' }),
-    ).toHaveAccessibleDescription('Continue reading Ch. 38');
+    await waitFor(() =>
+      expect(
+        screen.getByRole('link', { name: 'Solo Leveling' }),
+      ).toHaveAccessibleDescription('Continue reading Ch. 38'),
+    );
   });
 
   it('should show the chapter, the time since the reading and the website of a scan', async () => {
@@ -130,8 +132,10 @@ describe('ScanRowsComponent', () => {
       "Can't check this site",
     );
     expect(note).toHaveAttribute('tabindex', '0');
-    expect(note).toHaveAccessibleDescription(
-      "This site can't be checked for new chapters. Reading it is still tracked.",
+    await waitFor(() =>
+      expect(note).toHaveAccessibleDescription(
+        "This site can't be checked for new chapters. Reading it is still tracked.",
+      ),
     );
     expect(
       within(rowOf('Solo Leveling')).queryByRole('link', { name: /^New/ }),

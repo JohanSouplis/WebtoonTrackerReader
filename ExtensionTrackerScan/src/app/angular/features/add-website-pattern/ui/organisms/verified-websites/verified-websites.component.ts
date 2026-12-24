@@ -1,14 +1,21 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import {
+  MatPaginator,
+  MatPaginatorModule,
+  PageEvent,
+} from '@angular/material/paginator';
 import { MonogramComponent } from '../../../../../design-system/atoms/monogram/monogram.component';
 import { SearchFieldComponent } from '../../../../../design-system/molecules/search-field/search-field.component';
 import { matchWebsites } from '../../../service/site-request.rules';
@@ -31,6 +38,10 @@ const PAGE_SIZE = 10;
 export class VerifiedWebsitesComponent {
   readonly websites = input.required<readonly string[]>();
   readonly siteRequested = output<string>();
+  private readonly paginator = viewChild<MatPaginator, ElementRef<HTMLElement>>(
+    MatPaginator,
+    { read: ElementRef },
+  );
   protected readonly pageSize = PAGE_SIZE;
   protected readonly query = signal('');
   protected readonly pageIndex = signal(0);
@@ -44,6 +55,14 @@ export class VerifiedWebsitesComponent {
       (this.pageIndex() + 1) * PAGE_SIZE,
     ),
   );
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.paginator()
+        ?.nativeElement.querySelector('.mat-mdc-paginator-range-label')
+        ?.removeAttribute('role');
+    });
+  }
 
   protected search(query: string): void {
     this.query.set(query);

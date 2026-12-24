@@ -186,7 +186,16 @@ p {
 }
 
 html .mat-mdc-button-base:focus > .mat-focus-indicator::before {
+  content: "";
   border-radius: 4px;
+}
+
+.mat-focus-indicator:focus::before {
+  content: "";
+}
+
+html .mat-mdc-option.mdc-list-item.mdc-list-item--selected {
+  background-color: var(--mat-sys-secondary-container);
 }
 
 html .mat-select-open .mat-mdc-select-arrow {

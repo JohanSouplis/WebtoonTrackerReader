@@ -112,8 +112,11 @@ export class ScanRowsComponent {
       const label = paginator?.querySelector(
         '.mat-mdc-paginator-page-size-label',
       );
-      if (select && size && label) {
+      const range = paginator?.querySelector('.mat-mdc-paginator-range-label');
+      if (select && size && label && range) {
         select.setAttribute('aria-labelledby', `${size.id} ${label.id}`);
+        label.removeAttribute('aria-hidden');
+        range.removeAttribute('role');
       }
     });
   }
