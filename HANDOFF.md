@@ -2,18 +2,17 @@
 
 ## Où on en est
 
-Le Chrome Web Store affiche encore la 1.2.1. Le manifeste de `main` est en 1.3.0 (`ecdde77`). La branche `claude/project-thread-3jtbxs` part de `3dabc25` : elle ajoute la CI (`.github/workflows/ci.yml` : build, tests Jest, scénarios d'interface), passe les références de `verify/baseline/` en 1.3.0 et stabilise le scénario « escape cancels a rename », qui tapait avant que le champ ait le focus.
+Le Chrome Web Store affiche encore la 1.2.1. Le manifeste de `main` est en 1.3.0 (`ecdde77`). La branche `claude/project-thread-3jtbxs` ajoute la CI (`.github/workflows/ci.yml` : build, tests Jest, scénarios d'interface), passe les références de `verify/baseline/` en 1.3.0 et stabilise le scénario « escape cancels a rename », qui tapait avant que le champ ait le focus.
 
-Vérifié le 2026-12-24 : build de production, 792 tests Jest, 46 scénarios d'interface. Dans un vrai Chromium, réseau simulé : une bibliothèque créée par la 1.2.1 (chapitre, favori, note) est conservée après le passage à la 1.3.0, et le chapitre suivant lu met la ligne à jour. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
+Vérifié le 2026-12-24 : build de production, 824 tests Jest, 46 scénarios d'interface. Dans un vrai Chromium, réseau simulé : une bibliothèque créée par la 1.2.1 (chapitre, favori, note) est conservée après le passage à la 1.3.0, et le chapitre suivant lu met la ligne à jour. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
 
-**Ne pas envoyer `ExtensionTrackerScan/Extension_1.3.0.zip` tel quel.** Cette archive date du 26/10 et contient encore les anciennes adresses Discord. La refaire après les deux travaux ci-dessous.
+L'archive finale n'est pas encore refaite. Celle du 26/10, retirée du dépôt, contenait les anciennes adresses Discord : ne pas l'envoyer.
 
 ## Ce qui reste à faire, dans l'ordre
 
-1. Fusionner la protection des accès Discord (pull request 1). Absente de `main` au 2026-12-24. Les messages de l'extension passeront par un relais vers un dépôt GitHub privé, et non plus vers Discord ; branchement en cours, à vérifier avant de refaire l'archive.
-2. Fusionner la mise en règle de la confidentialité (accord et politique). Absente de `main` au 2026-12-24.
-3. Refaire l'archive depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Vérifier qu'elle ne contient plus d'adresse de webhook : `unzip -p Extension_1.3.0.zip '*.js' | grep -c 'discord.com/api/webhooks'` doit afficher 0.
-4. Johan fait les essais dans un vrai Chrome, puis envoie l'archive depuis son compte développeur. Lui seul peut publier.
+1. Fusionner la mise en règle de la confidentialité (accord et politique). Absente de `main` au 2026-12-24. Le relais des messages, lui, y est (`7d1365a`).
+2. Refaire l'archive depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git l'ignore : la remettre à Johan, ne pas la committer.
+3. Johan fait les essais dans un vrai Chrome, puis envoie l'archive depuis son compte développeur. Lui seul peut publier.
 
 ## Ce qui est livré sur `main`
 
@@ -23,7 +22,7 @@ Vérifié le 2026-12-24 : build de production, 792 tests Jest, 46 scénarios d'i
 - **Identité de série.** `SeriesKey`, alias, fusion au chargement, « Renommer » et « Fusionner avec… » dans la bibliothèque.
 - **Confirmation des nouvelles séries.** Sur un site non fiable, une nouvelle série attend la confirmation du lecteur. Un site devient fiable après 3 séries ajoutées sans correction ; 2 refus d'affilée l'ignorent.
 - **Nouveaux chapitres.** Vérification des favoris (« Follow ») dans le navigateur, sans serveur : flux RSS, page de la série, URL N+1 calibrée. Badge, notifications optionnelles.
-- **Couvertures** en miniatures locales, **demande de note** de l'extension, **diagnostics anonymes** vers Discord (résumé quotidien, erreurs dédoublonnées), **écran About**.
+- **Couvertures** en miniatures locales, **demande de note** de l'extension, **diagnostics anonymes** vers le relais (résumé quotidien, erreurs dédoublonnées), **écran About**.
 
 ## Chiffres mesurés
 
@@ -39,7 +38,9 @@ Conclusion de la boucle « viser 100 % » : des règles écrites à la main plaf
 
 ## Ce qu'on attend de Johan, avant la publication
 
-1. **Supprimer les deux anciens webhooks Discord.** Leurs jetons sont publics dans l'historique du dépôt et dans les versions publiées. Pas de nouveau webhook à créer : voir l'étape 1 ci-dessus. Tant que la 1.3.0 n'est pas publiée, la 1.2.1 installée chez les lecteurs perd ses envois dès la suppression.
+1. **Finir le passage au relais des messages.** Il est en service : l'extension poste à un relais (`ExtensionTrackerScan/relay/`) qui ouvre une issue par message dans un dépôt GitHub privé, où Claude les lit chaque jour. Le jeton GitHub, dans Vercel, est à renouveler avant son expiration. Détails : [`relay/README.md`](ExtensionTrackerScan/relay/README.md).
+   1. Publier la nouvelle version de l'extension.
+   2. Supprimer les deux anciens webhooks Discord. Leurs adresses restent lisibles dans l'historique git et dans les versions déjà publiées : seule leur suppression les rend inutilisables.
 2. **Politique de confidentialité sur la fiche Chrome Web Store.** L'extension lit l'historique et envoie des diagnostics ; la fiche déclare aujourd'hui ne rien collecter.
 3. Décisions déjà prises : nom du manifeste inchangé, diagnostics activés par défaut, badge conservé quand les vérifications sont sur Off, IA de Chrome non intégrée.
 
