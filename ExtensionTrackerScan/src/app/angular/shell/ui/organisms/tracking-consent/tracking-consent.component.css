@@ -28,17 +28,6 @@ h1:focus {
 
 .logo {
   flex: none;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--app-accent), #ff8ab3);
-  color: var(--app-accent-ink);
-}
-
-.logo mat-icon.mat-icon {
-  font-size: 19px;
 }
 
 ul {
