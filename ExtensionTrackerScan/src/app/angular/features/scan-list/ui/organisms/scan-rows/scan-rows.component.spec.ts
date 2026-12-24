@@ -351,7 +351,7 @@ describe('ScanRowsComponent', () => {
     expect(
       screen.getByRole('region', { name: 'No series yet' }),
     ).toHaveTextContent(
-      'It reads your browser history every hour and every chapter page you open.',
+      'While tracking is on, read a chapter on a supported site and Scan Tracker adds the series by itself, from your browser history and the pages you open.',
     );
     expect(
       screen.getByRole('link', { name: 'See supported sites' }),
