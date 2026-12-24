@@ -307,7 +307,7 @@ l'adresse et le titre de la page (« Le catalogue des sites ») : l'interface ne
   hache (FNV-1a, 8 caractères hexadécimaux) : deux erreurs qui ne diffèrent que par une adresse ou un titre ont
   la même empreinte, et le texte de l'erreur ne part jamais.
 - `TelemetryLog` est l'état d'une installation : le décompte du jour (`DayTally`, en UTC), le décompte de la
-  veille en attente de son résumé, le dernier jour résumé et la pause imposée par Discord. Un événement
+  veille en attente de son résumé, le dernier jour résumé et la pause imposée par GitHub. Un événement
   s'ajoute au décompte du jour ; le premier événement ou le premier réveil d'un nouveau jour ferme le décompte de
   la veille. Un décompte fermé remplace le précédent : un résumé qui n'est pas parti avant la fin du jour
   suivant est perdu, sans nouvel essai.
@@ -323,8 +323,8 @@ l'adresse et le titre de la page (« Le catalogue des sites ») : l'interface ne
 - **Une erreur part aussi tout de suite** (`RecordTelemetryUseCase`), une fois par jour et par empreinte
   (contexte, nom, empreinte du message), 5 au plus par jour. L'empreinte est retenue avant l'envoi : une
   erreur ne part jamais deux fois le même jour, même si l'envoi échoue.
-- **Discord limite un webhook** (environ 30 messages par minute). Une réponse 429 suspend tout envoi jusqu'à la
-  fin du délai qu'elle donne (`retry_after`) ; rien ne se renvoie en boucle. Une erreur pendant la pause est
+- **GitHub limite la création d'issues.** Le relais répond alors 429, ce qui suspend tout envoi jusqu'à la
+  fin du délai qu'il donne (`Retry-After`) ; rien ne se renvoie en boucle. Une erreur pendant la pause est
   comptée dans le résumé, pas envoyée.
 - Lecteur qui coupe les rapports : plus rien n'est compté ni envoyé, et le décompte en cours s'efface au
   réveil horaire suivant.
@@ -332,8 +332,9 @@ l'adresse et le titre de la page (« Le catalogue des sites ») : l'interface ne
   envoient leurs erreurs par message ; il ne retient de ces messages que les erreurs et l'échec d'une demande
   d'ajout, après en avoir revalidé chaque champ.
 - La destination est un seul port, `TelemetryPort`, qui envoie un rapport et rend son issue (`sent`,
-  `rate-limited`, `offline`, `failed`). Le gateway Discord réutilise le webhook des signalements. Remplacer
-  Discord par un relais ne change que ce gateway.
+  `rate-limited`, `offline`, `failed`). Le gateway Discord poste au relais (`relay/`), sur le canal des signalements.
+  Le relais ouvre une issue par message dans un dépôt GitHub privé. Seul le relais connaît le jeton de ce dépôt :
+  l'extension et son dépôt sont publics et ne le contiennent pas.
 
 ## Les nouvelles séries à confirmer
 

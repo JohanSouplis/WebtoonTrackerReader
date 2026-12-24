@@ -18,7 +18,7 @@ describe('AboutSectionsComponent', () => {
 
     const privacy = screen.getByRole('region', { name: 'Privacy' });
     expect(privacy).toHaveTextContent(
-      "the full address and title of a page of a supported site it can't read, which the developer reads",
+      "the full address and title of a page of a supported site it can't read, so the site can be fixed",
     );
     expect(privacy).toHaveTextContent(
       'its type and a short code, never its text',
@@ -27,7 +27,10 @@ describe('AboutSectionsComponent', () => {
       'Counts and errors carry no page address, no series title',
     );
     expect(privacy).toHaveTextContent(
-      'The address you send in Request a site goes to the developer through Discord too',
+      'The address you send in Request a site goes to the developer too',
+    );
+    expect(privacy).toHaveTextContent(
+      'These messages pass through a relay hosted by Vercel, which sees your IP address as any site does, and are kept in a private GitHub repository. The developer reads them with Claude, an AI assistant made by Anthropic.',
     );
   });
 

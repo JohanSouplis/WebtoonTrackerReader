@@ -15,7 +15,7 @@
     - listitem:
       - switch "Send diagnostics to the developer" [checked]
       - text: Send diagnostics to the developer
-      - paragraph: When on, the developer receives through Discord, and reads, the full address and title of pages of supported sites that Scan Tracker can't read, plus daily counts per site and errors.
+      - paragraph: When on, the developer and Claude, the AI assistant they use, read the full address and title of pages of supported sites that Scan Tracker can't read, plus daily counts per site and errors.
   - paragraph:
     - text: Nothing is read or sent until you agree. You can stop any time in About.
     - link "Privacy policy":

@@ -19,11 +19,11 @@ describe('WebsiteProposalFormComponent', () => {
     );
   });
 
-  it('should say that the address goes to the developer through Discord', async () => {
+  it('should say that the address goes to the developer', async () => {
     const { container } = await renderForm({ status: 'idle' });
 
     expect(container).toHaveTextContent(
-      'Send the address of one of its chapter pages. The developer gets it through Discord and will look at it.',
+      'Send the address of one of its chapter pages. It is sent to the developer, who will look at it.',
     );
   });
 

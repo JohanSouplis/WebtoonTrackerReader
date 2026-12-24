@@ -13,6 +13,12 @@ module.exports = {
       testMatch: ["<rootDir>/src/*.spec.ts"],
     },
     {
+      displayName: "relay",
+      preset: "ts-jest",
+      testEnvironment: "node",
+      testMatch: ["<rootDir>/relay/**/*.spec.ts"],
+    },
+    {
       displayName: "angular",
       preset: "jest-preset-angular",
       setupFilesAfterEnv: ["<rootDir>/src/test-setup.ts"],

@@ -65,13 +65,11 @@
     chapters, Scan Tracker loads pages and images from the reading sites and
     their image hosts, with your cookies for them.
   </p>
-  <p>
-    With diagnostics on, Scan Tracker also sends the developer, through Discord:
-  </p>
+  <p>With diagnostics on, Scan Tracker also sends the developer:</p>
   <ul class="diagnostics">
     <li>
-      the full address and title of a page of a supported site it can't read,
-      which the developer reads to fix the site;
+      the full address and title of a page of a supported site it can't read, so
+      the site can be fixed;
     </li>
     <li>
       once a day, counts: the names of the sites it checked for new chapters and
@@ -91,8 +89,10 @@
   <p>
     Counts and errors carry no page address, no series title and no identifier
     of you or your browser. The address you send in Request a site goes to the
-    developer through Discord too, even with tracking or diagnostics off.
-    Discord sees your IP address, as any site does.
+    developer too, even with tracking or diagnostics off. These messages pass
+    through a relay hosted by Vercel, which sees your IP address as any site
+    does, and are kept in a private GitHub repository. The developer reads them
+    with Claude, an AI assistant made by Anthropic.
   </p>
   <mat-slide-toggle
     [checked]="sendsParseReports()"

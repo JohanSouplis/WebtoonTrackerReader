@@ -8,7 +8,7 @@ describe('TrackingConsentComponent', () => {
     'it reads the title, the address and part of the text, links and images, to recognize chapters',
     'It contacts the reading sites and their image hosts, with your cookies for them, to find covers and to check for new chapters of the series you follow.',
     'Your library stays in this browser.',
-    "the developer receives through Discord, and reads, the full address and title of pages of supported sites that Scan Tracker can't read, plus daily counts per site and errors.",
+    "the developer and Claude, the AI assistant they use, read the full address and title of pages of supported sites that Scan Tracker can't read, plus daily counts per site and errors.",
     'Nothing is read or sent until you agree. You can stop any time in About.',
   ])('should disclose "%s"', async (disclosed) => {
     const { container } = await renderConsent();

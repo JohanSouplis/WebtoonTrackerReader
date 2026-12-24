@@ -7,7 +7,7 @@ import {
 import { SeriesSuggestionsRepository } from '../ports/series-suggestions-repository.port';
 import { readingOriginOf, storedOriginOf } from './stored-reading-origin';
 
-const SERIES_SUGGESTIONS_KEY = 'series-suggestions';
+export const SERIES_SUGGESTIONS_KEY = 'series-suggestions';
 
 const SOURCES: readonly SuggestionSource[] = ['page', 'history'];
 

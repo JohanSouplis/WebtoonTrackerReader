@@ -68,10 +68,12 @@ async deleteScan(title: string): Promise<void> {
 
 ## Ports propres à Angular
 
-- Un port propre à Angular est une interface de `service/*.port.ts`, sans import Angular. Aujourd'hui, trois
+- Un port propre à Angular est une interface de `service/*.port.ts`, sans import Angular. Aujourd'hui, quatre
   en ont besoin : `StoreListingPort`, qui ouvre les avis de l'extension sur le Chrome Web Store dans un onglet,
   `NotificationPermissionPort`, qui demande ou rend la permission des notifications (elle seule dit si les
-  notifications sont actives : aucun réglage ne la double), et `CoverBackfillPort`, qui demande au service worker de chercher les couvertures des lignes affichées sans couverture. Le use-case
+  notifications sont actives : aucun réglage ne la double), `LibraryChangesPort`, qui signale que la bibliothèque ou les
+  séries à confirmer viennent d'être enregistrées (une bibliothèque ouverte et vide montre ainsi les premières séries
+  importées après l'accord, sans être rouverte), et `CoverBackfillPort`, qui demande au service worker de chercher les couvertures des lignes affichées sans couverture. Le use-case
   `BackfillCoversUseCase` tourne dans le service worker, seul à enregistrer les couvertures : la popup ne fait que
   le demander, puis relit les couvertures par `CoverRepository` chaque fois que le port lui signale une couverture
   enregistrée.

@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   effect,
   inject,
   Injector,
@@ -51,6 +52,7 @@ import {
   CLOCK,
   COVER_BACKFILL,
   COVER_REPOSITORY,
+  LIBRARY_CHANGES,
   NOTIFICATION_PERMISSION,
   SCAN_REPOSITORY,
   SERIES_SUGGESTIONS_REPOSITORY,
@@ -143,6 +145,8 @@ export class ScanListPage implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
+  private readonly libraryChanges = inject(LIBRARY_CHANGES);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly rows = viewChild.required(ScanRowsComponent);
   private readonly pendingSeries = viewChild(PendingSeriesComponent);
   private readonly mergePicker =
@@ -164,6 +168,13 @@ export class ScanListPage implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(
+      this.libraryChanges.onChange(() => {
+        this.showFirstSeries().catch((error: unknown) =>
+          console.error('Error retrieving the first series:', error),
+        );
+      }),
+    );
     void this.loadLibrary();
     this.showPending().catch((error: unknown) =>
       console.error('Error retrieving the new series to confirm:', error),
@@ -549,6 +560,15 @@ export class ScanListPage implements OnInit {
     } catch (error: unknown) {
       console.error('Error retrieving the library:', error);
       this.store.showLoadFailure();
+    }
+  }
+
+  private async showFirstSeries(): Promise<void> {
+    if (!this.store.hasPendingSeries()) {
+      await this.showPending();
+    }
+    if (this.store.isLibraryEmpty()) {
+      await this.showLibrary();
     }
   }
 

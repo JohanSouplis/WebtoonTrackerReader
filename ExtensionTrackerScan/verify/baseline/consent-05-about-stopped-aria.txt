@@ -21,13 +21,13 @@
     - paragraph: Tracking is off. Scan Tracker reads no page and no history, and sends nothing by itself. Your library stays as it is.
     - button "Turn on tracking"
     - paragraph: Your library stays in this browser. To find covers and to check for new chapters, Scan Tracker loads pages and images from the reading sites and their image hosts, with your cookies for them.
-    - paragraph: "With diagnostics on, Scan Tracker also sends the developer, through Discord:"
+    - paragraph: "With diagnostics on, Scan Tracker also sends the developer:"
     - list:
-      - listitem: the full address and title of a page of a supported site it can't read, which the developer reads to fix the site;
+      - listitem: the full address and title of a page of a supported site it can't read, so the site can be fixed;
       - listitem: "once a day, counts: the names of the sites it checked for new chapters and how each check ended, the sites whose pages it couldn't read, the covers it found or missed, how you answered new series to confirm on each site, and its errors;"
       - listitem: "an error the first time it happens in a day, five a day at most: where it happened, its type and a short code, never its text;"
       - listitem: with the counts and the errors, the extension version and the browser version.
-    - paragraph: Counts and errors carry no page address, no series title and no identifier of you or your browser. The address you send in Request a site goes to the developer through Discord too, even with tracking or diagnostics off. Discord sees your IP address, as any site does.
+    - paragraph: Counts and errors carry no page address, no series title and no identifier of you or your browser. The address you send in Request a site goes to the developer too, even with tracking or diagnostics off. These messages pass through a relay hosted by Vercel, which sees your IP address as any site does, and are kept in a private GitHub repository. The developer reads them with Claude, an AI assistant made by Anthropic.
     - switch "Send diagnostics to the developer" [checked]
     - text: Send diagnostics to the developer
     - list:

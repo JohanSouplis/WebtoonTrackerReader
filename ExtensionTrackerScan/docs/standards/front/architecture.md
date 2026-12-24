@@ -62,9 +62,10 @@ src/app/angular/
       scan-list.providers.ts
       service/  scan-row.vm.ts · scan-list-view.vm.ts · scan-filters.rules.ts · scan-sort.rules.ts
                 pending-series.vm.ts
-                cover-backfill.port.ts · notification-permission.port.ts
+                cover-backfill.port.ts · notification-permission.port.ts · library-changes.port.ts
       gateways/ chrome-runtime-cover-backfill.gateway.ts · in-memory-cover-backfill.gateway.ts
                 chrome-notification-permission.gateway.ts · in-memory-notification-permission.gateway.ts
+                chrome-storage-library-changes.gateway.ts · in-memory-library-changes.gateway.ts
       ui/
         pages/      scan-list/       scan-list.page.ts · .html · scan-list.store.ts
         organisms/  scan-filters/ · scan-sort-bar/ · scan-rows/ · new-chapter-settings/ · rate-prompt/

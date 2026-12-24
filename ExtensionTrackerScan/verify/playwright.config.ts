@@ -30,6 +30,7 @@ export default defineConfig({
     colorScheme: 'light',
     contextOptions: { reducedMotion: 'reduce' },
     launchOptions: {
+      args: ['--font-render-hinting=none'],
       executablePath: process.env['PW_CHROMIUM_PATH'] || undefined,
     },
   },

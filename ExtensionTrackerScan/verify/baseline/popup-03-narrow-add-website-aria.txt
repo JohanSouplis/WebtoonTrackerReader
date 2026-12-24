@@ -5,7 +5,7 @@
 - button "About"
 - main:
   - heading "Request a site" [level=2]
-  - paragraph: Reading on a site Scan Tracker doesn't know? Send the address of one of its chapter pages. The developer gets it through Discord and will look at it.
+  - paragraph: Reading on a site Scan Tracker doesn't know? Send the address of one of its chapter pages. It is sent to the developer, who will look at it.
   - textbox "Chapter page URL":
     - /placeholder: https://example.com/series/title/chapter-12
   - button "Send request" [disabled]
