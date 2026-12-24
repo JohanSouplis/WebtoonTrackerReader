@@ -512,6 +512,8 @@ test.describe('scan list', () => {
       .getByRole('button', { name: 'More actions for Local' })
       .click();
     await page.getByRole('menuitem', { name: 'Rename' }).click();
+    const field = page.getByRole('textbox', { name: 'New title for Local' });
+    await expect(field).toBeFocused();
     await page.keyboard.type('Something else');
     await page.keyboard.press('Escape');
     await expect(
