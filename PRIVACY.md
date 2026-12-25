@@ -1,6 +1,6 @@
 # Scan Tracker privacy policy
 
-Last updated: December 24, 2026. This policy covers the Chrome extension published as "Tracker Reader Manga Webtoon
+Last updated: December 25, 2026. This policy covers the Chrome extension published as "Tracker Reader Manga Webtoon
 Manhwa", called Scan Tracker below. Its developer is [JohanSouplis](https://github.com/JohanSouplis), an independent
 developer.
 
@@ -41,6 +41,7 @@ This is kept in the extension's own storage, on your device:
 - an import record: the addresses and times of all the pages you visited in roughly the three days before the last
   import, so that no visit is counted twice;
 - the diagnostic counts of the day, if diagnostics are on;
+- when you first used the extension and how many times you opened the library, to choose when to ask you for a rating;
 - your settings and your answer to the consent screen.
 
 You can remove a series from your library. Uninstalling the extension deletes everything above.
