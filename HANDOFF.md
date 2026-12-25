@@ -18,8 +18,9 @@ L'archive 1.3.1 se construit une fois cette correction dans `main`, depuis `main
 Quand le lecteur lit un chapitre, l'extension avance sa liste AniList ou MyAnimeList, s'il y a connecté son compte dans About. Les règles : [`domain-model.md`](ExtensionTrackerScan/docs/standards/core/domain-model.md), « Les listes AniList et MyAnimeList ».
 
 - **Ne pas fusionner avant la publication de la 1.3.1.** `DISCLOSURE_VERSION` passe à 2 : chaque lecteur est interrogé de nouveau, et le suivi attend sa réponse.
-- **On attend de Johan** les deux identifiants clients, à mettre dans `reading-lists.ts`, et l'accord d'AniList. La marche à suivre : [`docs/chrome-web-store.md`](docs/chrome-web-store.md), partie 6. Sans identifiant, la section d'About reste cachée. Les textes, eux, parlent déjà des deux services : ne pas publier sans identifiant.
-- **Jamais essayé contre les vrais services** : le réseau du conteneur les bloque. Les réponses sont simulées d'après leur documentation. Avec les identifiants, essayer d'abord sur un compte de test.
+- **MyAnimeList** : l'identifiant client de Johan est dans `reading-lists.ts`.
+- **AniList** : accord demandé par mail à contact@anilist.co le 2026-12-25, réponse attendue. Ensuite, créer le client ([`docs/chrome-web-store.md`](docs/chrome-web-store.md), partie 6) et mettre son identifiant dans `reading-lists.ts`. D'ici là, About ne propose que MyAnimeList, alors que les textes parlent des deux services : si la version sort sans AniList, le retirer des textes.
+- **Vrais services** : la recherche a été comparée le 2026-12-25 à leurs vraies réponses, sur 16 titres connus. 13 sont reconnus sur chacun, aucun de travers. Les homonymes (*Wind Breaker*) sont écartés, et renommer ne suffit pas à les départager. Jamais essayés en vrai : la connexion d'un compte et l'écriture dans une liste. Essayer d'abord sur un compte de test.
 - **Vérifié le 2026-12-24** : build de production, 1111 tests Jest, 53 scénarios d'interface, et dans un vrai Chromium avec les deux services simulés : connexion par la vraie fenêtre de Chrome, envoi, chapitre plus bas, session refusée, bibliothèque entière, déconnexion.
 
 ## Ce qui est livré sur `main`
