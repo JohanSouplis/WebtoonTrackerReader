@@ -23,7 +23,7 @@ section > mat-icon.mat-icon {
 }
 
 p {
-  flex: 1;
+  flex: 1 1 220px;
   min-width: 0;
   color: var(--app-muted);
   font-size: 13px;

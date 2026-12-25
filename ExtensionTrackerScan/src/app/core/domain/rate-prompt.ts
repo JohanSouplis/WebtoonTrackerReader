@@ -10,6 +10,7 @@ export type RatePromptState =
 
 export type RatePrompt = {
   readonly firstUsedAt: Date;
+  readonly timesOpened: number;
   readonly hasOpenedNewChapter: boolean;
   readonly state: RatePromptState;
 };
@@ -19,7 +20,8 @@ export type RatePromptAnswer = 'rate' | 'not-now' | 'never';
 export type RatingRequest = 'asked' | 'not-due';
 
 export const RATE_PROMPT_RULES = {
-  minScans: 10,
+  minOpens: 5,
+  minScans: 3,
   minDaysOfUse: 7,
   snoozeDays: 30,
   maxPrompts: 3,
@@ -36,17 +38,19 @@ export const ratePromptOf = (
 ): RatePrompt =>
   stored ?? {
     firstUsedAt: now,
+    timesOpened: 0,
     hasOpenedNewChapter: false,
     state: { kind: 'never-shown' },
   };
 
 const hasServedTheReader = (
-  { firstUsedAt, hasOpenedNewChapter }: RatePrompt,
+  { firstUsedAt, timesOpened, hasOpenedNewChapter }: RatePrompt,
   scanCount: number,
   now: Date,
 ): boolean =>
   hasOpenedNewChapter ||
-  (scanCount >= RATE_PROMPT_RULES.minScans &&
+  (timesOpened >= RATE_PROMPT_RULES.minOpens &&
+    scanCount >= RATE_PROMPT_RULES.minScans &&
     now >= daysAfter(firstUsedAt, RATE_PROMPT_RULES.minDaysOfUse));
 
 const canAskAgain = (state: RatePromptState, now: Date): boolean => {
@@ -79,20 +83,27 @@ const snoozed = (timesShown: number, now: Date): RatePromptState => ({
   timesShown,
 });
 
+const opened = (prompt: RatePrompt): RatePrompt => ({
+  ...prompt,
+  timesOpened: prompt.timesOpened + 1,
+});
+
 export const askForRating = (
   prompt: RatePrompt,
   scanCount: number,
   now: Date,
-): { readonly request: RatingRequest; readonly prompt: RatePrompt } =>
-  shouldAskForRating(prompt, scanCount, now)
+): { readonly request: RatingRequest; readonly prompt: RatePrompt } => {
+  const openedPrompt = opened(prompt);
+  return shouldAskForRating(openedPrompt, scanCount, now)
     ? {
         request: 'asked',
         prompt: {
-          ...prompt,
-          state: snoozed(timesShownOf(prompt.state) + 1, now),
+          ...openedPrompt,
+          state: snoozed(timesShownOf(openedPrompt.state) + 1, now),
         },
       }
-    : { request: 'not-due', prompt };
+    : { request: 'not-due', prompt: openedPrompt };
+};
 
 const ANSWERS: Record<
   RatePromptAnswer,

@@ -6,7 +6,7 @@ composants : [`ui.md`](ui.md).
 
 ## Contexte
 
-Angular 19 en composants standalone, avec Angular Material. Une seule application sert la popup de
+Angular 22 en composants standalone, avec Angular Material. Une seule application sert la popup de
 l'extension (`index.html`) et sa page complète. Elle consomme le core (`src/app/core/`) : ses use-cases pour
 écrire, ses ports pour lire, ses types pour afficher.
 

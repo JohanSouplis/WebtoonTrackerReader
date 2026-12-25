@@ -28,7 +28,7 @@ L'extension tourne dans quatre contextes qui partagent un seul métier, le **cor
 |---|---|---|
 | Service worker | `src/background.ts` | Rôle « back » : reçoit les pages visitées, importe l'historique, appelle les use-cases |
 | Page web lue | `src/content-script.ts` | Une fois le suivi accepté, envoie les signaux de la page (titre, URL, `og:title`, `h1`, JSON-LD...) au service worker |
-| Popup et page complète | `src/main.ts` (Angular 19) | Affiche la liste des scans, propose un site |
+| Popup et page complète | `src/main.ts` (Angular 22) | Affiche la liste des scans, propose un site |
 | Document offscreen | `src/offscreen.ts` | Lit une page récupérée par le service worker, qui n'a pas de DOM, et lui rend ses `PageSignals` |
 
 Le core se lit avec les docs `core/`. Angular se lit avec les docs `front/`.
@@ -62,7 +62,7 @@ Version condensée des règles les plus structurantes. Elle ne remplace pas la d
 8. **Chaque règle métier a un test qui part de `execute()`.** Les ports de lecture sont doublés par le gateway
    in-memory, les ports de commande par un gateway qui enregistre les appels. Une spec par use-case, un seul
    `describe` plat. `TestBed` est interdit hors composants. → [`core/testing.md`](core/testing.md)
-9. **Angular 19 moderne.** Standalone sans `NgModule`, signals, `input()`, `output()`, `viewChild()`,
+9. **Angular 22 moderne.** Standalone sans `NgModule`, signals, `input()`, `output()`, `viewChild()`,
    `@if` et `@for`, `inject()`, `OnPush`. Prettier formate selon le `.prettierrc` du dépôt.
    → [`code-style.md`](code-style.md)
 10. **Aucun commentaire, aucun `any`, aucun cast pour faire taire le compilateur.** Le code est en anglais,
@@ -82,7 +82,7 @@ Version condensée des règles les plus structurantes. Elle ne remplace pas la d
 | [`front/state.md`](front/state.md) | Signal store d'écran, lectures et écritures, ports Angular, fichier providers |
 | [`front/testing.md`](front/testing.md) | Specs de composants, store, règles d'écran |
 | [`naming.md`](naming.md) | Suffixes de fichiers, glossaire, noms bannis |
-| [`code-style.md`](code-style.md) | Angular 19, TypeScript, Prettier, commentaires |
+| [`code-style.md`](code-style.md) | Angular 22, TypeScript, Prettier, commentaires |
 
 ## Une source, des pointeurs
 

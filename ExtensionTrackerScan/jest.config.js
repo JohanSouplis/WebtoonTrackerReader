@@ -9,7 +9,7 @@ module.exports = {
     {
       displayName: "entry-points",
       preset: "ts-jest",
-      testEnvironment: "jsdom",
+      testEnvironment: "jest-preset-angular/environments/jest-jsdom-env",
       testMatch: ["<rootDir>/src/*.spec.ts"],
     },
     {
@@ -21,6 +21,7 @@ module.exports = {
     {
       displayName: "angular",
       preset: "jest-preset-angular",
+      testEnvironment: "jest-preset-angular/environments/jest-jsdom-env",
       setupFilesAfterEnv: ["<rootDir>/src/test-setup.ts"],
       testMatch: ["<rootDir>/src/app/angular/**/*.spec.ts"],
       transform: {

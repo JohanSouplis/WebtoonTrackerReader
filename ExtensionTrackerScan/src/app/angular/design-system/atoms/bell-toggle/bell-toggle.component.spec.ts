@@ -1,5 +1,5 @@
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BellToggleComponent } from './bell-toggle.component';
 
@@ -25,9 +25,11 @@ describe('BellToggleComponent', () => {
   it('should describe what the bell does with its hint', async () => {
     await renderBell({ checked: false });
 
-    expect(
-      screen.getByRole('button', { name: 'Follow' }),
-    ).toHaveAccessibleDescription('Follow · check for new chapters');
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Follow' }),
+      ).toHaveAccessibleDescription('Follow · check for new chapters'),
+    );
   });
 
   it('should ask to toggle when the bell is activated from the keyboard', async () => {
