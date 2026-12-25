@@ -38,6 +38,7 @@ describe('AnswerRatePromptUseCase', () => {
 
     expect(await repository.load()).toEqual({
       firstUsedAt: new Date('2025-03-10T12:00:00Z'),
+      timesOpened: 0,
       hasOpenedNewChapter: false,
       state: { kind: 'rated' },
     });
@@ -55,6 +56,7 @@ describe('AnswerRatePromptUseCase', () => {
 
 const SERVED_READER: RatePrompt = {
   firstUsedAt: new Date('2025-01-01T12:00:00Z'),
+  timesOpened: 0,
   hasOpenedNewChapter: true,
   state: { kind: 'never-shown' },
 };

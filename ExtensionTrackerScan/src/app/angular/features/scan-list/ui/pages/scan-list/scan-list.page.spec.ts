@@ -899,6 +899,7 @@ const TWELVE_SCANS = Array.from({ length: 12 }, (_, index) =>
 
 const SERVED_READER: RatePrompt = {
   firstUsedAt: new Date('2025-01-01T12:00:00Z'),
+  timesOpened: 10,
   hasOpenedNewChapter: false,
   state: { kind: 'never-shown' },
 };
