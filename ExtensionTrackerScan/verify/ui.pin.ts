@@ -1120,7 +1120,7 @@ test.describe('rate prompt', () => {
       600,
     );
     const message = await ratePrompt(page)
-      .getByText('A rating helps other readers find it.')
+      .getByText("It's free. Say thanks with 5 stars.")
       .boundingBox();
     const action = await ratePrompt(page)
       .getByRole('button', { name: "Don't ask again" })
@@ -1129,6 +1129,18 @@ test.describe('rate prompt', () => {
       action ? action.height : 0,
     );
     await pin(page, 'rate-01-prompt');
+    await page.setViewportSize({ width: 400, height: 600 });
+    const narrowMessage = await ratePrompt(page)
+      .getByText("It's free. Say thanks with 5 stars.")
+      .boundingBox();
+    const narrowAction = await ratePrompt(page)
+      .getByRole('button', { name: 'Rate it' })
+      .boundingBox();
+    expect(
+      narrowMessage && narrowAction && narrowAction.y,
+    ).toBeGreaterThanOrEqual(
+      narrowMessage ? narrowMessage.y + narrowMessage.height : Infinity,
+    );
     await ratePrompt(page).getByRole('button', { name: 'Rate it' }).click();
     await expect
       .poll(() => events.some((e) => e.includes('open reviews mocked')))

@@ -23,6 +23,7 @@ import {
 import { PageSignals, StructuredDataItem } from './parsed-page';
 import { Reading, ReadingOrigin } from './reading';
 import { ScanTitle } from './scan-title';
+import { seriesPageUrlOf } from './series-page';
 
 type ChapterMention = {
   readonly chapter: Chapter;
@@ -317,16 +318,29 @@ const menuOrTextNamesReading = ({ links, text }: PageSignals): boolean =>
 const isComicHost = (url: string): boolean =>
   READING_WORDS.some((word) => hostOf(url).includes(word));
 
-const mentionsReading = (page: PageSignals): boolean =>
+const filesUnderReading = (url: string): boolean =>
+  READING_WORDS.includes((pathSegments(url)[1] ?? '').toLowerCase());
+
+const filesSeriesUnderReading = (
+  page: PageSignals,
+  title: ScanTitle,
+): boolean => {
+  const seriesUrl = seriesPageUrlOf(page, title);
+  return (
+    seriesUrl !== undefined &&
+    filesUnderReading(seriesUrl) &&
+    folded(page.pageTitle).includes(folded(title.value))
+  );
+};
+
+const mentionsReading = (page: PageSignals, title: ScanTitle): boolean =>
   isComicHost(page.url) ||
   namesReading(textWords(page)) ||
   (page.structuredData ?? []).some(({ types }) =>
     types.some((type) => READING_TYPES.includes(type)),
   ) ||
-  menuOrTextNamesReading(page);
-
-const filesUnderReading = (url: string): boolean =>
-  READING_WORDS.includes((pathSegments(url)[1] ?? '').toLowerCase());
+  menuOrTextNamesReading(page) ||
+  filesSeriesUnderReading(page, title);
 
 const mentionsOtherMedia = (page: PageSignals): boolean => {
   const website = websiteOf(page);
@@ -370,8 +384,8 @@ const isProse = ({
 }: PageSignals): boolean =>
   largeImageCount === 0 && (longParagraphCount ?? 0) >= PROSE_PARAGRAPH_COUNT;
 
-const isReadingPage = (page: PageSignals): boolean =>
-  mentionsReading(page) &&
+const isReadingPage = (page: PageSignals, title: ScanTitle): boolean =>
+  mentionsReading(page, title) &&
   !mentionsOtherMedia(page) &&
   !isArticle(page) &&
   !isOtherPageKind(page) &&
@@ -637,9 +651,6 @@ export const parseUnsupportedWebsitePage = (
   readAt: Date,
   origin: ReadingOrigin,
 ): Reading | undefined => {
-  if (!isReadingPage(page)) {
-    return undefined;
-  }
   for (const display of chapterDisplays(page)) {
     const mention =
       chapterMentionsIn(display.text)[0] ??
@@ -654,7 +665,7 @@ export const parseUnsupportedWebsitePage = (
         : undefined);
     if (mention && isChapterConfirmed(page, display, mention.chapter)) {
       const title = ScanTitle.parse(titleOf(page, display, mention) ?? '');
-      return title
+      return title && isReadingPage(page, title)
         ? { title, chapter: mention.chapter, url: page.url, readAt, origin }
         : undefined;
     }

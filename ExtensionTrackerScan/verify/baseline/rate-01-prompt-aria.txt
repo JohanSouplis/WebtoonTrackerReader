@@ -126,7 +126,7 @@
       - 'button "Delete Solo Leveling: Ragnarok"'
       - 'button "More actions for Solo Leveling: Ragnarok"'
   - region "Enjoying Scan Tracker?":
-    - paragraph: Enjoying Scan Tracker? A rating helps other readers find it.
+    - paragraph: Enjoying Scan Tracker? It's free. Say thanks with 5 stars.
     - button "Rate it"
     - button "Not now"
     - button "Don't ask again"

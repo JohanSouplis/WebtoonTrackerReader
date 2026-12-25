@@ -1,18 +1,17 @@
-# Handoff : version 1.3.0 pour le Chrome Web Store (2026-12-24)
+# Handoff : version 1.3.2 pour le Chrome Web Store (2026-12-25)
 
 ## Où on en est
 
-Le Chrome Web Store affiche encore la 1.2.1. Le manifeste de `main` est en 1.3.0 (`ecdde77`). La branche `claude/project-thread-3jtbxs` ajoute la CI (`.github/workflows/ci.yml` : build, tests Jest, scénarios d'interface), passe les références de `verify/baseline/` en 1.3.0 et stabilise le scénario « escape cancels a rename », qui tapait avant que le champ ait le focus.
+La 1.3.0 est publiée sur le Store depuis le 2026-12-25, sans le nouveau logo. La 1.3.2 remplace la 1.3.1 et ajoute à la 1.3.0 : le logo, la correction des lectures perdues quand plusieurs chapitres s'ouvrent en même temps, l'invitation à mettre 5 étoiles, la lecture d'atsu.moe et de lupiteam.net. La CI (`.github/workflows/ci.yml`) lance le build, Jest et les scénarios d'interface sur chaque pull request.
 
-Vérifié le 2026-12-24 : build de production, 824 tests Jest, 46 scénarios d'interface. Dans un vrai Chromium, réseau simulé : une bibliothèque créée par la 1.2.1 (chapitre, favori, note) est conservée après le passage à la 1.3.0, et le chapitre suivant lu met la ligne à jour. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
+Vérifié le 2026-12-25 : build de production, 918 tests Jest, 51 scénarios d'interface. Dans un vrai Chromium, réseau simulé, avec l'archive construite : mise à jour depuis la 1.2.1 et depuis la 1.3.0, bibliothèque (chapitre, favori, note) conservée, suivi qui reprend. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
 
-L'archive finale n'est pas encore refaite. Celle du 26/10, retirée du dépôt, contenait les anciennes adresses Discord : ne pas l'envoyer.
+L'archive se construit depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
 
 ## Ce qui reste à faire, dans l'ordre
 
-1. Fusionner la mise en règle de la confidentialité (branche `claude/project-thread-na5ia4`) : écran d'accord avant toute collecte, [`PRIVACY.md`](PRIVACY.md), et les déclarations de la fiche dans [`docs/chrome-web-store.md`](docs/chrome-web-store.md).
-2. Refaire l'archive depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git l'ignore : la remettre à Johan, ne pas la committer.
-3. Johan fait les essais dans un vrai Chrome, puis envoie l'archive depuis son compte développeur. Lui seul peut publier.
+1. Johan envoie la 1.3.2 depuis son compte développeur. Les textes et déclarations de [`docs/chrome-web-store.md`](docs/chrome-web-store.md) n'ont pas changé. Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
+2. Supprimer les deux anciens webhooks Discord : la 1.3.0, qui ne les utilise plus, est publiée.
 
 ## Ce qui est livré sur `main`
 
@@ -36,12 +35,12 @@ L'archive finale n'est pas encore refaite. Celle du 26/10, retirée du dépôt, 
 
 Conclusion de la boucle « viser 100 % » : des règles écrites à la main plafonnent sur des sites inconnus. La précision dans la bibliothèque vient de la confirmation, pas du parseur. Journal : `.scratch/run-100.tsv` (non versionné).
 
-## Ce qu'on attend de Johan, avant la publication
+## Ce qu'on attend de Johan
 
 1. **Finir le passage au relais des messages.** Il est en service : l'extension poste à un relais (`ExtensionTrackerScan/relay/`) qui ouvre une issue par message dans un dépôt GitHub privé, où Claude les lit chaque jour. Le jeton GitHub, dans Vercel, est à renouveler avant son expiration. Détails : [`relay/README.md`](ExtensionTrackerScan/relay/README.md).
-   1. Publier la nouvelle version de l'extension.
+   1. Fait : la 1.3.0, qui passe par le relais, est publiée.
    2. Supprimer les deux anciens webhooks Discord. Leurs adresses restent lisibles dans l'historique git et dans les versions déjà publiées : seule leur suppression les rend inutilisables.
-2. **Politique de confidentialité sur la fiche Chrome Web Store.** La fiche déclare aujourd'hui ne rien collecter, ce qui est faux. Les textes à coller et les cases à cocher : [`docs/chrome-web-store.md`](docs/chrome-web-store.md).
+2. **Politique de confidentialité sur la fiche Chrome Web Store.** Fait avec la 1.3.0 : la fiche déclare l'historique web, l'activité et le contenu des sites. Les textes à coller et les cases à cocher : [`docs/chrome-web-store.md`](docs/chrome-web-store.md).
 3. Décisions déjà prises : nom du manifeste inchangé, diagnostics activés par défaut, badge conservé quand les vérifications sont sur Off, IA de Chrome non intégrée.
 
 ## Pistes suivantes
@@ -49,7 +48,7 @@ Conclusion de la boucle « viser 100 % » : des règles écrites à la main plaf
 - **Nettoyage déterministe des titres** : suffixes de langue (« Solo Leveling DE »), « Online Free », « (MANGA) - RAW », « Next Chap N », « Arc Elbaf | One Piece ». Le tour 5 du parseur (branche locale `hillclimb-round5`, 63cfb73, non poussée) en contient une partie mais a deux régressions en historique : chapitre lu « 2020 » au lieu de 20 depuis l'URL, et numéro pris dans un fragment d'URL (`#/chapter-26`). Juger tout nouveau tour sur un lot scellé neuf.
 - **Gemini Nano écarté** : sur 302 cartes à confirmer, trois modèles ouverts de taille comparable abîment plus de titres qu'ils n'en corrigent (au mieux 25 corrigés contre 28 abîmés).
 - **Limite connue** : si le parseur prend le chapitre d'une autre série pour une série déjà suivie, la ligne avance quand même (cas vitruyen1 du lot n°2).
-- Petits suivis : `index.html` demande `favicon.ico`, qui est livré dans `public/`, donc l'onglet n'a pas d'icône ; le filtre par titre ne cherche pas dans les alias ; la tuile d'initiales affiche « L( » pour un titre avec parenthèse.
+- Petits suivis : le filtre par titre ne cherche pas dans les alias ; la tuile d'initiales affiche « L( » pour un titre avec parenthèse.
 
 ## Données restées dans l'ancien conteneur
 
@@ -59,4 +58,4 @@ Les lots scellés n°1 et n°2 sont versionnés (`eval/parser/captures/sealed-1.
 
 Depuis `ExtensionTrackerScan/` : `npx jest --maxWorkers=2`, `npm run verify:build`, `npm run verify:ui`, `npm run eval:parser`, `npm run eval:identity`, `npm run eval:new-chapters`, `npm run eval:trust -- <lots scellés>`. La CI lance les trois premiers sur chaque pull request et sur `main`.
 
-Pièges : dans un conteneur Claude, préfixer `verify:ui` par `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`. Le numéro de version figure dans quatre références de `verify/baseline/` : les changer avec le manifeste.
+Pièges : le logo a une seule source, `src/assets/logo.svg` : après un changement, `npm run icons` refait les PNG et le favicon. La plupart des captures de `verify/baseline/` montrent encore l'ancien logo, sous le seuil de tolérance. dans un conteneur Claude, préfixer `verify:ui` par `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`. Le numéro de version figure dans cinq références de `verify/baseline/` : les changer avec le manifeste.

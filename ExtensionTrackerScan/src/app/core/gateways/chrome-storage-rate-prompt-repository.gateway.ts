@@ -12,6 +12,11 @@ const dateOf = (value: unknown): Date | undefined => {
   return Number.isNaN(date.getTime()) ? undefined : date;
 };
 
+const toTimesOpened = (stored: unknown): number =>
+  typeof stored === 'number' && Number.isInteger(stored) && stored >= 0
+    ? stored
+    : 0;
+
 const toState = (stored: unknown): RatePromptState | undefined => {
   if (!isRecord(stored)) {
     return undefined;
@@ -48,16 +53,18 @@ export class ChromeStorageRatePromptRepository implements RatePromptRepository {
     return firstUsedAt && state
       ? {
           firstUsedAt,
+          timesOpened: toTimesOpened(stored['timesOpened']),
           hasOpenedNewChapter: items[NEW_CHAPTER_OPENED_KEY] === true,
           state,
         }
       : undefined;
   }
 
-  async save({ firstUsedAt, state }: RatePrompt): Promise<void> {
+  async save({ firstUsedAt, timesOpened, state }: RatePrompt): Promise<void> {
     await chrome.storage.local.set({
       [RATE_PROMPT_KEY]: {
         firstUsedAt: firstUsedAt.toISOString(),
+        timesOpened,
         state:
           state.kind === 'snoozed'
             ? { ...state, until: state.until.toISOString() }

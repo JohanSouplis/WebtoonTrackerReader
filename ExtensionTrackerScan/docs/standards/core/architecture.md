@@ -55,6 +55,7 @@ src/
   page-signals-message.ts  frontière : réduit le message du content script en PageSignals
   cover-backfill-message.ts frontière : la demande de la popup « cherche les couvertures de ces scans »
   reading-history-import.ts l'import de l'historique : au réveil, toutes les heures et à chaque réponse au consentement
+  library-write-queue.ts   la file des écritures de la bibliothèque par le service worker
   new-chapters-alarm.ts    l'alarme de la veille des chapitres, et l'ouverture d'une notification cliquée
   telemetry-alarm.ts       l'alarme du résumé du jour, et les erreurs non rattrapées du service worker
   telemetry-message.ts     frontière : réduit le message d'erreur de la popup, de l'offscreen ou du content script
@@ -183,7 +184,13 @@ des titres de la page (`mayNameTheSeries`), un lien s'il reste sur le site et po
 Les doublons partent, puis 10 images et 50 liens au plus restent, ceux du fil d'Ariane d'abord. Le corpus de
 couvertures passe par la même réduction.
 
-`reading-history-import.ts` met les imports à la file : l'accord du lecteur réveille parfois le service worker, qui
+Le service worker met à la file (`library-write-queue.ts`) chaque page lue et chaque import de l'historique. Un
+use-case charge la bibliothèque puis l'enregistre entière : deux pages traitées en même temps, comme quand Chrome
+rouvre des onglets, partiraient du même état et la dernière effacerait la lecture de l'autre. Un nouveau use-case
+du service worker qui enregistre la bibliothèque ou les séries à confirmer passe par la même file. La recherche de
+couverture, lente et sans écriture de la bibliothèque, reste dehors.
+
+`reading-history-import.ts` y ajoute ses imports : l'accord du lecteur réveille parfois le service worker, qui
 lance déjà un import. Deux imports en parallèle liraient le même registre et livreraient deux fois les mêmes visites.
 Chaque réponse au consentement lance un import, et le use-case décide seul s'il peut lire.
 

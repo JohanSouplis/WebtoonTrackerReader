@@ -3,7 +3,7 @@ import { ChromeStorageRatePromptRepository } from './chrome-storage-rate-prompt-
 import { FakeChromeStorage, installChrome } from './fake-chrome.fixture';
 
 describe('ChromeStorageRatePromptRepository', () => {
-  it('should load the prompt it saved, dates included', async () => {
+  it('should load the prompt it saved, dates and opens included', async () => {
     useStorage({});
     const repository = new ChromeStorageRatePromptRepository();
 
@@ -29,6 +29,35 @@ describe('ChromeStorageRatePromptRepository', () => {
     },
   );
 
+  it.each`
+    timesOpened
+    ${undefined}
+    ${'6'}
+    ${-1}
+    ${2.5}
+    ${null}
+  `(
+    'should keep the stored prompt and count its opens from 0 when it holds no valid count: $timesOpened',
+    async ({ timesOpened }) => {
+      useStorage({
+        'rate-prompt': {
+          firstUsedAt: '2025-03-10T12:00:00.000Z',
+          state: {
+            kind: 'snoozed',
+            until: '2025-04-09T12:00:00.000Z',
+            timesShown: 1,
+          },
+          timesOpened,
+        },
+      });
+
+      expect(await new ChromeStorageRatePromptRepository().load()).toEqual({
+        ...SNOOZED,
+        timesOpened: 0,
+      });
+    },
+  );
+
   it('should keep the opened new chapter when a prompt loaded before it is saved', async () => {
     useStorage({});
     const repository = new ChromeStorageRatePromptRepository();
@@ -47,6 +76,7 @@ describe('ChromeStorageRatePromptRepository', () => {
 
 const SNOOZED: RatePrompt = {
   firstUsedAt: new Date('2025-03-10T12:00:00Z'),
+  timesOpened: 6,
   hasOpenedNewChapter: false,
   state: {
     kind: 'snoozed',

@@ -39,4 +39,4 @@
           - /url: https://github.com/JohanSouplis/WebtoonTrackerReader/issues
       - listitem:
         - button "Rate the extension"
-  - paragraph: Scan Tracker · version 1.3.0
+  - paragraph: Scan Tracker · version 1.3.2

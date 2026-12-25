@@ -16,6 +16,7 @@
     "eval:trust": "esbuild eval/trust/run.ts --bundle --platform=node --log-level=warning | node -",
     "eval:new-chapters": "esbuild eval/new-chapters/run.ts --bundle --platform=node --log-level=warning | node",
     "eval:new-chapters:responses": "esbuild eval/new-chapters/write-responses.ts --bundle --platform=node --external:jsdom --log-level=warning | node - /tmp/newch-sites /tmp/newch-feeds eval/new-chapters/responses.json",
+    "icons": "node scripts/generate-icons.mjs",
     "sites:verified": "esbuild eval/parser/write-verified-websites.ts --bundle --platform=node --log-level=warning | node"
   },
   "private": true,

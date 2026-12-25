@@ -10,6 +10,7 @@ describe('RecordFirstUseUseCase', () => {
 
     expect(await repository.load()).toEqual({
       firstUsedAt: new Date('2025-03-10T12:00:00Z'),
+      timesOpened: 0,
       hasOpenedNewChapter: false,
       state: { kind: 'never-shown' },
     });
