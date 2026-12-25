@@ -493,7 +493,10 @@ plus cher qu'une lecture manquée : dans le doute, la page est ignorée, sans si
   (`漫画`, `만화`, `манга`, `مانجا`) compte partout, comme un type JSON-LD de bande dessinée (`ComicSeries`).
   Pour le content script, le menu du site et le début du texte visible comptent aussi : un mot de lecture dans
   le texte des liens du site (`Tous les mangas`) ou dans le texte de la page (`Read the latest manga`), si ce
-  même texte ne nomme aucun autre média (`Novels`).
+  même texte ne nomme aucun autre média (`Novels`). À défaut, l'adresse de la page de la série compte : le lien que
+  `seriesPageUrlOf` trouve pour le titre reconnu, si ce titre figure dans le titre de l'onglet et si le premier
+  segment de son chemin est un mot de lecture (`Witch Hat Atelier` lie `atsu.moe/manga/2VgNt` sur la page
+  `Witch Hat Atelier - Chapter 99`). Le lien d'une autre série, d'un menu ou d'un autre site ne suffit pas.
 - **La page ne parle d'aucun autre média.** Un mot d'un autre média (`anime`, `novel`, `wiki`, `podcast`...)
   compte partout dans le titre ou l'URL, même au milieu d'un mot (`kimcartoon`), et la page est ignorée, sauf
   dans un nom d'hôte qui nomme aussi une lecture (`tuttoanimemanga.net`) ou dont le chemin s'ouvre sur une lecture

@@ -33136,29 +33136,210 @@
   "host": "atsu.moe",
   "siteName": "Atsumaru",
   "category": "en-aggregator",
-  "status": "blocked",
-  "seriesTitle": null,
-  "chapter": null,
-  "url": "https://atsu.moe/",
-  "finalUrl": "https://atsu.moe/",
-  "titleAtLoad": null,
-  "titleSettled": "Atsumaru",
-  "ogTitle": null,
+  "status": "captured",
+  "seriesTitle": "Witch Hat Atelier",
+  "chapter": 99,
+  "url": "https://atsu.moe/read/2VgNt/SvDQF",
+  "finalUrl": "https://atsu.moe/read/2VgNt/SvDQF",
+  "titleAtLoad": "Witch Hat Atelier - Chapter 99",
+  "titleSettled": "Witch Hat Atelier - Chapter 99",
+  "ogTitle": "Witch Hat Atelier - Chapter 99",
   "ogUrl": null,
-  "ogSiteName": null,
+  "ogSiteName": "Atsumaru",
   "canonical": null,
   "h1": null,
   "breadcrumbText": null,
   "jsonLd": null,
-  "chapterSelectSelected": null,
-  "notes": "Home renders zero anchors in headless Chromium (SPA, no links reachable).",
+  "chapterSelectSelected": [
+   "Page 1",
+   "Chapter 99",
+   "Alpha · 102 chapters · Has Chapter 99",
+   "Chapter 99"
+  ],
+  "notes": "The title is set by the page script: it reads \"Atsumaru\" until then. The address holds no series name and no chapter number.",
   "discoveredVia": [
    "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.json (Keiyoushi Mihon extension index, community-maintained current domains; fetched 2026-10-22)",
    "https://everythingmoe.com/section/manga (index site, fetched 2026-10-22)",
    "https://wotaku.wiki/websites (index site, last updated 2026-10-22)"
   ],
   "previousDomains": [],
-  "capturedAt": "2026-10-22"
+  "capturedAt": "2026-12-25",
+  "headings": [],
+  "links": [
+   {
+    "href": "https://atsu.moe/manga/2VgNt",
+    "text": "Witch Hat Atelier",
+    "isBreadcrumb": false
+   }
+  ],
+  "images": [],
+  "bodyText": "Witch Hat Atelier Settings Comments (240) Page 1 Page 2 Page 3 Page 4 Page 5 Page 6 Page 7 Page 8 Page 9 Page 10 Page 11 Page 12 Page 13 Page 14 Page 15 Page 16 Page 17 Page 1 / 17 Chapter 1 Chapter 2 Chapter 3 Chapter 4 Chapter 5 Chapter 6 Chapter 7 Chapter 8 Chapter 9 Chapter 10 Chapter 11 Chapter 12 Chapter 13 Chapter 14 Chapter 15 Chapter 16 Chapter 17 Chapter 18 Chapter 19 Chapter 20 Chapter 21 Chapter 22 Chapter 23 Chapter 24 Chapter 25 Chapter 26 Chapter 27 Chapter 28 Chapter 29 Chapter 30 Chapter 31 Chapter 32 Chapter 33 Chapter 34 Chapter 35 Chapter 36 Chapter 37 Chapter 38 Chapter 39 Chapter 40 Chapter 41 Chapter 42 Chapter 43 Chapter 44 Chapter 45 Chapter 46 Chapter 47 Chapter 48 Chapter 49 Chapter 50 Chapter 51 Chapter 52 Chapter 53 Chapter 54 Chapter 55 Chapter 56 Chapter 57 Chapter 58 Chapter 59 Chapter 60 Chapter 61 Chapter 62 Chapter 63 Chapter 64 Chapter 65 Chapter 66 Chapter 67 Chapter 68 Chapter 68.5 Chapter 69 Chapter 70 Chapter 71 Chapter 72 Chapter 73 Chapter 74 Chapter 75 Chapter 76 Chapter 77 Chapter 78 Chapter 79 Chapter 80 Chapter 81 Chapter 82 Chapter 83 Chapter 84 Chapter 85 Chapter 86 Chapter 87 Chapter 88 Chapter 89 Chapter 90 Chapter 90.5 Chapter 91 Chapter 92 Chapter 93 Chapter 94 Chapter 95 Chapter 96 Chapter 97 Chapter 98 Chapter 99 Chapter 100 Chapter 99 Alpha Recommended Thunder · 133 chapters · Has Chapter 99",
+  "largeImageCount": 17,
+  "longParagraphCount": 0
+ },
+ {
+  "host": "atsu.moe",
+  "siteName": "Atsumaru",
+  "category": "en-aggregator",
+  "status": "captured",
+  "seriesTitle": "The Greatest Estate Developer",
+  "chapter": 223.5,
+  "url": "https://atsu.moe/read/fX0YJ/kFGGO0",
+  "finalUrl": "https://atsu.moe/read/fX0YJ/kFGGO0",
+  "titleAtLoad": "Atsumaru",
+  "titleSettled": "The Greatest Estate Developer - Chapter 223.5: A Laborer (April Folklore)",
+  "ogTitle": "The Greatest Estate Developer - Chapter 223.5: A Laborer (April Folklore)",
+  "ogUrl": null,
+  "ogSiteName": "Atsumaru",
+  "canonical": null,
+  "h1": null,
+  "breadcrumbText": null,
+  "jsonLd": null,
+  "chapterSelectSelected": [
+   "Bookmark",
+   "Relevant",
+   "Chapter 223.5: A Laborer (April Folklore)",
+   "Bubblestea · 2 chapters · Has Chapter 223.5: A Laborer (April Folklore)",
+   "Chapter 223.5: A Laborer (April Folklore)"
+  ],
+  "notes": "Decimal chapter with a chapter name. The avatars and the names of the readers who commented are left out of images and links.",
+  "discoveredVia": [
+   "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.json (Keiyoushi Mihon extension index, community-maintained current domains; fetched 2026-10-22)",
+   "https://everythingmoe.com/section/manga (index site, fetched 2026-10-22)",
+   "https://wotaku.wiki/websites (index site, last updated 2026-10-22)"
+  ],
+  "previousDomains": [],
+  "capturedAt": "2026-12-25",
+  "headings": [],
+  "links": [
+   {
+    "href": "https://atsu.moe/manga/fX0YJ",
+    "text": "Manhwa InfoThe Greatest Estate Developer",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://atsu.moe/auth/login?red=/read/fX0YJ/kFGGO0",
+    "text": "Login",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://atsu.moe/auth/signup?red=/read/fX0YJ/kFGGO0",
+    "text": "create an account",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://atsu.moe/manga/fX0YJ",
+    "text": "The Greatest Estate Developer",
+    "isBreadcrumb": false
+   }
+  ],
+  "images": [],
+  "bodyText": "Manhwa Info The Greatest Estate Developer Next Chapter Chapter 224.1 Comments Chapters Reading Comments Chapters Reading 7 Bookmark Bookmark Reading Rereading Planned Completed Paused Dropped Login or create an account to comment. Relevant Relevant Top Worst New Old The Greatest Estate Developer Chapter 223.5: A Laborer (April Folklore) Chapter 224.1 Chapter 223.5: A Laborer (April Folklore) Bubblestea Recommended Alpha · 225 chapters · Nearest Chapter 223 Asura · 223 chapters · Nearest Chapter 223 {Author Review}",
+  "largeImageCount": 3,
+  "longParagraphCount": 0
+ },
+ {
+  "host": "atsu.moe",
+  "siteName": "Atsumaru",
+  "category": "en-aggregator",
+  "status": "captured",
+  "seriesTitle": "The Greatest Estate Developer",
+  "chapter": 222,
+  "url": "https://atsu.moe/read/fX0YJ/zqFmxE",
+  "finalUrl": "https://atsu.moe/read/fX0YJ/zqFmxE",
+  "titleAtLoad": "The Greatest Estate Developer - Chapter 222 Untold Stories 08 - Javier And Lloyd (2) {End}",
+  "titleSettled": "The Greatest Estate Developer - Chapter 222 Untold Stories 08 - Javier And Lloyd (2) {End}",
+  "ogTitle": "The Greatest Estate Developer - Chapter 222 Untold Stories 08 - Javier And Lloyd (2) {End}",
+  "ogUrl": null,
+  "ogSiteName": "Atsumaru",
+  "canonical": null,
+  "h1": null,
+  "breadcrumbText": null,
+  "jsonLd": null,
+  "chapterSelectSelected": [
+   "Bookmark",
+   "Relevant",
+   "Chapter 1",
+   "Asura · 223 chapters · Has Chapter 222 Untold Stories 08 - Javier And Lloyd (2) {End}",
+   "Chapter 222 Untold Stories 08 - Javier And Lloyd (2) {End}"
+  ],
+  "notes": "The chapter name holds other numbers (08, 2). The first chapter select reads \"Chapter 1\", not the chapter read.",
+  "discoveredVia": [
+   "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.json (Keiyoushi Mihon extension index, community-maintained current domains; fetched 2026-10-22)",
+   "https://everythingmoe.com/section/manga (index site, fetched 2026-10-22)",
+   "https://wotaku.wiki/websites (index site, last updated 2026-10-22)"
+  ],
+  "previousDomains": [],
+  "capturedAt": "2026-12-25",
+  "headings": [],
+  "links": [
+   {
+    "href": "https://atsu.moe/manga/fX0YJ",
+    "text": "Manhwa InfoThe Greatest Estate Developer",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://atsu.moe/auth/login?red=/read/fX0YJ/zqFmxE",
+    "text": "Login",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://atsu.moe/auth/signup?red=/read/fX0YJ/zqFmxE",
+    "text": "create an account",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://atsu.moe/manga/fX0YJ",
+    "text": "The Greatest Estate Developer",
+    "isBreadcrumb": false
+   }
+  ],
+  "images": [],
+  "bodyText": "Previous Chapter Chapter 221 Untold Stories 08 - Javier And Lloyd (1) Manhwa Info The Greatest Estate Developer Next Chapter Chapter 223 {Author Review} Comments Chapters Reading Comments Chapters Reading 7 Bookmark Bookmark Reading Rereading Planned Completed Paused Dropped Login or create an account to comment. Relevant Relevant Top Worst New Old The Greatest Estate Developer Chapter 1 Chapter 2 Chapter 3 Chapter 4 Chapter 5 Chapter 6 Chapter 7 Chapter 8 Chapter 9 Chapter 10 Chapter 11 Chapter 12 Chapter 13 Chapter 14 Chapter 15 Chapter 16 Chapter 17 Chapter 18 Chapter 19 Chapter 20 Chapter 21 Chapter 22 Chapter 23 Chapter 24 Chapter 25 Chapter 26 Chapter 27 Chapter 28 Chapter 29 Chapter 30 Chapter 31 Chapter 32 Chapter 33 Chapter 34 Chapter 35 Chapter 36 Chapter 37 Chapter 38 Chapter 39 Chapter 40 Chapter 41 Chapter 42 Chapter 43 Chapter 44 Chapter 45 Chapter 46 Chapter 47 Chapter 48 Chapter 49 Chapter 50 Chapter 51 Chapter 52 Chapter 53 Chapter 54 Chapter 55 Chapter 56 Chapter 57 Chapter 58 Chapter 59 Chapter 60 Chapter 61 Chapter 62 Chapter 63 Chapter 64 Chapter 65 Chapter 66 Chapter 67 Chapter 68 Chapter 69 Chapter 70 Chapter 71 Chapter 72 Chapter 73 Chapter 74 Chapter 75 Chapter 76 Chapter 77 Chapter 78 Chapter 79 Chapter 80 Chapter 81 Chapter 82 Chapter 83 Chapter 84 Chapter 85 Chapter 86 Chapter 87 Chapter 88 Chapter 89 Chapter 90 Chapter 91 Chapter 92 Chapter 93 Chapter 94 Chapter 95 Chapter 96 Chapter 97 Chapter 98 Chapter 99 Chapter 100 Chapter 101 Chapter 102",
+  "largeImageCount": 12,
+  "longParagraphCount": 0
+ },
+ {
+  "host": "atsu.moe",
+  "siteName": "Atsumaru",
+  "category": "en-aggregator",
+  "status": "captured",
+  "seriesTitle": "Lord of Mysteries",
+  "chapter": 1,
+  "url": "https://atsu.moe/novel/slh2/1pNA5W",
+  "finalUrl": "https://atsu.moe/novel/slh2/1pNA5W",
+  "titleAtLoad": "Lord of Mysteries - Chapter 1 - Crimson",
+  "titleSettled": "Lord of Mysteries - Chapter 1 - Crimson",
+  "ogTitle": "Lord of Mysteries - Chapter 1 - Crimson",
+  "ogUrl": null,
+  "ogSiteName": "Atsumaru",
+  "canonical": null,
+  "h1": "Chapter 1 - Crimson",
+  "breadcrumbText": null,
+  "jsonLd": null,
+  "chapterSelectSelected": null,
+  "notes": "Novel chapter. The text of the novel is left out of bodyText.",
+  "discoveredVia": [
+   "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.json (Keiyoushi Mihon extension index, community-maintained current domains; fetched 2026-10-22)",
+   "https://everythingmoe.com/section/manga (index site, fetched 2026-10-22)",
+   "https://wotaku.wiki/websites (index site, last updated 2026-10-22)"
+  ],
+  "previousDomains": [],
+  "capturedAt": "2026-12-25",
+  "headings": [
+   "Chapter 1 - Crimson"
+  ],
+  "links": [
+   {
+    "href": "https://atsu.moe/novel/slh2",
+    "text": "Lord of Mysteries",
+    "isBreadcrumb": false
+   }
+  ],
+  "images": [],
+  "bodyText": "Chapter 1 - Crimson 1 691 words · 7 min",
+  "largeImageCount": 0,
+  "longParagraphCount": 13
  },
  {
   "host": "bato.to",
