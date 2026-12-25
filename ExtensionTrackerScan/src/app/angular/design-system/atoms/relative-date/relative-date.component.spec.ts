@@ -1,5 +1,5 @@
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import { RelativeDateComponent } from './relative-date.component';
 
 const NOW = new Date('2025-03-10T12:00:00Z');
@@ -22,8 +22,10 @@ describe('RelativeDateComponent', () => {
     const date = new Date('2024-12-01T19:15:25Z');
     await renderDate(date);
 
-    expect(screen.getByText('3 mo ago')).toHaveAccessibleDescription(
-      date.toLocaleDateString(navigator.language, { dateStyle: 'medium' }),
+    await waitFor(() =>
+      expect(screen.getByText('3 mo ago')).toHaveAccessibleDescription(
+        date.toLocaleDateString(navigator.language, { dateStyle: 'medium' }),
+      ),
     );
   });
 });

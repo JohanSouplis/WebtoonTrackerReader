@@ -204,7 +204,7 @@ const useChrome = (items: Record<string, unknown>) => {
   const queries: chrome.history.HistoryQuery[] = [];
   const byUrl = new Map<string | undefined, FakeHistoryItem>();
   const visitsByUrl = new Map<string, FakeVisit[] | Error>();
-  const visitQueries: chrome.history.Url[] = [];
+  const visitQueries: chrome.history.UrlDetails[] = [];
   let now = 0;
   const clock: ClockPort = { now: () => new Date(now) };
   installChrome({
@@ -218,7 +218,7 @@ const useChrome = (items: Record<string, unknown>) => {
             lastVisitTime >= (query.startTime ?? 0),
         );
       },
-      getVisits: async (details: chrome.history.Url) => {
+      getVisits: async (details: chrome.history.UrlDetails) => {
         visitQueries.push(details);
         const visits = visitsByUrl.get(details.url) ?? [];
         if (visits instanceof Error) {

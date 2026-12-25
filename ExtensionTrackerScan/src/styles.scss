@@ -185,6 +185,40 @@ p {
   font-variation-settings: "FILL" 1;
 }
 
+html .mat-mdc-button-base:focus > .mat-focus-indicator::before {
+  content: "";
+  border-radius: 4px;
+}
+
+.mat-focus-indicator:focus::before {
+  content: "";
+}
+
+html .mat-mdc-option.mdc-list-item.mdc-list-item--selected {
+  background-color: var(--mat-sys-secondary-container);
+}
+
+html .mat-select-open .mat-mdc-select-arrow {
+  transform: none;
+}
+
+mat-slide-toggle {
+  --mat-slide-toggle-selected-hover-state-layer-opacity: 0.04;
+  --mat-slide-toggle-unselected-hover-state-layer-opacity: 0.04;
+  --mat-slide-toggle-selected-focus-state-layer-opacity: 0;
+  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0;
+}
+
+mat-slide-toggle:hover {
+  --mat-slide-toggle-selected-focus-state-layer-opacity: 0.04;
+  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0.04;
+}
+
+mat-slide-toggle.mat-mdc-slide-toggle-focused {
+  --mat-slide-toggle-selected-focus-state-layer-opacity: 0.12;
+  --mat-slide-toggle-unselected-focus-state-layer-opacity: 0.12;
+}
+
 .rating-menu .mat-mdc-menu-content {
   padding: 8px;
 }

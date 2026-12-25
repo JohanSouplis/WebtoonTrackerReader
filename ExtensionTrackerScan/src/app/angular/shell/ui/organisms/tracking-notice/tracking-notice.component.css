@@ -3,12 +3,12 @@
 }
 
 button {
-  --mdc-filled-button-container-shape: 10px;
-  --mdc-filled-button-container-height: 32px;
-  --mdc-filled-button-container-color: var(--app-accent);
-  --mdc-filled-button-label-text-color: var(--app-accent-ink);
-  --mdc-filled-button-label-text-weight: 700;
-  --mdc-filled-button-label-text-size: 13px;
-  --mdc-filled-button-label-text-font: inherit;
-  --mat-filled-button-horizontal-padding: 14px;
+  --mat-button-filled-container-shape: 10px;
+  --mat-button-filled-container-height: 32px;
+  --mat-button-filled-container-color: var(--app-accent);
+  --mat-button-filled-label-text-color: var(--app-accent-ink);
+  --mat-button-filled-label-text-weight: 700;
+  --mat-button-filled-label-text-size: 13px;
+  --mat-button-filled-label-text-font: inherit;
+  --mat-button-filled-horizontal-padding: 14px;
 }

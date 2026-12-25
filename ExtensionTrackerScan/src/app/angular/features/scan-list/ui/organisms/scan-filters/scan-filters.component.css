@@ -11,19 +11,17 @@ ds-search-field {
 }
 
 mat-button-toggle {
-  --mat-standard-button-toggle-shape: 12px;
-  --mat-standard-button-toggle-height: 40px;
-  --mat-standard-button-toggle-divider-color: var(--app-line);
-  --mat-standard-button-toggle-background-color: var(--app-surface);
-  --mat-standard-button-toggle-text-color: var(--app-muted);
-  --mat-standard-button-toggle-selected-state-background-color: var(
-    --app-accent-soft
-  );
-  --mat-standard-button-toggle-selected-state-text-color: #d6d0ff;
-  --mat-standard-button-toggle-label-text-weight: 600;
-  --mat-standard-button-toggle-label-text-size: 13px;
-  --mat-standard-button-toggle-label-text-font: inherit;
-  --mat-standard-button-toggle-hover-state-layer-opacity: 0;
+  --mat-button-toggle-shape: 12px;
+  --mat-button-toggle-height: 40px;
+  --mat-button-toggle-divider-color: var(--app-line);
+  --mat-button-toggle-background-color: var(--app-surface);
+  --mat-button-toggle-text-color: var(--app-muted);
+  --mat-button-toggle-selected-state-background-color: var(--app-accent-soft);
+  --mat-button-toggle-selected-state-text-color: #d6d0ff;
+  --mat-button-toggle-label-text-weight: 600;
+  --mat-button-toggle-label-text-size: 13px;
+  --mat-button-toggle-label-text-font: inherit;
+  --mat-button-toggle-hover-state-layer-opacity: 0;
   transition:
     color 0.15s,
     border-color 0.15s,

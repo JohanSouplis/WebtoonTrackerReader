@@ -122,11 +122,11 @@ mat-paginator {
 
 .empty button {
   margin-top: 4px;
-  --mdc-outlined-button-label-text-color: var(--app-accent);
-  --mdc-outlined-button-outline-color: var(--app-accent-line);
-  --mdc-outlined-button-container-shape: 12px;
-  --mdc-outlined-button-label-text-weight: 700;
-  --mdc-outlined-button-label-text-font: inherit;
+  --mat-button-outlined-label-text-color: var(--app-accent);
+  --mat-button-outlined-outline-color: var(--app-accent-line);
+  --mat-button-outlined-container-shape: 12px;
+  --mat-button-outlined-label-text-weight: 700;
+  --mat-button-outlined-label-text-font: inherit;
 }
 
 .empty mat-icon.mat-icon {
