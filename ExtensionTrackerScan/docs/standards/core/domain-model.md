@@ -279,10 +279,10 @@ collecte.
   `DISCLOSURE_VERSION` : chaque lecteur est de nouveau interrogé. Corriger une faute ne l'augmente pas.
 - **Sans `granted`, rien ne se passe** dans les use-cases automatiques : `RecordVisitedPageUseCase`,
   `ImportReadingHistoryUseCase`, `RecordCoverUseCase`, `BackfillCoversUseCase`, `CheckNewChaptersUseCase`,
-  `RecordTelemetryUseCase` et `SendDailyDigestUseCase`. L'import s'arrête avant de chercher les visites : son
-  registre n'avance pas, et l'historique antérieur à l'accord s'importe à l'accord. Le résumé du jour oublie ses
-  décomptes, comme quand les diagnostics sont coupés. La veille relit le consentement avant chaque favori : une
-  passe dure plusieurs minutes, et le lecteur peut arrêter le suivi pendant ce temps.
+  `RecordTelemetryUseCase`, `SendDailyDigestUseCase` et `SyncReadingListsUseCase`. L'import s'arrête avant de chercher
+  les visites : son registre n'avance pas, et l'historique antérieur à l'accord s'importe à l'accord. Le résumé du jour
+  oublie ses décomptes, comme quand les diagnostics sont coupés. La veille relit le consentement avant chaque favori :
+  une passe dure plusieurs minutes, et le lecteur peut arrêter le suivi pendant ce temps.
 - `ProposeWebsiteUseCase` n'est pas concerné : le lecteur envoie lui-même l'adresse.
 - `GrantTrackingConsentUseCase` enregistre le choix des diagnostics **avant** l'accord : aucun diagnostic ne part avec
   un réglage que le lecteur n'a pas encore donné. Un arrêt entre les deux laisse `not-asked`.
@@ -291,6 +291,48 @@ collecte.
 - À l'installation et à chaque mise à jour, `AskForTrackingConsentUseCase` ouvre l'écran dans un onglet si le
   consentement est `not-asked`. Un lecteur déjà installé n'a pas de réponse stockée : il est interrogé comme les autres,
   sans rien perdre.
+
+## Les listes AniList et MyAnimeList
+
+Quand le lecteur lit un chapitre, l'extension met à jour sa liste AniList ou MyAnimeList, s'il y a connecté son compte
+lui-même, dans About. L'échange va dans un seul sens, de l'extension vers la liste. Une fausse mise à jour abîme une
+liste tenue depuis des années : **dans le doute, rien ne part, et une progression ne recule jamais.**
+
+- `READING_LISTS` (`reading-lists.ts`) est la seule liste des services, avec leur identifiant client. Il est public par
+  nature, et le dépôt l'est aussi : aucun secret n'y entre. Un service sans identifiant client n'est ni proposé ni
+  contacté ; si aucun n'en a, la section d'About disparaît. Le mode développement les propose tous.
+- **Ce qui part** : le titre affiché de la série, pour la chercher, puis son `mediaId`, le chapitre et le statut. Rien
+  d'autre.
+- **Seulement ce qui est lu après la connexion** (`syncsSince`). La bibliothèque se remplit toute seule depuis
+  l'historique : l'envoyer entière sans le demander surprendrait. « Send my whole library » lève cette limite. Une
+  reconnexion après une session expirée garde `syncsSince` : les chapitres lus entre-temps partent aussi.
+- **Reconnaître la série** (`candidateFor`). Le titre affiché est cherché sur la liste. Un roman est écarté, comme une
+  série dont le total connu est inférieur au chapitre lu. Reste une série dont un titre (principal, anglais, d'origine,
+  synonyme) donne `same` avec la `SeriesKey` affichée. Une seule : elle est liée. Plusieurs : seulement si une seule a
+  une clé égale. Sinon la série est `not-found`, et se recherche après 30 jours.
+- Le lien vit sous la `SeriesKey` du titre affiché. Renommer une série change sa clé et relance donc une recherche :
+  c'est ainsi que le lecteur corrige un titre que la liste ne connaît pas, et About le dit.
+- **La progression** est la partie entière du chapitre, et rien ne part sous 1. L'entrée de la liste se lit toujours
+  d'abord. Rien ne part si elle est au même chapitre ou plus loin, si elle est terminée ou en relecture, ou si le
+  chapitre dépasse le total connu, car les numérotations diffèrent alors. Sinon le statut devient « terminé » au
+  dernier chapitre connu, « en cours » avant.
+- Un chapitre qui n'a rien à envoyer est réglé quand même (`settledChapter`) : la série n'est plus demandée avant que
+  le lecteur avance.
+- **Une passe** (`SyncReadingListsUseCase`) avance les listes en parallèle, une requête à la fois par liste, à 2,2
+  secondes d'écart au moins (AniList accepte 30 requêtes par minute). Elle traite 40 séries au plus par liste, les
+  dernières lues d'abord. Chaque lien s'enregistre dès qu'il est réglé : une passe interrompue reprend à la suivante.
+- Avant chaque requête, et avant d'enregistrer un lien, la passe relit le consentement et le compte : un arrêt du suivi,
+  une déconnexion ou un autre compte l'arrête sur-le-champ.
+- **Un échec se range en trois cas.** `session-expired` : le compte devient `interrupted`, la liste s'arrête et About
+  propose « Reconnect ». `unavailable` (réseau, 403, 429, 5xx, réponse illisible) : la liste s'arrête et la passe suivante
+  réessaie. `rejected` (tout autre refus) : la série devient `not-found` et la passe continue, pour qu'une série ne
+  bloque jamais les autres. L'échec d'une liste n'arrête pas l'autre.
+- Une session qui se renouvelle (MyAnimeList) se renouvelle à la moitié de sa durée, avant la première requête d'une
+  passe. Attendre l'expiration demanderait une reconnexion à un lecteur qui n'ouvre pas son navigateur ce jour-là : le
+  jeton de renouvellement expire en même temps.
+- **Connecter** (`ConnectReadingListUseCase`) oublie les liens de cette liste, car le compte a pu changer.
+  **Déconnecter** (`DisconnectReadingListUseCase`) supprime le compte puis ses liens, sans rien effacer de la liste en
+  ligne. Se connecter est un geste du lecteur : seul l'envoi automatique attend le consentement au suivi.
 
 ## Les diagnostics
 

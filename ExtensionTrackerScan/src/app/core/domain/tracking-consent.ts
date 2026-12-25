@@ -10,7 +10,7 @@ export type ConsentAnswer = {
   readonly answeredAt: Date;
 };
 
-export const DISCLOSURE_VERSION = 1;
+export const DISCLOSURE_VERSION = 2;
 
 export const answerDisclosure = (
   choice: ConsentChoice,

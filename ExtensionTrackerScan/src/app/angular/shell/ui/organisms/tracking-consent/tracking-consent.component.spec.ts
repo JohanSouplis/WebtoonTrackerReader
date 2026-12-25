@@ -7,7 +7,7 @@ describe('TrackingConsentComponent', () => {
     'It reads your browser history and the pages you open. First all the history Chrome has kept, then new visits at least once an hour.',
     'it reads the title, the address and part of the text, links and images, to recognize chapters',
     'It contacts the reading sites and their image hosts, with your cookies for them, to find covers and to check for new chapters of the series you follow.',
-    'Your library stays in this browser.',
+    'Your library stays in this browser. Nothing goes to AniList or MyAnimeList unless you connect an account in About.',
     "the developer and Claude, the AI assistant they use, read the full address and title of pages of supported sites that Scan Tracker can't read, plus daily counts per site and errors.",
     'Nothing is read or sent until you agree. You can stop any time in About.',
   ])('should disclose "%s"', async (disclosed) => {

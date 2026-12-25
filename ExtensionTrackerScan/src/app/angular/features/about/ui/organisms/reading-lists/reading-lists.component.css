@@ -1,0 +1,104 @@
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--app-line);
+  border-radius: 18px;
+  background: var(--app-surface);
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+h2 mat-icon.mat-icon {
+  font-size: 20px;
+  color: var(--app-accent);
+}
+
+p {
+  color: var(--app-muted);
+  line-height: 1.55;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--app-surface-2);
+}
+
+h3 {
+  align-self: flex-start;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+[role="status"] {
+  color: var(--app-text);
+}
+
+summary {
+  width: fit-content;
+  padding: 3px 0;
+  border-radius: 4px;
+  color: var(--app-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--app-accent-line);
+  border-radius: 10px;
+  background: none;
+  color: var(--app-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--app-accent-soft);
+}
+
+button.quiet {
+  border-color: var(--app-line-strong);
+  color: var(--app-text);
+}
+
+button.quiet:hover {
+  background: var(--app-surface-3);
+}
+
+@media (max-width: 560px) {
+  section {
+    padding: 16px;
+  }
+}

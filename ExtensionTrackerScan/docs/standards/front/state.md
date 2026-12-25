@@ -68,7 +68,7 @@ async deleteScan(title: string): Promise<void> {
 
 ## Ports propres à Angular
 
-- Un port propre à Angular est une interface de `service/*.port.ts`, sans import Angular. Aujourd'hui, quatre
+- Un port propre à Angular est une interface de `service/*.port.ts`, sans import Angular. Aujourd'hui, cinq
   en ont besoin : `StoreListingPort`, qui ouvre les avis de l'extension sur le Chrome Web Store dans un onglet,
   `NotificationPermissionPort`, qui demande ou rend la permission des notifications (elle seule dit si les
   notifications sont actives : aucun réglage ne la double), `LibraryChangesPort`, qui signale que la bibliothèque ou les
@@ -76,7 +76,9 @@ async deleteScan(title: string): Promise<void> {
   importées après l'accord, sans être rouverte), et `CoverBackfillPort`, qui demande au service worker de chercher les couvertures des lignes affichées sans couverture. Le use-case
   `BackfillCoversUseCase` tourne dans le service worker, seul à enregistrer les couvertures : la popup ne fait que
   le demander, puis relit les couvertures par `CoverRepository` chaque fois que le port lui signale une couverture
-  enregistrée.
+  enregistrée. `ReadingListSyncPort` demande de même au service worker de connecter ou déconnecter un compte AniList ou
+  MyAnimeList, ou d'envoyer toute la bibliothèque, puis signale chaque changement des comptes, des liens ou de la
+  bibliothèque. About relit alors les comptes et les liens par leurs ports du core.
 - Son gateway Chrome et sa variante in-memory vivent dans `gateways/` de la même feature ou de `shell/`.
 - Un port que le shell et une feature partagent (`StoreListingPort`, `RatePromptRepository`,
   `TrackingConsentRepository`, `ReportSettingsRepository`) se câble une fois,

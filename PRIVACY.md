@@ -9,7 +9,9 @@ developer.
 - Scan Tracker remembers the last chapter you read of each series. To do that, it reads your browser history and the
   pages you open.
 - It does nothing of this until you press "Agree and start tracking". You can stop at any time.
-- Your library stays in your browser. There is no account.
+- Your library stays in your browser. There is no Scan Tracker account.
+- If you connect your AniList or MyAnimeList account yourself, the titles and the chapters you read go to that service
+  too, to keep your list there up to date. Nothing goes there otherwise.
 - If diagnostics are on, some information goes to the developer. It can include the full address and title of a page
   you opened.
 - Your data is never sold and never used for advertising.
@@ -41,8 +43,14 @@ This is kept in the extension's own storage, on your device:
 - an import record: the addresses and times of all the pages you visited in roughly the three days before the last
   import, so that no visit is counted twice;
 - the diagnostic counts of the day, if diagnostics are on;
+- if you connect AniList or MyAnimeList: the access tokens that service gives the extension, which let it read and update
+  your list, and, for each series, its number on that service and the last chapter dealt with, or the fact that it was not
+  found;
 - when you first used the extension and how many times you opened the library, to choose when to ask you for a rating;
 - your settings and your answer to the consent screen.
+
+The tokens stay on your device. They are only sent back to the service that gave them. The extension never sees your
+password: you type it on the page of the service.
 
 You can remove a series from your library. Uninstalling the extension deletes everything above.
 
@@ -52,6 +60,25 @@ To find covers, and to check for new chapters of the series you follow, the exte
 sites you read on and from the hosts of their images. These requests carry your cookies for those sites, and an image
 request can carry the address of the page the image comes from. Those sites see the requests as they would see a visit
 from you. You can turn the new chapter checks off in the library.
+
+## AniList and MyAnimeList
+
+This is off until you connect an account in About. It then works in one direction: from your library to your list.
+
+For each series you read, the extension sends that service:
+
+- the **title of the series**, to find it there;
+- the **number of the last chapter you read** and the status "reading" or "completed", unless your list is already
+  further.
+
+It first reads the progress and the status of that series on your list, so that it never lowers your progress. These
+requests carry your access token, and the service sees your IP address, as any site does. They carry no page address, no
+date of reading and no cookie.
+
+Only what you read after you connected the account is sent, including the chapters your browser history shows. The button
+"Send my whole library" in About sends the series you read before too.
+
+Nothing is sent while tracking is stopped. None of this goes to the developer.
 
 ## What is sent to the developer
 
@@ -84,6 +111,10 @@ The developer uses all of this only to fix the extension and to support more sit
 
 These companies are based in the United States. Nobody else receives the messages, unless the law requires it.
 
+If you connect an account, [AniList](https://anilist.co) or [MyAnimeList](https://myanimelist.net) receives what is
+described in "AniList and MyAnimeList" above. Your list there follows the privacy policy and the visibility settings of
+that service: a public list shows your progress to anyone.
+
 The use of information received from Google APIs will adhere to the
 [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including
 the Limited Use requirements.
@@ -91,12 +122,16 @@ the Limited Use requirements.
 ## How long it is kept
 
 Data in your browser stays until you remove it or uninstall the extension. Messages sent to the developer have no
-automatic deletion date today: they stay in the private repository until the developer deletes them.
+automatic deletion date today: they stay in the private repository until the developer deletes them. What was written to
+your AniList or MyAnimeList list stays there until you change it there.
 
 ## Your choices
 
 - **Stop tracking**: About, then "Stop tracking". The extension stops reading your history and pages and stops contacting
-  the reading sites. An import already running finishes first. Your library stays.
+  the reading sites and your lists. An import already running finishes first. Your library stays.
+- **Disconnect AniList or MyAnimeList**: About, then "Disconnect AniList" or "Disconnect MyAnimeList". The extension
+  deletes the tokens and what it knew of your list, and sends nothing more there. This does not erase what was already
+  written to your list. You can also withdraw the extension's access in the settings of your account on that service.
 - **Stop diagnostics**: About, then the switch "Send diagnostics to the developer".
 - **Delete everything on your device**: uninstall the extension.
 - **See or delete what was sent**: contact the developer. Messages carry nothing that identifies you, so give the page

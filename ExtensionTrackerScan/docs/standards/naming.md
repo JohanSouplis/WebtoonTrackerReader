@@ -65,6 +65,14 @@ pas un synonyme.
 | `TelemetryLog` | Les décomptes de l'installation, jour par jour, et l'état de leurs envois | `stats`, `metrics` |
 | `DailyDigest` | Le résumé d'un jour de décomptes, envoyé une fois au développeur | `report` seul, `summary` |
 | `WatchSettings` | La fréquence de vérification choisie par le lecteur (`CheckFrequency` : un `CheckInterval` ou `off`) | `preferences`, `options` |
+| `ReadingList` | Une liste de mangas en ligne que le lecteur tient et que l'extension fait avancer : `anilist` ou `myanimelist`. `READING_LISTS` en donne le nom affiché et l'identifiant client public | `tracker`, `provider`, `listService` |
+| `ListAccount` | Le compte d'une `ReadingList` que le lecteur a connecté : `connected` (sa `ListSession` et `syncsSince`) ou `interrupted` (`session-expired`, `cancelled` ou `failed` : la session a pris fin, le lecteur a annulé la connexion, ou elle a échoué) | `user`, `profile`, `credentials` |
+| `ListSession` | Les jetons d'un compte connecté, leur date d'obtention et leur expiration. `ListGrant` est ce qu'une `ReadingList` accorde, avant d'être daté | `auth`, `token` pour ce sens |
+| `syncsSince` | La date à partir de laquelle les lectures partent vers la liste : celle de la première connexion, ou `WHOLE_LIBRARY` quand le lecteur a envoyé toute sa bibliothèque | `since`, `startDate` |
+| `SeriesLink` | Ce que l'extension sait d'une série sur une `ReadingList` : `linked` (`mediaId` et `settledChapter`) ou `not-found` (la date de l'essai). L'interface dit « not found » | `mapping`, `binding` |
+| `settledChapter` | Le dernier chapitre lu qui n'a plus rien à envoyer, parce qu'il est parti ou parce que la liste était déjà plus avancée | `lastSynced`, `sentChapter` |
+| `ListSeries` | Une série telle qu'une `ReadingList` la connaît : `mediaId`, nombre total de chapitres s'il est connu, et la `ListEntry` du lecteur (progression et statut). `SeriesCandidate` y ajoute ses titres et dit si c'est un roman : un résultat de recherche | `media`, `manga` dans un nom de type |
+| `ListAnswer` | La réponse d'une `ReadingList` : `answered`, `session-expired`, `unavailable` ou `rejected` | `response`, `result` |
 | `RatePrompt` | La demande faite au lecteur de noter l'extension sur le Chrome Web Store, et où il en est : `never-shown`, `snoozed`, `rated` ou `declined` | `review`, `feedback`, `nag` |
 | `firstUsedAt` | La date du premier usage de l'extension : son installation, ou la première ouverture de la popup d'un lecteur installé avant | `installDate`, `installedAt` |
 | `timesOpened` | Le nombre d'ouvertures de la bibliothèque par le lecteur, l'ouverture en cours comprise | `openCount`, `visits`, `sessions` |
