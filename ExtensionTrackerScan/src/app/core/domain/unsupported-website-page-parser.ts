@@ -2,6 +2,7 @@ import { Chapter } from './chapter';
 import {
   ARTICLE_PATHS,
   ARTICLE_WORDS,
+  CHAPTER_PATHS,
   CHAPTER_SUFFIXES,
   CHAPTER_WORDS,
   NON_READING_PATHS,
@@ -303,23 +304,28 @@ const namesReading = (words: readonly string[]): boolean => {
   );
 };
 
-const namesOnlyReading = (texts: readonly string[]): boolean => {
+const namesOtherMedia = (texts: readonly string[]): boolean => {
   const text = texts.join(' ').toLowerCase();
-  return (
-    namesReading(wordsOf(texts)) &&
-    !OTHER_MEDIA_WORDS.some((word) => text.includes(word))
-  );
+  return OTHER_MEDIA_WORDS.some((word) => text.includes(word));
 };
 
-const menuOrTextNamesReading = ({ links, text }: PageSignals): boolean =>
-  namesOnlyReading((links ?? []).map(({ text: linkText }) => linkText)) ||
-  namesOnlyReading(text ? [text] : []);
+const namesOnlyReading = (texts: readonly string[]): boolean =>
+  namesReading(wordsOf(texts)) && !namesOtherMedia(texts);
+
+const linkTextsOf = ({ links }: PageSignals): string[] =>
+  (links ?? []).map(({ text }) => text);
+
+const menuOrTextNamesReading = (page: PageSignals): boolean =>
+  namesOnlyReading(linkTextsOf(page)) || namesOnlyReading([page.text ?? '']);
 
 const isComicHost = (url: string): boolean =>
   READING_WORDS.some((word) => hostOf(url).includes(word));
 
+const pathOpensWith = (words: readonly string[], url: string): boolean =>
+  words.includes((pathSegments(url)[1] ?? '').toLowerCase());
+
 const filesUnderReading = (url: string): boolean =>
-  READING_WORDS.includes((pathSegments(url)[1] ?? '').toLowerCase());
+  pathOpensWith(READING_WORDS, url);
 
 const filesSeriesUnderReading = (
   page: PageSignals,
@@ -333,6 +339,15 @@ const filesSeriesUnderReading = (
   );
 };
 
+const COMIC_PAGE_COUNT = 4;
+
+const showsComicPages = (page: PageSignals, title: ScanTitle): boolean =>
+  pathOpensWith(CHAPTER_PATHS, page.url) &&
+  (page.largeImageCount ?? 0) >= COMIC_PAGE_COUNT &&
+  page.longParagraphCount === 0 &&
+  !namesOtherMedia([...linkTextsOf(page), page.text ?? '']) &&
+  seriesPageUrlOf(page, title) !== undefined;
+
 const mentionsReading = (page: PageSignals, title: ScanTitle): boolean =>
   isComicHost(page.url) ||
   namesReading(textWords(page)) ||
@@ -340,7 +355,8 @@ const mentionsReading = (page: PageSignals, title: ScanTitle): boolean =>
     types.some((type) => READING_TYPES.includes(type)),
   ) ||
   menuOrTextNamesReading(page) ||
-  filesSeriesUnderReading(page, title);
+  filesSeriesUnderReading(page, title) ||
+  showsComicPages(page, title);
 
 const mentionsOtherMedia = (page: PageSignals): boolean => {
   const website = websiteOf(page);
