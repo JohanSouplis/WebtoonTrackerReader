@@ -104,6 +104,11 @@ describe('RecordVisitedPageUseCase', () => {
       'https://mangadex.org/chapter/3228e35f-190b-44a4-9b76-4d6aa238781e',
     ],
     [
+      'the browser verification a website shows before a chapter page',
+      'MangaDex - Browser verification...',
+      'https://mangadex.org/chapter/3228e35f-190b-44a4-9b76-4d6aa238781e',
+    ],
+    [
       'the page listing the chapters of a scan',
       'Izure Saikyou no Renkinjutsushi? - MangaDex',
       'https://mangadex.org/title/17b4a134-65a5-4ba9-851e-9cc824755bf5/izure-saikyou-no-renkinjutsushi?tab=chapters',
