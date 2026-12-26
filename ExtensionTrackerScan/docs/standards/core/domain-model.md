@@ -497,6 +497,12 @@ plus cher qu'une lecture manquée : dans le doute, la page est ignorée, sans si
   `seriesPageUrlOf` trouve pour le titre reconnu, si ce titre figure dans le titre de l'onglet et si le premier
   segment de son chemin est un mot de lecture (`Witch Hat Atelier` lie `atsu.moe/manga/2VgNt` sur la page
   `Witch Hat Atelier - Chapter 99`). Le lien d'une autre série, d'un menu ou d'un autre site ne suffit pas.
+  En dernier recours, les planches parlent sans un mot de lecture (`weebcentral.com/chapters/01M5GQBH...`), si cinq
+  indices sont réunis : le premier segment du chemin est `chapter` ou `chapters` (`/episodes/` est aussi une vidéo
+  ou un podcast) ; la page montre au moins quatre grandes images (trois font une rangée de couvertures à côté d'un
+  texte) ; elle n'a aucun long paragraphe (un manuel illustré en a) ; `seriesPageUrlOf` trouve le lien vers la page de
+  la série (la page d'un club local, `Chapter 224 | Vintage Aircraft Club`, n'en a pas) ; ni le menu ni le début du
+  texte visible ne nomment un autre média. L'import de l'historique ne connaît pas ces indices : il ignore ces pages.
 - **La page ne parle d'aucun autre média.** Un mot d'un autre média (`anime`, `novel`, `wiki`, `podcast`...)
   compte partout dans le titre ou l'URL, même au milieu d'un mot (`kimcartoon`), et la page est ignorée, sauf
   dans un nom d'hôte qui nomme aussi une lecture (`tuttoanimemanga.net`) ou dont le chemin s'ouvre sur une lecture

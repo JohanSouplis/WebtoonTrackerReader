@@ -195,6 +195,8 @@ export const ARTICLE_PATHS = [
   'threads',
 ];
 
+export const CHAPTER_PATHS = ['chapter', 'chapters'];
+
 export const NON_READING_PATHS = ['course'];
 
 export const TITLE_STOP_WORDS = [
