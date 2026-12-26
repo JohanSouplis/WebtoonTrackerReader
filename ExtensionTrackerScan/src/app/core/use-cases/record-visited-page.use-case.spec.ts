@@ -99,6 +99,11 @@ describe('RecordVisitedPageUseCase', () => {
       'https://mangadex.org/chapter/8160d350-19a9-499c-88a8-c20a1cd7fe8b',
     ],
     [
+      'a chapter page whose title is still loading',
+      'Loading... - MangaDex',
+      'https://mangadex.org/chapter/3228e35f-190b-44a4-9b76-4d6aa238781e',
+    ],
+    [
       'the page listing the chapters of a scan',
       'Izure Saikyou no Renkinjutsushi? - MangaDex',
       'https://mangadex.org/title/17b4a134-65a5-4ba9-851e-9cc824755bf5/izure-saikyou-no-renkinjutsushi?tab=chapters',
@@ -116,14 +121,27 @@ describe('RecordVisitedPageUseCase', () => {
   ])(
     'should ignore the page without reporting it when it is %s',
     async (_, pageTitle, url) => {
-      const { recordVisitedPage, scans, crashReporter } = setUp();
+      const { recordVisitedPage, scans, crashReporter, telemetry } = setUp();
 
       await recordVisitedPage.execute({ pageTitle, url });
 
       expect(await scans()).toEqual([]);
       expect(crashReporter.reportedPages).toEqual([]);
+      expect(telemetry.recordedEvents).toEqual([]);
     },
   );
+
+  it('should record the scan read when its series is named like the loading title of its website', async () => {
+    const { recordVisitedPage, detected, crashReporter } = setUp();
+
+    await recordVisitedPage.execute({
+      pageTitle: '1 | Chapter 3 - Loading... - MangaDex',
+      url: 'https://mangadex.org/chapter/3228e35f-190b-44a4-9b76-4d6aa238781e',
+    });
+
+    expect(await detected()).toEqual([{ title: 'Loading...', chapter: 3 }]);
+    expect(crashReporter.reportedPages).toEqual([]);
+  });
 
   // prettier-ignore
   it.each<[string, string, string, number]>([

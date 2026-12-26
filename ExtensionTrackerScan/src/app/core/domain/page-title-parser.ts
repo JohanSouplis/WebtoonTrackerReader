@@ -27,6 +27,7 @@ const isWebsiteNameOnly = (pageTitle: string, host: string): boolean =>
 const isExcluded = (page: VisitedPage, pattern: WebsitePattern): boolean =>
   page.url.includes(String(pattern.excludedUrlPart)) ||
   page.pageTitle.includes(String(pattern.excludedTitlePart)) ||
+  page.pageTitle === pattern.loadingPageTitle ||
   isWebsiteNameOnly(page.pageTitle, pattern.host);
 
 const titleAt = (text: string, segments: string[], index: number): string => {
