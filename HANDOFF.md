@@ -15,7 +15,7 @@ L'archive se construit depuis `main` à jour, dans `ExtensionTrackerScan/` : `np
 
 ## MyAnimeList, dans la 1.4.0
 
-Quand le lecteur lit un chapitre, l'extension avance sa liste MyAnimeList, s'il y a connecté son compte dans About. AniList est codé mais éteint : sans identifiant client, il n'est ni affiché ni contacté. Les règles : [`domain-model.md`](ExtensionTrackerScan/docs/standards/core/domain-model.md), « Les listes AniList et MyAnimeList ».
+Quand le lecteur lit un chapitre, l'extension avance sa liste MyAnimeList, s'il y a connecté son compte dans About. AniList est codé mais éteint : sans identifiant client, il n'est ni affiché ni contacté. Les règles sont dans les specs de `core/reading-lists/use-cases/`.
 
 - **À la publication**, `DISCLOSURE_VERSION` passe à 2 : chaque lecteur est interrogé de nouveau, et le suivi attend sa réponse.
 - **MyAnimeList** : l'identifiant client de Johan est dans `reading-lists.ts`.
@@ -25,8 +25,8 @@ Quand le lecteur lit un chapitre, l'extension avance sa liste MyAnimeList, s'il 
 
 ## Ce qui est livré sur `main`
 
-- **Méthode.** pstack (portage Claude Code `@jiroamato/pstack` 0.19.0) dans `.claude/`, standards de code dans `ExtensionTrackerScan/docs/standards/` (font autorité sur le code).
-- **Architecture.** Core sans framework, découpé en bounded contexts ([carte](ExtensionTrackerScan/docs/standards/core/context-map.md), [décisions](ExtensionTrackerScan/docs/decisions/README.md)), front Angular en atomic design, UI « Night Reader ».
+- **Méthode.** pstack (portage Claude Code `@jiroamato/pstack` 0.19.0) dans `.claude/`, le code et ses contrôles font autorité, le reste tient dans [`ARCHITECTURE.md`](ExtensionTrackerScan/ARCHITECTURE.md).
+- **Architecture.** Core sans framework, découpé en bounded contexts ([carte](ExtensionTrackerScan/context-map.cjs), [vocabulaire](ExtensionTrackerScan/CONTEXT.md)), front Angular en atomic design, UI « Night Reader ».
 - **Reconnaissance des pages.** Catalogue + parseur générique fondé sur l'accord entre signaux de page (titre, og, h1, fil d'Ariane, JSON-LD, texte, images).
 - **Identité de série.** `SeriesKey`, alias, fusion au chargement, « Renommer » et « Fusionner avec… » dans la bibliothèque.
 - **Confirmation des nouvelles séries.** Sur un site non fiable, une nouvelle série attend la confirmation du lecteur. Un site devient fiable après 3 séries ajoutées sans correction ; 2 refus d'affilée l'ignorent.

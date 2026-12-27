@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { builtinRules } from "eslint/use-at-your-own-risk";
 
-const GLOSSARY = new URL("docs/standards/naming.md", import.meta.url);
+const GLOSSARY = new URL("CONTEXT.md", import.meta.url);
 
 const EXTERNAL_CONSTRAINT = /^ External: \S/;
 const FORMATTER = /^ prettier-ignore$/;

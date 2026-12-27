@@ -79,7 +79,7 @@ Les captures d'écran de la fiche sont aussi à vérifier : elles doivent montre
 ## 6. AniList et MyAnimeList
 
 L'extension ne propose un service qu'une fois son identifiant client rempli dans
-[`reading-lists.ts`](../ExtensionTrackerScan/src/app/core/domain/reading-lists.ts). Il est public. Un secret, lui, n'entre
+[`reading-lists.ts`](../ExtensionTrackerScan/src/app/core/reading-lists/domain/reading-lists.ts). Il est public. Un secret, lui, n'entre
 jamais dans ce dépôt.
 
 **La première version sort avec MyAnimeList seul** (choix de Johan, 2026-12-27), et tous les textes ne nomment que lui.

@@ -23,8 +23,7 @@ content script ──┘                                    └─ in-memory dou
 ```
 
 The core is split into bounded contexts: the library, page recognition, new chapters, covers, reading lists, consent,
-diagnostics. [The context map](ExtensionTrackerScan/docs/standards/core/context-map.md) says what each one owns and what it
-lets the others see.
+diagnostics. [The context map](ExtensionTrackerScan/context-map.cjs) says what each one lets the others see.
 
 These rules are not only written down. Every pull request checks the layers, the contexts and the coding rules, runs the
 tests, then loads the built extension in a real Chromium and replays pages captured on real sites.
@@ -34,5 +33,5 @@ tests, then loads the built extension in a real Chromium and replays pages captu
 | | |
 |---|---|
 | Run it and test it | [`ExtensionTrackerScan/README.md`](ExtensionTrackerScan/README.md) |
-| Standards for the code (French) | [`docs/standards/`](ExtensionTrackerScan/docs/standards/README.md) |
-| Why it is built this way (French) | [`docs/decisions/`](ExtensionTrackerScan/docs/decisions/README.md) |
+| What the code cannot say (French) | [`ARCHITECTURE.md`](ExtensionTrackerScan/ARCHITECTURE.md) |
+| Its vocabulary (French) | [`CONTEXT.md`](ExtensionTrackerScan/CONTEXT.md) |

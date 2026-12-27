@@ -25,7 +25,7 @@ const allowedFor = (context) => [
 const contextRules = Object.keys(contexts).map((context) =>
   layer(
     `context-${context}`,
-    `${context} only uses what context-map.cjs lets it use. Read the published file of the other context, or change the map with its reason in docs/standards/core/context-map.md.`,
+    `${context} only uses what context-map.cjs lets it use. Read the published file of the other context, or change the map and say why in the pull request.`,
     { path: `${CORE}${context}/`, pathNot: [TEST_FILE, "/gateways/"] },
     { path: CORE, pathNot: allowedFor(context) },
   ),
