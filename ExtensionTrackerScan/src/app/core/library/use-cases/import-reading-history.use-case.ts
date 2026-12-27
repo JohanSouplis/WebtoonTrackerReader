@@ -34,6 +34,7 @@ export class ImportReadingHistoryUseCase {
       const parsedPage = parsePage(visit.page, visit.readAt, 'unknown');
       switch (parsedPage.kind) {
         case 'not-a-scan':
+        case 'unrecognized-chapter':
           break;
         case 'unparsed':
           this.telemetry.record(parseMissEvent(parsedPage.page));

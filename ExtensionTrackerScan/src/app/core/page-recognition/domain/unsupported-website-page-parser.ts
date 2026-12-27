@@ -50,6 +50,11 @@ const URL_MENTION = new RegExp(
   'gi',
 );
 
+const CHAPTER_FOLDER = new RegExp(
+  `/(?:${URL_CHAPTER_WORDS.filter(({ length }) => length > 2).join('|')})/[^/]*\\d`,
+  'i',
+);
+
 const CONNECTOR = new RegExp(
   `^\\s*(?:${TITLE_CONNECTORS.join('|')})\\s+(.+)$`,
   'iu',
@@ -135,6 +140,11 @@ const urlChapters = (url: string): number[] => [
     return number ? numbersOf(number[1], number[2]) : [];
   }),
 ];
+
+const addressNamesChapter = (url: string): boolean => {
+  const path = pathOf(url.split(/[?#]/)[0]);
+  return path.search(URL_MENTION) >= 0 || CHAPTER_FOLDER.test(path);
+};
 
 const BARE_NUMBER = new RegExp(
   `(?:^|\\s|#)${NUMBER}(?=$|[\\s|:,)\\-–—])`,
@@ -384,15 +394,17 @@ const isProse = ({
 }: PageSignals): boolean =>
   largeImageCount === 0 && (longParagraphCount ?? 0) >= PROSE_PARAGRAPH_COUNT;
 
-const isReadingPage = (page: PageSignals, title: ScanTitle): boolean =>
-  mentionsReading(page, title) &&
-  !mentionsOtherMedia(page) &&
-  !isArticle(page) &&
-  !isOtherPageKind(page) &&
-  !isProse(page) &&
-  !pathSegments(page.url).some((segment) =>
+const isSomethingElse = (page: PageSignals): boolean =>
+  mentionsOtherMedia(page) ||
+  isArticle(page) ||
+  isOtherPageKind(page) ||
+  isProse(page) ||
+  pathSegments(page.url).some((segment) =>
     NON_READING_PATHS.includes(segment.toLowerCase()),
   );
+
+const isReadingPage = (page: PageSignals, title: ScanTitle): boolean =>
+  mentionsReading(page, title) && !isSomethingElse(page);
 
 const isTitle = (text: string): boolean =>
   /\p{L}/u.test(text) &&
@@ -672,3 +684,6 @@ export const parseUnsupportedWebsitePage = (
   }
   return undefined;
 };
+
+export const looksLikeChapter = (page: PageSignals): boolean =>
+  addressNamesChapter(page.url) && !isSomethingElse(page);

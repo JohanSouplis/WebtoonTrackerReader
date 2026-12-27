@@ -238,6 +238,12 @@ export class ScanLibrary {
     );
   }
 
+  tracksSeriesOnSiteOf(url: string): boolean {
+    return this.scans.some(
+      ({ reading }) => siteOf(reading.url) === siteOf(url),
+    );
+  }
+
   snapshotOf(title: ScanTitle): ScanSnapshot {
     return snapshotOf(this.get(title));
   }
