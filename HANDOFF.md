@@ -4,7 +4,7 @@
 
 La 1.3.2 est publiée sur le Store. La 1.4.0 y ajoute MyAnimeList, la lecture de weebcentral.com et de mangaleknet.com, la fin des signalements de pages MangaDex encore en chargement, et Angular 22.
 
-Vérifié le 2026-12-27 : build de production, 1156 tests Jest, 53 scénarios d'interface, 7 parcours de l'extension construite. Avec l'archive, dans Chromium et réseau simulé : mise à jour depuis la 1.3.2, bibliothèque (chapitre, favori, note) conservée, accord redemandé, rien de suivi avant la réponse, suivi repris après, aucun nouvel avertissement de permission. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
+Vérifié le 2026-12-27 : build de production, 1156 tests Jest, 53 scénarios d'interface, 7 parcours de l'extension construite. Avec l'archive, dans Chromium et réseau simulé : mise à jour depuis la 1.3.2, bibliothèque (chapitre, favori, note) conservée, accord redemandé, rien de suivi avant la réponse, suivi repris après, aucun nouvel avertissement de permission. Non vérifié : vrais sites, notifications, synchronisation entre appareils. Ces chiffres valent pour l'archive 1.4.0 ; ceux de `main` sont dans la CI.
 
 L'archive se construit depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Elle a été construite le 2026-12-27, avant le découpage en bounded contexts : si Google refuse la 1.4.0, corriger depuis le commit de cette archive, pas depuis `main`. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
 
@@ -66,6 +66,6 @@ Les lots scellés n°1 et n°2 sont versionnés (`eval/parser/captures/sealed-1.
 
 ## Pour reprendre
 
-Depuis `ExtensionTrackerScan/` : `npx jest --maxWorkers=2`, `npm run verify:build`, `npm run verify:ui`, `npm run eval:parser`, `npm run eval:identity`, `npm run eval:new-chapters`, `npm run eval:trust -- <lots scellés>`. La CI lance les trois premiers sur chaque pull request et sur `main`.
+Depuis `ExtensionTrackerScan/` : `npx jest --maxWorkers=2`, `npm run verify:build`, `npm run verify:ui`, `npm run eval:parser`, `npm run eval:identity`, `npm run eval:new-chapters`, `npm run eval:trust -- <lots scellés>`. La CI lance `verify:architecture`, `verify:code`, `verify:build`, Jest, `verify:evals`, `verify:ui` et `verify:extension` sur chaque pull request et sur `main`, et `verify:mutation` (le domaine) chaque lundi.
 
 Pièges : le logo a une seule source, `src/assets/logo.svg` : après un changement, `npm run icons` refait les PNG et le favicon. La plupart des captures de `verify/baseline/` montrent encore l'ancien logo, sous le seuil de tolérance. dans un conteneur Claude, préfixer `verify:ui` par `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`. Le numéro de version figure dans neuf références de `verify/baseline/` : les changer avec le manifeste.
