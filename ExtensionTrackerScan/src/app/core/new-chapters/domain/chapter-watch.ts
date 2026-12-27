@@ -308,6 +308,12 @@ export const newlyFoundChapter = (
     : undefined;
 };
 
+export const announcedAmong = (
+  newChapters: readonly NewChapter[],
+  found: readonly NewChapter[],
+): NewChapter[] =>
+  newChapters.filter(({ url }) => found.some((chapter) => chapter.url === url));
+
 export const hostAfter =
   (outcome: CheckOutcome, lessons: LessonsLearned, now: Date) =>
   (stored: HostProfile | undefined): HostProfile => {

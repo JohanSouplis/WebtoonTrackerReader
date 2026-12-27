@@ -1,4 +1,5 @@
 import {
+  announcedAmong,
   hostAfter,
   NewChapter,
   newChaptersOf,
@@ -40,7 +41,9 @@ export class CheckNewChaptersUseCase {
   ) {}
 
   async execute(): Promise<void> {
-    if ((await this.trackingConsent.load()) !== 'granted') {
+    const isTracking = async (): Promise<boolean> =>
+      (await this.trackingConsent.load()) === 'granted';
+    if (!(await isTracking())) {
       return;
     }
     const settings = await this.settingsRepository.load();
@@ -60,9 +63,6 @@ export class CheckNewChaptersUseCase {
         const newChapters: NewChapter[] = [];
         let hasFetched = false;
         for (const planned of lane) {
-          if ((await this.trackingConsent.load()) !== 'granted') {
-            break;
-          }
           const { scan, previous } = planned;
           const check = startCheck(planned, hosts.get(scan.site), now);
           let step = check.nextStep();
@@ -71,10 +71,16 @@ export class CheckNewChaptersUseCase {
             if (hasFetched) {
               await this.timer.waitAround(REQUEST_SPACING);
             }
+            if (!(await isTracking())) {
+              return newChapters;
+            }
             hasFetched = true;
             lastPage = await this.web.fetchPage(step.url);
             check.recordPage(lastPage);
             step = check.nextStep();
+          }
+          if (!(await isTracking())) {
+            return newChapters;
           }
           const checkedAt = this.clock.now();
           const watch = watchAfter(
@@ -85,13 +91,10 @@ export class CheckNewChaptersUseCase {
             checkedAt,
           );
           const hostChange = hostAfter(step.outcome, step.lessons, checkedAt);
-          const isTracked = await this.transactions.perform(async () => {
-            const library = await this.trackedScans.load();
-            if (!library.tracks(scan.title)) {
-              return false;
+          await this.transactions.perform(async () => {
+            if ((await this.trackedScans.load()).tracks(scan.title)) {
+              await this.watchRepository.save(scan.title, watch);
             }
-            await this.watchRepository.save(scan.title, watch);
-            return true;
           });
           await this.hostRepository.update(scan.site, hostChange);
           this.telemetry.record(
@@ -99,7 +102,7 @@ export class CheckNewChaptersUseCase {
           );
           hosts.set(scan.site, hostChange(hosts.get(scan.site)));
           const newChapter = newlyFoundChapter(previous, watch, scan);
-          if (newChapter && isTracked) {
+          if (newChapter) {
             newChapters.push(newChapter);
           }
           if (step.outcome.kind === 'blocked') {
@@ -109,17 +112,22 @@ export class CheckNewChaptersUseCase {
         return newChapters;
       }),
     );
-    const library = await this.trackedScans.load();
-    const announced = found
-      .flat()
-      .filter(({ title }) => library.tracks(ScanTitle.of(title)));
+    if (!(await isTracking())) {
+      return;
+    }
+    const newChapters = await this.transactions.perform(async () => {
+      const scansNow = (await this.trackedScans.load()).snapshot();
+      return newChaptersOf(
+        scansNow,
+        await this.watchRepository.find(
+          scansNow.map(({ title }) => ScanTitle.of(title)),
+        ),
+      );
+    });
+    const announced = announcedAmong(newChapters, found.flat());
     if (announced.length > 0) {
       await this.alerts.announce(announced);
     }
-    const tracked = library.snapshot();
-    const watchesNow = await this.watchRepository.find(
-      tracked.map(({ title }) => ScanTitle.of(title)),
-    );
-    await this.alerts.showCount(newChaptersOf(tracked, watchesNow).length);
+    await this.alerts.showCount(newChapters.length);
   }
 }
