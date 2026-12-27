@@ -60,6 +60,14 @@ describe('RecordVisitedPageUseCase', () => {
       'รีวิว - 153 | เอาชีวิตรอดในเกมฉบับคนเถื่อน',
       'https://www.webtoons.com/th/fantasy/surviving-the-game-as-a-barbarian/%E0%B8%A3%E0%B8%A7%E0%B8%A7/viewer?title_no=5530&episode_no=153',
     ],
+    [
+      'Vagabond | Weeb Central',
+      'https://weebcentral.com/chapters/01J76XYSQ185SB9CNPWD2ESBR5',
+    ],
+    [
+      'S3 - Epilogue | Study Group | Weeb Central',
+      'https://weebcentral.com/chapters/01MATN8X9MR2HW0C2KF58DWR26',
+    ],
   ])(
     'should report the page when its title "%s" matches no format of its supported website',
     async (pageTitle, url) => {
@@ -123,6 +131,46 @@ describe('RecordVisitedPageUseCase', () => {
       'Solo Leveling - Chapter 3 - MANGA DISTRICT - Read Scan - Manhwa',
       'https://mangadistrict.com/series/undefined/chapter-3/',
     ],
+    [
+      'a prologue, numbered apart from the chapters of its series',
+      'Prologue 16 | Berserk | Weeb Central',
+      'https://weebcentral.com/chapters/01J76XYYGM40RGYRWJVNER2B9X',
+    ],
+    [
+      'the prologue of a season',
+      'S2 - Prologue 3 | Study Group | Weeb Central',
+      'https://weebcentral.com/chapters/01MATN8X9MR2HW0C2KF58DWR26',
+    ],
+    [
+      'a chapter whose label has no number',
+      'Oneshot | Look Back | Weeb Central',
+      'https://weebcentral.com/chapters/01J76XYSQ185SB9CNPWD2ESBR5',
+    ],
+    [
+      'a chapter page whose title is still the website name, spaces included',
+      'Weeb Central',
+      'https://weebcentral.com/chapters/01MAS7GABF1F71E6XZN7RB6ZFB',
+    ],
+    [
+      'the home page of a website that files its chapters under one path',
+      'Weeb Central',
+      'https://weebcentral.com/',
+    ],
+    [
+      'the page of a series, outside the path of the chapters',
+      'My Blasted Reincarnated Life | Weeb Central',
+      'https://weebcentral.com/series/01J76XYG12YTB3J27FVBM256V8/My-Blasted-Reincarnated-Life',
+    ],
+    [
+      'a search, outside the path of the chapters',
+      'Advanced Search | Weeb Central',
+      'https://weebcentral.com/search?text=one+piece',
+    ],
+    [
+      'a page whose address names the path of the chapters only in its query',
+      'Login | Weeb Central',
+      'https://weebcentral.com/login?next=/chapters/01MAS7GABF1F71E6XZN7RB6ZFB',
+    ],
   ])(
     'should ignore the page without reporting it when it is %s',
     async (_, pageTitle, url) => {
@@ -133,6 +181,37 @@ describe('RecordVisitedPageUseCase', () => {
       expect(await scans()).toEqual([]);
       expect(crashReporter.reportedPages).toEqual([]);
       expect(telemetry.recordedEvents).toEqual([]);
+    },
+  );
+
+  it.each([
+    [
+      'the separator of its title',
+      'Chapter 12 | Night | Harbor 2 | Weeb Central',
+      'Night | Harbor 2',
+    ],
+    [
+      'a dash',
+      'Chapter 12 | Fairy Tail - 100 Years Quest | Weeb Central',
+      'Fairy Tail - 100 Years Quest',
+    ],
+    [
+      'the word and the number of a prologue',
+      'Chapter 12 | Prologue 7 | Weeb Central',
+      'Prologue 7',
+    ],
+  ])(
+    'should record the whole series name when it holds %s',
+    async (_, pageTitle, title) => {
+      const { recordVisitedPage, detected, crashReporter } = setUp();
+
+      await recordVisitedPage.execute({
+        pageTitle,
+        url: 'https://weebcentral.com/chapters/01J76XYSQ185SB9CNPWD2ESBR5',
+      });
+
+      expect(await detected()).toEqual([{ title, chapter: 12 }]);
+      expect(crashReporter.reportedPages).toEqual([]);
     },
   );
 
@@ -256,7 +335,6 @@ describe('RecordVisitedPageUseCase', () => {
     ['a chapter name precedes the number and the series its url names follows it', { pageTitle: 'Punch 240 : Empereur Sauvage — One Punch-Man', url: 'https://fmteam.fr/read/one-punch-man/fr/ch/240', links: [{ href: 'https://fmteam.fr/comics', text: 'Tous les mangas' }] }, 'One Punch-Man', 240],
     ['a chapter word opens a segment of its tab title and the chapter name follows the number', { pageTitle: 'Shangri-La Frontier | CHAPTER 1 WHAT DO YOU PLAY GAMES FOR? / K MANGA - You can read the latest chapter on the Kodansha official comic site for free!', url: 'https://kmanga.kodansha.com/title/10011/episode/317222', heading: 'Shangri-La Frontier - CHAPTER 1 WHAT DO YOU PLAY GAMES FOR?', headings: ["Kodansha's official manga website", 'Shangri-La Frontier - CHAPTER 1 WHAT DO YOU PLAY GAMES FOR?', 'Shangri-La Frontier'] }, 'Shangri-La Frontier', 1],
     ['its url is an opaque id and only the address of the link to its series names comics', { pageTitle: 'Witch Hat Atelier - Chapter 99', url: 'https://atsu.moe/read/2VgNt/SvDQF', ogTitle: 'Witch Hat Atelier - Chapter 99', ogSiteName: 'Atsumaru', text: 'Witch Hat Atelier Settings Comments (240) Page 1 Page 2 Page 1 / 17 Chapter 1 Chapter 2 Chapter 3', selectedOptions: ['Page 1', 'Chapter 99', 'Alpha · 102 chapters · Has Chapter 99'], links: [{ href: 'https://atsu.moe/manga/2VgNt', text: 'Witch Hat Atelier' }], largeImageCount: 17, longParagraphCount: 0 }, 'Witch Hat Atelier', 99],
-    ['its url is an opaque id filed under chapters, it shows several large images and it links to its series', { pageTitle: 'Chapter 224 | Pick Me Up, Infinite Gacha | Weeb Central', url: 'https://weebcentral.com/chapters/01M5GQBH4KSG0AABHPSFSBHX96', ogTitle: 'Chapter 224 | Pick Me Up, Infinite Gacha | Weeb Central', ogSiteName: 'Weeb Central', canonicalUrl: 'https://weebcentral.com/chapters/01M5GQBH4KSG0AABHPSFSBHX96', headings: [], text: 'Home Search General Chat Random Login Pick Me Up, Infinite Gacha Chapter 224 PREV NEXT Click to reveal comments Pick Me Up, Infinite Gacha Chapter 224 PREV NEXT Report Home Contact Privacy FAQ', links: [{ href: 'https://weebcentral.com/search', text: 'Search' }, { href: 'https://weebcentral.com/general-chat', text: 'General Chat' }, { href: 'https://weebcentral.com/series/random', text: 'Random' }, { href: 'https://weebcentral.com/series/01J76XYGY7FDV857J4HJAZ131K/Pick-Me-Up-Infinite-Gacha', text: 'Pick Me Up, Infinite Gacha' }, { href: 'https://weebcentral.com/series/01J76XYGY7FDV857J4HJAZ131K', text: 'Return to series page' }], largeImageCount: 8, longParagraphCount: 0 }, 'Pick Me Up, Infinite Gacha', 224],
   ])(
     'should record the reading its page signals agree on when %s',
     async (_, message, title, chapter) => {
@@ -294,12 +372,6 @@ describe('RecordVisitedPageUseCase', () => {
     ['a chapter whose series is filed under comics on another website only', { pageTitle: 'The Primal Hunter - Chapter 99', url: 'https://fictionsite.example/read/2VgNt/SvDQF', selectedOptions: ['Page 1', 'Chapter 99', 'Alpha · 102 chapters · Has Chapter 99'], links: [{ href: 'https://atsu.example/manga/2VgNt', text: 'The Primal Hunter' }] }],
     ['a chapter whose series its website files under no comics', { pageTitle: 'The Primal Hunter - Chapter 99', url: 'https://fictionsite.example/read/2VgNt/SvDQF', selectedOptions: ['Page 1', 'Chapter 99', 'Alpha · 102 chapters · Has Chapter 99'], links: [{ href: 'https://fictionsite.example/fiction/2VgNt', text: 'The Primal Hunter' }] }],
     ['an episode whose tab title does not name the series its website files under comics', { pageTitle: 'Episode 1100: The Strongest Man', url: 'https://streams.example/show/one-piece/1100', links: [{ href: 'https://streams.example/manga/one-piece', text: 'One Piece' }] }],
-    ['an episode that its website does not file under chapters, with large images and a link to its series', { pageTitle: 'Episode 12 | Night Harbor | Streambox', url: 'https://streambox.example/episodes/01M5GQBH4K', text: 'Home Shows Night Harbor Episode 12 PREV NEXT', links: [{ href: 'https://streambox.example/shows/night-harbor', text: 'Night Harbor' }], largeImageCount: 8, longParagraphCount: 0 }],
-    ['a text chapter without paragraphs, with a link to its series next to a row of three covers', { pageTitle: 'Chapter 12 | The Primal Hunter | Fictionsite', url: 'https://fictionsite.example/chapters/01M5GQBH4K', text: 'Home The Primal Hunter Chapter 12 PREV NEXT', links: [{ href: 'https://fictionsite.example/series/the-primal-hunter', text: 'The Primal Hunter' }], largeImageCount: 3, longParagraphCount: 0 }],
-    ['a chapter of a textbook, with large figures, a long paragraph and a link to its book', { pageTitle: 'Chapter 12 | Organic Chemistry | Openclass', url: 'https://openclass.example/chapters/01M5GQBH4K', text: 'Home Organic Chemistry Chapter 12 PREV NEXT', links: [{ href: 'https://openclass.example/books/organic-chemistry', text: 'Organic Chemistry' }], largeImageCount: 8, longParagraphCount: 1 }],
-    ['a local chapter of a club, with large photos and no link to a series', { pageTitle: 'Chapter 224 | Vintage Aircraft Club', url: 'https://vac.example/chapters/01M5GQBH4K', headings: ['Vintage Aircraft Club'], text: 'Home Events Vintage Aircraft Club Chapter 224 Join us', links: [{ href: 'https://vac.example/', text: 'Vintage Aircraft Club' }, { href: 'https://vac.example/events', text: 'Events' }], largeImageCount: 8, longParagraphCount: 0 }],
-    ['a chapter with large images and a link to its series on a website whose menu names novels', { pageTitle: 'Chapter 12 | The Primal Hunter | Fictionsite', url: 'https://fictionsite.example/chapters/01M5GQBH4K', text: 'Home The Primal Hunter Chapter 12 PREV NEXT', links: [{ href: 'https://fictionsite.example/browse', text: 'Novels' }, { href: 'https://fictionsite.example/series/the-primal-hunter', text: 'The Primal Hunter' }], largeImageCount: 8, longParagraphCount: 0 }],
-    ['a chapter with large images and a link to its series on a website whose page text names videos', { pageTitle: 'Chapter 12 | Organic Chemistry | Openclass', url: 'https://openclass.example/chapters/01M5GQBH4K', text: 'Home Organic Chemistry Chapter 12 6 videos PREV NEXT', links: [{ href: 'https://openclass.example/books/organic-chemistry', text: 'Organic Chemistry' }], largeImageCount: 8, longParagraphCount: 0 }],
   ])(
     'should ignore the page of a website outside the catalog without reporting it when it is %s',
     async (_, message) => {

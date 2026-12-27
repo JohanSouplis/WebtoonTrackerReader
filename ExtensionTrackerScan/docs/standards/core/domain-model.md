@@ -458,6 +458,15 @@ déjà décidé.
   l'envoi et rend `sent`. Un envoi qui échoue rejette : le lecteur doit pouvoir réessayer.
 - Le catalogue est typé (`readonly WebsitePattern[]`), sans `any`. Les formats d'un site forment un tableau,
   pas un objet indexé par `'1'`, `'2'`, `'3'`.
+- Un format est un texte à marqueurs (`pageTitle`, `url`) ou, quand le mot devant le numéro change d'une série à
+  l'autre, une expression régulière (`chapterThenTitle`) : son premier groupe est le chapitre, le second le titre.
+  Weeb Central écrit `Punch 175 | One-Punch Man | Weeb Central` et `# 327 | Vagabond | Weeb Central` : le chapitre est
+  le nombre qui termine le libellé, quel que soit son mot.
+- `chapterPath` est le chemin sous lequel un site range ses chapitres (`/chapters/`). Ses autres pages (accueil, série,
+  recherche) sont ignorées, sans signalement ni `parse-miss`. Une page sous ce chemin dont le titre ne suit aucun
+  format reste signalée.
+- Une page de chapitre dont le libellé n'a aucun numéro (`Oneshot`) ou un numéro à part de ceux des chapitres
+  (`Prologue 16` de Berserk, qui en est au `Chapter 386`) est ignorée sans signalement (`excludedTitlePart`).
 - Le catalogue garde la priorité. Une page d'un site supporté qui ne suit aucun format est signalée, jamais
   confiée à l'analyse générique. Le signalement envoie l'adresse et le titre de la page au développeur : il
   n'a lieu que si le suivi est accepté et si le lecteur garde les rapports (`ReportSettings`, activés par défaut,
@@ -497,12 +506,6 @@ plus cher qu'une lecture manquée : dans le doute, la page est ignorée, sans si
   `seriesPageUrlOf` trouve pour le titre reconnu, si ce titre figure dans le titre de l'onglet et si le premier
   segment de son chemin est un mot de lecture (`Witch Hat Atelier` lie `atsu.moe/manga/2VgNt` sur la page
   `Witch Hat Atelier - Chapter 99`). Le lien d'une autre série, d'un menu ou d'un autre site ne suffit pas.
-  En dernier recours, les planches parlent sans un mot de lecture (`weebcentral.com/chapters/01M5GQBH...`), si cinq
-  indices sont réunis : le premier segment du chemin est `chapter` ou `chapters` (`/episodes/` est aussi une vidéo
-  ou un podcast) ; la page montre au moins quatre grandes images (trois font une rangée de couvertures à côté d'un
-  texte) ; elle n'a aucun long paragraphe (un manuel illustré en a) ; `seriesPageUrlOf` trouve le lien vers la page de
-  la série (la page d'un club local, `Chapter 224 | Vintage Aircraft Club`, n'en a pas) ; ni le menu ni le début du
-  texte visible ne nomment un autre média. L'import de l'historique ne connaît pas ces indices : il ignore ces pages.
 - **La page ne parle d'aucun autre média.** Un mot d'un autre média (`anime`, `novel`, `wiki`, `podcast`...)
   compte partout dans le titre ou l'URL, même au milieu d'un mot (`kimcartoon`), et la page est ignorée, sauf
   dans un nom d'hôte qui nomme aussi une lecture (`tuttoanimemanga.net`) ou dont le chemin s'ouvre sur une lecture

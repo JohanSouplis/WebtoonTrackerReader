@@ -24,9 +24,19 @@ const lettersOf = (text: string): string =>
 const isWebsiteNameOnly = (pageTitle: string, host: string): boolean =>
   lettersOf(pageTitle) === lettersOf(host.replace(/\.[a-z]+$/, ''));
 
+const holds = (text: string, part?: string | RegExp): boolean =>
+  part instanceof RegExp ? part.test(text) : text.includes(String(part));
+
+const isOutsideChapters = (
+  url: string,
+  { chapterPath }: WebsitePattern,
+): boolean =>
+  chapterPath !== undefined && !new URL(url).pathname.startsWith(chapterPath);
+
 const isExcluded = (page: VisitedPage, pattern: WebsitePattern): boolean =>
+  isOutsideChapters(page.url, pattern) ||
   page.url.includes(String(pattern.excludedUrlPart)) ||
-  page.pageTitle.includes(String(pattern.excludedTitlePart)) ||
+  holds(page.pageTitle, pattern.excludedTitlePart) ||
   pattern.temporaryPageTitles?.includes(page.pageTitle) ||
   isWebsiteNameOnly(page.pageTitle, pattern.host);
 
@@ -64,18 +74,30 @@ const extract = (
   }, previous);
 };
 
+const extractionFrom = (
+  format: WebsitePattern['formats'][number],
+  page: VisitedPage,
+): Extraction => {
+  if ('chapterThenTitle' in format) {
+    const [, chapter = '', title = ''] =
+      format.chapterThenTitle.exec(page.pageTitle) ?? [];
+    return { title, chapter: Chapter.parse(chapter) };
+  }
+  const fromPageTitle = extract(format.pageTitle, page.pageTitle, {
+    title: '',
+  });
+  return format.url
+    ? extract(format.url, page.url, fromPageTitle)
+    : fromPageTitle;
+};
+
 const readingFrom = (
   format: WebsitePattern['formats'][number],
   page: VisitedPage,
   readAt: Date,
   origin: ReadingOrigin,
 ): Reading | undefined => {
-  const fromPageTitle = extract(format.pageTitle, page.pageTitle, {
-    title: '',
-  });
-  const { title, chapter } = format.url
-    ? extract(format.url, page.url, fromPageTitle)
-    : fromPageTitle;
+  const { title, chapter } = extractionFrom(format, page);
   const scanTitle = ScanTitle.parse(title.replace(' [Official]', '').trim());
   return scanTitle && chapter
     ? { title: scanTitle, chapter, url: page.url, readAt, origin }
