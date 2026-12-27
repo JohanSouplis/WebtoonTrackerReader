@@ -240,10 +240,6 @@ const seriesPageStep = ({ scan, pages }: StrategyInput): StrategyStep => {
     : pass('no-chapter-list');
 };
 
-const sameUrl = (url: string, other: string): boolean =>
-  url.replace(/\/+$/, '').toLowerCase() ===
-  other.replace(/\/+$/, '').toLowerCase();
-
 const chapterUrlWith = (
   url: string,
   chapter: number,
@@ -281,7 +277,6 @@ const chapterUrlWith = (
 
 const showsNextChapter = (
   probe: FetchedPage,
-  probeUrl: string,
   next: number,
 ): boolean | undefined => {
   if (probe.kind !== 'page') {
@@ -295,7 +290,7 @@ const showsNextChapter = (
     default:
       return undefined;
   }
-  if (!sameUrl(probe.url, probeUrl) && !showsChapter(probe.url, next)) {
+  if (!showsChapter(probe.url, next)) {
     return false;
   }
   return (
@@ -320,7 +315,7 @@ const nextChapterStep = ({
   if (!probe) {
     return { kind: 'fetch', url: probeUrl };
   }
-  const isNext = showsNextChapter(probe, probeUrl, next);
+  const isNext = showsNextChapter(probe, next);
   if (isNext === undefined) {
     return pass('no-chapter-list');
   }
