@@ -31,6 +31,7 @@ export class Extension {
   readonly requests: string[] = [];
   readonly unreplayed: string[] = [];
   readonly errors: string[] = [];
+  private readonly heldAnswers = new Map<string, Promise<void>>();
   private shots = 0;
 
   constructor(
@@ -40,12 +41,13 @@ export class Extension {
   ) {}
 
   async replayTheWeb(): Promise<void> {
-    await this.context.route(/^https?:/, (route) => {
+    await this.context.route(/^https?:/, async (route) => {
       const request = route.request();
       const url = request.url();
       const isFromExtension = request.serviceWorker() !== null;
       if (isFromExtension) {
         this.requests.push(`${request.method()} ${url}`);
+        await this.heldAnswers.get(url);
       }
       if (new URL(url).hostname === RELAY_HOST) {
         return route.fulfill({ status: 200, json: {} });
@@ -64,6 +66,17 @@ export class Extension {
     this.context.on('weberror', (error) =>
       this.errors.push(error.error().message),
     );
+  }
+
+  holdAnswer(url: string): () => void {
+    let release = (): void => undefined;
+    this.heldAnswers.set(
+      url,
+      new Promise((answer) => {
+        release = answer;
+      }),
+    );
+    return release;
   }
 
   async openPopup(): Promise<Page> {
@@ -97,6 +110,13 @@ export class Extension {
 
   async library(): Promise<StoredScan[]> {
     return ((await this.stored('scans')) ?? []) as StoredScan[];
+  }
+
+  async watchedTitles(): Promise<string[]> {
+    const stored = await this.worker.evaluate(() =>
+      chrome.storage.local.get(null),
+    );
+    return Object.keys(stored).filter((key) => key.startsWith('watch:'));
   }
 
   async holdNextLibrarySave(heldMs: number): Promise<void> {

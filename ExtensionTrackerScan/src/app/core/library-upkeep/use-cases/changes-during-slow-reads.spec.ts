@@ -14,6 +14,9 @@ import { InMemoryWeb } from '../../covers/gateways/in-memory/in-memory-web.gatew
 import { InMemoryWebPages } from '../../new-chapters/gateways/in-memory/in-memory-web-pages.gateway';
 import { BackfillCoversUseCase } from '../../covers/use-cases/backfill-covers.use-case';
 import { CheckNewChaptersUseCase } from '../../new-chapters/use-cases/check-new-chapters.use-case';
+import { ToggleFavoriteUseCase } from '../../library/use-cases/toggle-favorite.use-case';
+import { Chapter } from '../../shared-kernel/chapter';
+import { answerDisclosure } from '../../consent/domain/tracking-consent';
 import { DeleteScanUseCase } from './delete-scan.use-case';
 import { MergeScansUseCase } from './merge-scans.use-case';
 import { RecordCoverUseCase } from '../../covers/use-cases/record-cover.use-case';
@@ -33,6 +36,59 @@ describe('changes the reader makes while websites answer', () => {
       expect(alerts.counts).toEqual([0]);
     },
   );
+
+  it.each(['stops following', 'reads'] as const)(
+    'should neither announce nor count the new chapter of a series the reader %s while its chapters are read',
+    async (change) => {
+      const { checkNewChapters, alerts } = setUp();
+
+      await checkNewChapters({ [change]: NANO_URL });
+
+      expect(alerts.announcements).toEqual([]);
+      expect(alerts.counts).toEqual([0]);
+    },
+  );
+
+  it('should announce under its new name a series renamed while the next series is read', async () => {
+    const { checkNewChapters, alerts } = setUp();
+
+    await checkNewChapters({ renames: SOLO_URL });
+
+    expect(alerts.announcements).toEqual([
+      [{ title: 'Nano', chapter: 191, url: `${NANO_URL}/chapter-191` }],
+    ]);
+  });
+
+  it('should ask for no other page and keep nothing once the reader stops the tracking', async () => {
+    const { checkNewChapters, watchOf, hostOf, fetchedUrls, alerts } = setUp();
+
+    await checkNewChapters({ 'stops the tracking': NANO_FEED_URL });
+
+    expect(fetchedUrls()).toEqual([NANO_FEED_URL]);
+    expect(await watchOf('Nano Machine')).toBeUndefined();
+    expect(await hostOf('scans.org')).toBeUndefined();
+    expect(alerts.announcements).toEqual([]);
+    expect(alerts.counts).toEqual([]);
+  });
+
+  it('should keep nothing of the last page read when the reader stops the tracking meanwhile', async () => {
+    const { checkNewChapters, watchOf, alerts } = setUp();
+
+    await checkNewChapters({ 'stops the tracking': NANO_URL });
+
+    expect(await watchOf('Nano Machine')).toBeUndefined();
+    expect(alerts.announcements).toEqual([]);
+    expect(alerts.counts).toEqual([]);
+  });
+
+  it('should announce nothing found before the reader stops the tracking', async () => {
+    const { checkNewChapters, alerts } = setUp();
+
+    await checkNewChapters({ 'stops the tracking': SOLO_URL });
+
+    expect(alerts.announcements).toEqual([]);
+    expect(alerts.counts).toEqual([]);
+  });
 
   it('should announce and count the new chapter of a series the reader leaves alone', async () => {
     const { checkNewChapters, alerts } = setUp();
@@ -89,6 +145,7 @@ const NOW = new Date('2026-12-24T09:00:00Z');
 const NANO_MACHINE = ScanTitle.of('Nano Machine');
 const SOLO_LEVELING = ScanTitle.of('Solo Leveling');
 const NANO_URL = 'https://scans.org/series/nano-machine';
+const NANO_FEED_URL = 'https://scans.org/category/nano-machine/feed/';
 const SOLO_URL = 'https://scans.org/series/solo-leveling';
 const COVER_URL = 'https://scans.org/covers/nano-machine.webp';
 const NANO_PAGE = {
@@ -101,6 +158,9 @@ type ChangeDuringRead = {
   readonly deletes?: string;
   readonly renames?: string;
   readonly merges?: string;
+  readonly 'stops following'?: string;
+  readonly reads?: string;
+  readonly 'stops the tracking'?: string;
 };
 
 const seriesPage = (seriesUrl: string, latest: number): FetchedPage => ({
@@ -136,6 +196,8 @@ const setUp = () => {
   const covers = new InMemoryCoverRepository();
   const watches = new InMemoryChapterWatchRepository();
   const upkeep = [scans, covers, watches, transactions] as const;
+  const hosts = new InMemoryHostProfileRepository();
+  const consent = new InMemoryTrackingConsentRepository('granted');
   const alerts = new InMemoryNewChapterAlerts();
   const pages = new InMemoryWebPages({
     [NANO_URL]: seriesPage(NANO_URL, 191),
@@ -143,22 +205,41 @@ const setUp = () => {
   });
   const changeDuring = async (
     url: string,
-    { deletes, renames, merges }: ChangeDuringRead,
+    change: ChangeDuringRead,
   ): Promise<void> => {
-    if (url === deletes) {
+    if (url === change.deletes) {
       await new DeleteScanUseCase(...upkeep).execute(NANO_MACHINE);
     }
-    if (url === renames) {
+    if (url === change.renames) {
       await new RenameScanUseCase(...upkeep).execute(
         NANO_MACHINE,
         ScanTitle.of('Nano'),
       );
     }
-    if (url === merges) {
+    if (url === change.merges) {
       await new MergeScansUseCase(...upkeep).execute(
         NANO_MACHINE,
         SOLO_LEVELING,
       );
+    }
+    if (url === change['stops following']) {
+      await new ToggleFavoriteUseCase(scans, transactions).execute(
+        NANO_MACHINE,
+      );
+    }
+    if (url === change.reads) {
+      const library = await scans.load();
+      library.recordReading({
+        title: NANO_MACHINE,
+        chapter: Chapter.of(191),
+        url: `${NANO_URL}/chapter-191`,
+        readAt: NOW,
+        origin: 'this-device',
+      });
+      await scans.save(library);
+    }
+    if (url === change['stops the tracking']) {
+      await consent.save(answerDisclosure('declined', NOW));
     }
   };
   const coverSearch = (
@@ -186,6 +267,8 @@ const setUp = () => {
   };
   return {
     alerts,
+    fetchedUrls: () => pages.fetchedUrls,
+    hostOf: async (site: string) => (await hosts.find([site])).get(site),
     recordCover: (change: ChangeDuringRead) =>
       new RecordCoverUseCase(...coverSearch(change)).execute(NANO_PAGE),
     backfillCovers: (change: ChangeDuringRead) =>
@@ -194,10 +277,10 @@ const setUp = () => {
       (await covers.find([ScanTitle.of(title)])).get(title),
     checkNewChapters: (change: ChangeDuringRead) =>
       new CheckNewChaptersUseCase(
-        new InMemoryTrackingConsentRepository('granted'),
+        consent,
         scans,
         watches,
-        new InMemoryHostProfileRepository(),
+        hosts,
         new InMemoryWatchSettingsRepository({ checkEvery: '6h' }),
         {
           fetchPage: async (url) => {
