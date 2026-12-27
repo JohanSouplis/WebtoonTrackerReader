@@ -80,5 +80,5 @@ Dans l'interface, le produit s'appelle « Scan Tracker ». Le `name` du manifest
 | `RatePrompt` | La demande faite au lecteur de noter l'extension sur le Chrome Web Store, et où il en est : `never-shown`, `snoozed`, `rated` ou `declined` | `review`, `feedback`, `nag` |
 | `firstUsedAt` | La date du premier usage de l'extension : son installation, ou la première ouverture de la popup d'un lecteur installé avant | `installDate`, `installedAt` |
 | `timesOpened` | Le nombre d'ouvertures de la bibliothèque par le lecteur, l'ouverture en cours comprise | `openCount`, `visits`, `sessions` |
-| `Transaction` | Le chargement puis l'enregistrement de la bibliothèque ou des séries à confirmer, sans autre écriture au milieu, qu'elle vienne de la popup ou du service worker (`TransactionPerformerPort`) | `queue`, `mutex`, `lock` hors du gateway |
+| `Transaction` | Le chargement puis l'enregistrement de ce que la popup et le service worker écrivent tous les deux (bibliothèque, séries à confirmer, couvertures, veille, demande de note), sans autre écriture au milieu, qu'elle vienne de la popup ou du service worker (`TransactionPerformerPort`) | `queue`, `mutex`, `lock` hors du gateway |
 | `TrackedScans` | La bibliothèque vue par un autre contexte : on la lit, on ne l'écrit pas (`TrackedScansPort`) | `readonlyLibrary`, `libraryView` |
