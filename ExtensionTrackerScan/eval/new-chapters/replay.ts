@@ -2,10 +2,10 @@ import {
   ChapterCheck,
   currentLessons,
   StrategyKind,
-} from '../../src/app/core/domain/chapter-check';
-import { FetchedPage } from '../../src/app/core/domain/fetched-page';
-import { ScanTitle } from '../../src/app/core/domain/scan-title';
-import { siteOf } from '../../src/app/core/domain/site';
+} from '../../src/app/core/new-chapters/domain/chapter-check';
+import { FetchedPage } from '../../src/app/core/new-chapters/domain/fetched-page';
+import { ScanTitle } from '../../src/app/core/shared-kernel/scan-title';
+import { siteOf } from '../../src/app/core/shared-kernel/site';
 
 export type RecordedPage = {
   readonly status: number;

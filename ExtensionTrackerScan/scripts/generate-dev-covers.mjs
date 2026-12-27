@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
 const OUTPUT = new URL(
-  '../src/app/core/gateways/in-memory/dev-covers.ts',
+  '../src/app/core/covers/gateways/in-memory/dev-covers.ts',
   import.meta.url,
 );
 

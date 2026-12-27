@@ -2,12 +2,12 @@ import { computed, Injectable, signal } from '@angular/core';
 import {
   ChapterWatches,
   watchStatusOf,
-} from '../../../../../../core/domain/chapter-watch';
-import { Covers } from '../../../../../../core/domain/cover';
-import { RatingRequest } from '../../../../../../core/domain/rate-prompt';
-import { ScanSnapshot } from '../../../../../../core/domain/scan-library';
-import { ScanTitle } from '../../../../../../core/domain/scan-title';
-import { PendingSeriesSnapshot } from '../../../../../../core/domain/series-suggestions';
+} from '../../../../../../core/new-chapters/domain/chapter-watch';
+import { Covers } from '../../../../../../core/covers/domain/cover';
+import { RatingRequest } from '../../../../../../core/store-rating/domain/rate-prompt';
+import { ScanSnapshot } from '../../../../../../core/library/domain/scan-snapshot';
+import { ScanTitle } from '../../../../../../core/shared-kernel/scan-title';
+import { PendingSeriesSnapshot } from '../../../../../../core/library/domain/series-suggestions';
 import { toPendingSeriesGroups } from '../../../service/pending-series.vm';
 import {
   filterScans,

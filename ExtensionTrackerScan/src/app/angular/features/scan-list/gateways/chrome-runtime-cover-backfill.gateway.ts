@@ -1,4 +1,4 @@
-import { COVER_KEY_PREFIX } from '../../../../core/gateways/chrome-storage-cover-repository.gateway';
+import { COVER_KEY_PREFIX } from '../../../../core/covers/gateways/chrome-storage-cover-repository.gateway';
 import { CoverBackfillMessage } from '../../../../../cover-backfill-message';
 import { CoverBackfillPort } from '../service/cover-backfill.port';
 

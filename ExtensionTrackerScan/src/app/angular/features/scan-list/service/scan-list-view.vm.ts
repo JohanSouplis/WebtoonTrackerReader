@@ -1,4 +1,4 @@
-import { Cover } from '../../../../core/domain/cover';
+import { Cover } from '../../../../core/covers/domain/cover';
 import { ScanRow } from './scan-row.vm';
 
 export type ScanPage = {

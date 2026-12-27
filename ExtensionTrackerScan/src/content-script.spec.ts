@@ -1,6 +1,6 @@
-import { answerDisclosure } from './app/core/domain/tracking-consent';
-import { ChromeStorageTrackingConsentRepository } from './app/core/gateways/chrome-storage-tracking-consent-repository.gateway';
-import { installChrome } from './app/core/gateways/fake-chrome.fixture';
+import { answerDisclosure } from './app/core/consent/domain/tracking-consent';
+import { ChromeStorageTrackingConsentRepository } from './app/core/consent/gateways/chrome-storage-tracking-consent-repository.gateway';
+import { installChrome } from './app/core/platform/gateways/fake-chrome.fixture';
 
 describe('content script', () => {
   beforeEach(() => jest.useFakeTimers());

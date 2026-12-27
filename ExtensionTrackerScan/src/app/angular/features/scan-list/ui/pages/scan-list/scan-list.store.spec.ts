@@ -1,11 +1,11 @@
-import { Cover, Thumbnail } from '../../../../../../core/domain/cover';
-import { ScanSnapshot } from '../../../../../../core/domain/scan-library';
+import { Cover, Thumbnail } from '../../../../../../core/covers/domain/cover';
+import { ScanSnapshot } from '../../../../../../core/library/domain/scan-snapshot';
 import {
   OTHER_UNCERTAIN_HOST,
   pendingSeries,
   UNCERTAIN_HOST,
-} from '../../../../../../core/use-cases/pending-series.fixture';
-import { aScan } from '../../../../../../core/use-cases/scans.fixture';
+} from '../../../../../../core/library/use-cases/pending-series.fixture';
+import { aScan } from '../../../../../../core/library/use-cases/scans.fixture';
 import { NO_FILTERS } from '../../../service/scan-filters.rules';
 import { ScanListView } from '../../../service/scan-list-view.vm';
 import { ScanListStore } from './scan-list.store';

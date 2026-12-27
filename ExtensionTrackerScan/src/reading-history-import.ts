@@ -1,5 +1,5 @@
-import { TrackingConsentRepository } from './app/core/ports/tracking-consent-repository.port';
-import { ImportReadingHistoryUseCase } from './app/core/use-cases/import-reading-history.use-case';
+import { TrackingConsentRepository } from './app/core/consent/ports/tracking-consent-repository.port';
+import { ImportReadingHistoryUseCase } from './app/core/library/use-cases/import-reading-history.use-case';
 
 const IMPORT_INTERVAL_MS = 3600000;
 

@@ -1,5 +1,5 @@
 import { ErrorHandler, inject, Injectable } from '@angular/core';
-import { errorEventOf } from '../../../core/domain/telemetry';
+import { errorEventOf } from '../../../core/diagnostics/domain/telemetry';
 import { thrownErrorOf } from '../../../../thrown-error';
 import { TELEMETRY_RECORDER } from '../../injection-tokens';
 

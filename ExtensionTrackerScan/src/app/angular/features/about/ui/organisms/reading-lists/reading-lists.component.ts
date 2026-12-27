@@ -6,7 +6,7 @@ import {
   output,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { ReadingList } from '../../../../../../core/domain/reading-lists';
+import { ReadingList } from '../../../../../../core/reading-lists/domain/reading-lists';
 import { ReadingListView } from '../../../service/reading-list-view.vm';
 
 @Component({

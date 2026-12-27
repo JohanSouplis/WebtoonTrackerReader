@@ -1,4 +1,4 @@
-import { ScanTitle } from './app/core/domain/scan-title';
+import { ScanTitle } from './app/core/shared-kernel/scan-title';
 
 export type CoverBackfillMessage = {
   readonly kind: 'backfill-covers';

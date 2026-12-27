@@ -10,7 +10,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ReportSettings } from '../../../../../core/domain/report-settings';
+import { ReportSettings } from '../../../../../core/consent/domain/report-settings';
 
 @Component({
   selector: 'app-tracking-consent',

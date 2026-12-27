@@ -1,36 +1,36 @@
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { ListAccount } from '../../../../../../core/domain/list-account';
+import { ListAccount } from '../../../../../../core/reading-lists/domain/list-account';
 import {
   ReadingList,
   READING_LISTS,
-} from '../../../../../../core/domain/reading-lists';
-import { FixedClock } from '../../../../../../core/gateways/in-memory/fixed-clock.gateway';
-import { InMemoryListAccountRepository } from '../../../../../../core/gateways/in-memory/in-memory-list-account-repository.gateway';
-import { InMemoryListAuthorization } from '../../../../../../core/gateways/in-memory/in-memory-list-authorization.gateway';
-import { InMemoryRatePromptRepository } from '../../../../../../core/gateways/in-memory/in-memory-rate-prompt-repository.gateway';
-import { InMemoryReportSettingsRepository } from '../../../../../../core/gateways/in-memory/in-memory-report-settings-repository.gateway';
-import { InMemoryScanRepository } from '../../../../../../core/gateways/in-memory/in-memory-scan-repository.gateway';
-import { InMemorySeriesLinkRepository } from '../../../../../../core/gateways/in-memory/in-memory-series-link-repository.gateway';
-import { InMemorySeriesSuggestionsRepository } from '../../../../../../core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
-import { InMemoryTrackingConsentRepository } from '../../../../../../core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
-import { InMemoryTransactionPerformer } from '../../../../../../core/gateways/in-memory/in-memory-transaction-performer.gateway';
-import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
-import { ChangeParseReportsUseCase } from '../../../../../../core/use-cases/change-parse-reports.use-case';
-import { ConnectReadingListUseCase } from '../../../../../../core/use-cases/connect-reading-list.use-case';
-import { DeclineTrackingConsentUseCase } from '../../../../../../core/use-cases/decline-tracking-consent.use-case';
-import { DisconnectReadingListUseCase } from '../../../../../../core/use-cases/disconnect-reading-list.use-case';
+} from '../../../../../../core/reading-lists/domain/reading-lists';
+import { FixedClock } from '../../../../../../core/platform/gateways/in-memory/fixed-clock.gateway';
+import { InMemoryListAccountRepository } from '../../../../../../core/reading-lists/gateways/in-memory/in-memory-list-account-repository.gateway';
+import { InMemoryListAuthorization } from '../../../../../../core/reading-lists/gateways/in-memory/in-memory-list-authorization.gateway';
+import { InMemoryRatePromptRepository } from '../../../../../../core/store-rating/gateways/in-memory/in-memory-rate-prompt-repository.gateway';
+import { InMemoryReportSettingsRepository } from '../../../../../../core/consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
+import { InMemoryScanRepository } from '../../../../../../core/library/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemorySeriesLinkRepository } from '../../../../../../core/reading-lists/gateways/in-memory/in-memory-series-link-repository.gateway';
+import { InMemorySeriesSuggestionsRepository } from '../../../../../../core/library/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
+import { InMemoryTrackingConsentRepository } from '../../../../../../core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../../../../../core/platform/gateways/in-memory/in-memory-transaction-performer.gateway';
+import { AnswerRatePromptUseCase } from '../../../../../../core/store-rating/use-cases/answer-rate-prompt.use-case';
+import { ChangeParseReportsUseCase } from '../../../../../../core/consent/use-cases/change-parse-reports.use-case';
+import { ConnectReadingListUseCase } from '../../../../../../core/reading-lists/use-cases/connect-reading-list.use-case';
+import { DeclineTrackingConsentUseCase } from '../../../../../../core/consent/use-cases/decline-tracking-consent.use-case';
+import { DisconnectReadingListUseCase } from '../../../../../../core/reading-lists/use-cases/disconnect-reading-list.use-case';
 import {
   hostTrust,
   waiting,
-} from '../../../../../../core/use-cases/pending-series.fixture';
+} from '../../../../../../core/library/use-cases/pending-series.fixture';
 import {
   aConnectedAccount,
   CONNECTED_AT,
-} from '../../../../../../core/use-cases/reading-lists.fixture';
-import { aScan } from '../../../../../../core/use-cases/scans.fixture';
-import { SendWholeLibraryUseCase } from '../../../../../../core/use-cases/send-whole-library.use-case';
-import { StopIgnoringSiteUseCase } from '../../../../../../core/use-cases/stop-ignoring-site.use-case';
+} from '../../../../../../core/reading-lists/use-cases/reading-lists.fixture';
+import { aScan } from '../../../../../../core/library/use-cases/scans.fixture';
+import { SendWholeLibraryUseCase } from '../../../../../../core/reading-lists/use-cases/send-whole-library.use-case';
+import { StopIgnoringSiteUseCase } from '../../../../../../core/library/use-cases/stop-ignoring-site.use-case';
 import {
   CLOCK,
   LIST_ACCOUNT_REPOSITORY,

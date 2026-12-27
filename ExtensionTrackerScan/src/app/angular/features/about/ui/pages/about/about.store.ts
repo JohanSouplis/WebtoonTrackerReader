@@ -2,7 +2,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import {
   DEFAULT_REPORT_SETTINGS,
   ReportSettings,
-} from '../../../../../../core/domain/report-settings';
+} from '../../../../../../core/consent/domain/report-settings';
 import { ReadingListView } from '../../../service/reading-list-view.vm';
 
 @Injectable()

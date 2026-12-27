@@ -1,7 +1,7 @@
 import {
   CheckFrequency,
   DEFAULT_WATCH_SETTINGS,
-} from '../../../../core/domain/chapter-watch';
+} from '../../../../core/new-chapters/domain/chapter-watch';
 
 export type NewChapterSettings = {
   readonly checkEvery: CheckFrequency;

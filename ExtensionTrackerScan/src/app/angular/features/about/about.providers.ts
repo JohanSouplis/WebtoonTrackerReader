@@ -3,25 +3,25 @@ import { environment } from '../../../../environments/environment';
 import {
   CONFIGURED_READING_LISTS,
   READING_LISTS,
-} from '../../../core/domain/reading-lists';
-import { ChromeStorageListAccountRepository } from '../../../core/gateways/chrome-storage-list-account-repository.gateway';
-import { ChromeStorageScanRepository } from '../../../core/gateways/chrome-storage-scan-repository.gateway';
-import { ChromeStorageSeriesLinkRepository } from '../../../core/gateways/chrome-storage-series-link-repository.gateway';
+} from '../../../core/reading-lists/domain/reading-lists';
+import { ChromeStorageListAccountRepository } from '../../../core/reading-lists/gateways/chrome-storage-list-account-repository.gateway';
+import { ChromeStorageScanRepository } from '../../../core/library/gateways/chrome-storage-scan-repository.gateway';
+import { ChromeStorageSeriesLinkRepository } from '../../../core/reading-lists/gateways/chrome-storage-series-link-repository.gateway';
 import {
   DEV_ANILIST_LINKS,
   DEV_LIST_ACCOUNTS,
-} from '../../../core/gateways/in-memory/dev-reading-lists';
-import { DEV_SCANS } from '../../../core/gateways/in-memory/dev-scans';
-import { InMemoryListAccountRepository } from '../../../core/gateways/in-memory/in-memory-list-account-repository.gateway';
-import { InMemoryListAuthorization } from '../../../core/gateways/in-memory/in-memory-list-authorization.gateway';
-import { InMemoryScanRepository } from '../../../core/gateways/in-memory/in-memory-scan-repository.gateway';
-import { InMemorySeriesLinkRepository } from '../../../core/gateways/in-memory/in-memory-series-link-repository.gateway';
-import { SystemClock } from '../../../core/gateways/system-clock.gateway';
-import { ChangeParseReportsUseCase } from '../../../core/use-cases/change-parse-reports.use-case';
-import { ConnectReadingListUseCase } from '../../../core/use-cases/connect-reading-list.use-case';
-import { DisconnectReadingListUseCase } from '../../../core/use-cases/disconnect-reading-list.use-case';
-import { SendWholeLibraryUseCase } from '../../../core/use-cases/send-whole-library.use-case';
-import { StopIgnoringSiteUseCase } from '../../../core/use-cases/stop-ignoring-site.use-case';
+} from '../../../core/reading-lists/gateways/in-memory/dev-reading-lists';
+import { DEV_SCANS } from '../../../core/library/gateways/in-memory/dev-scans';
+import { InMemoryListAccountRepository } from '../../../core/reading-lists/gateways/in-memory/in-memory-list-account-repository.gateway';
+import { InMemoryListAuthorization } from '../../../core/reading-lists/gateways/in-memory/in-memory-list-authorization.gateway';
+import { InMemoryScanRepository } from '../../../core/library/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemorySeriesLinkRepository } from '../../../core/reading-lists/gateways/in-memory/in-memory-series-link-repository.gateway';
+import { SystemClock } from '../../../core/platform/gateways/system-clock.gateway';
+import { ChangeParseReportsUseCase } from '../../../core/consent/use-cases/change-parse-reports.use-case';
+import { ConnectReadingListUseCase } from '../../../core/reading-lists/use-cases/connect-reading-list.use-case';
+import { DisconnectReadingListUseCase } from '../../../core/reading-lists/use-cases/disconnect-reading-list.use-case';
+import { SendWholeLibraryUseCase } from '../../../core/reading-lists/use-cases/send-whole-library.use-case';
+import { StopIgnoringSiteUseCase } from '../../../core/library/use-cases/stop-ignoring-site.use-case';
 import {
   CLOCK,
   LIST_ACCOUNT_REPOSITORY,

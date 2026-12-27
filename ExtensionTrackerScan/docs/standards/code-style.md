@@ -73,7 +73,7 @@ private readonly url = toSignal(this.router.events.pipe(filter((event) => event 
 
 ## Logs et erreurs
 
-- Pas de `console` dans `core/domain/`, `core/use-cases/` ni `service/`. Une erreur est un résultat du
+- Pas de `console` dans `domain/`, `use-cases/` ni `service/`. Une erreur est un résultat du
   domaine ou une exception typée.
 - Un gateway peut écrire `console.error` sur une erreur de transport qu'il avale volontairement.
 - Une erreur du domaine est une classe qui étend `Error`, nommée par la règle violée : `ScanNotFound`,

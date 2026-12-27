@@ -1,6 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { ReportSettings } from '../../../../core/domain/report-settings';
-import { ConsentChoice } from '../../../../core/domain/tracking-consent';
+import { ReportSettings } from '../../../../core/consent/domain/report-settings';
+import { ConsentChoice } from '../../../../core/consent/domain/tracking-consent';
 
 export type ConsentView =
   | { readonly kind: 'loading' }

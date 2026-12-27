@@ -1,5 +1,5 @@
-import { WatchStatus } from '../../../../core/domain/chapter-watch';
-import { ScanSnapshot } from '../../../../core/domain/scan-library';
+import { WatchStatus } from '../../../../core/new-chapters/domain/chapter-watch';
+import { ScanSnapshot } from '../../../../core/library/domain/scan-snapshot';
 
 export type PhoneHandoff = {
   readonly title: string;

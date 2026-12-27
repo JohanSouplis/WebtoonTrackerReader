@@ -1,24 +1,27 @@
-import { ListAccount, WHOLE_LIBRARY } from './app/core/domain/list-account';
-import { ReadingList } from './app/core/domain/reading-lists';
-import { installChrome } from './app/core/gateways/fake-chrome.fixture';
-import { InMemoryListAccountRepository } from './app/core/gateways/in-memory/in-memory-list-account-repository.gateway';
-import { InMemoryListAuthorization } from './app/core/gateways/in-memory/in-memory-list-authorization.gateway';
-import { InMemoryReadingList } from './app/core/gateways/in-memory/in-memory-reading-list.gateway';
-import { InMemoryScanRepository } from './app/core/gateways/in-memory/in-memory-scan-repository.gateway';
-import { InMemorySeriesLinkRepository } from './app/core/gateways/in-memory/in-memory-series-link-repository.gateway';
-import { InMemoryTrackingConsentRepository } from './app/core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
-import { SystemClock } from './app/core/gateways/system-clock.gateway';
-import { SystemTimer } from './app/core/gateways/system-timer.gateway';
-import { AuthorizationAnswer } from './app/core/ports/list-authorization.port';
-import { ConnectReadingListUseCase } from './app/core/use-cases/connect-reading-list.use-case';
-import { DisconnectReadingListUseCase } from './app/core/use-cases/disconnect-reading-list.use-case';
+import {
+  ListAccount,
+  WHOLE_LIBRARY,
+} from './app/core/reading-lists/domain/list-account';
+import { ReadingList } from './app/core/reading-lists/domain/reading-lists';
+import { installChrome } from './app/core/platform/gateways/fake-chrome.fixture';
+import { InMemoryListAccountRepository } from './app/core/reading-lists/gateways/in-memory/in-memory-list-account-repository.gateway';
+import { InMemoryListAuthorization } from './app/core/reading-lists/gateways/in-memory/in-memory-list-authorization.gateway';
+import { InMemoryReadingList } from './app/core/reading-lists/gateways/in-memory/in-memory-reading-list.gateway';
+import { InMemoryScanRepository } from './app/core/library/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemorySeriesLinkRepository } from './app/core/reading-lists/gateways/in-memory/in-memory-series-link-repository.gateway';
+import { InMemoryTrackingConsentRepository } from './app/core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { SystemClock } from './app/core/platform/gateways/system-clock.gateway';
+import { SystemTimer } from './app/core/platform/gateways/system-timer.gateway';
+import { AuthorizationAnswer } from './app/core/reading-lists/ports/list-authorization.port';
+import { ConnectReadingListUseCase } from './app/core/reading-lists/use-cases/connect-reading-list.use-case';
+import { DisconnectReadingListUseCase } from './app/core/reading-lists/use-cases/disconnect-reading-list.use-case';
 import {
   aCandidate,
   aConnectedAccount,
-} from './app/core/use-cases/reading-lists.fixture';
-import { aScan } from './app/core/use-cases/scans.fixture';
-import { SendWholeLibraryUseCase } from './app/core/use-cases/send-whole-library.use-case';
-import { SyncReadingListsUseCase } from './app/core/use-cases/sync-reading-lists.use-case';
+} from './app/core/reading-lists/use-cases/reading-lists.fixture';
+import { aScan } from './app/core/library/use-cases/scans.fixture';
+import { SendWholeLibraryUseCase } from './app/core/reading-lists/use-cases/send-whole-library.use-case';
+import { SyncReadingListsUseCase } from './app/core/reading-lists/use-cases/sync-reading-lists.use-case';
 import { watchReadingLists } from './reading-list-sync';
 
 const POPUP = {

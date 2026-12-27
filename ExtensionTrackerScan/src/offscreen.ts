@@ -1,6 +1,6 @@
-import { errorEventOf } from './app/core/domain/telemetry';
-import { ChromeRuntimeTelemetryRecorder } from './app/core/gateways/chrome-runtime-telemetry-recorder.gateway';
-import { ReadPageMessage } from './app/core/gateways/chrome-offscreen-page-reader.gateway';
+import { errorEventOf } from './app/core/diagnostics/domain/telemetry';
+import { ChromeRuntimeTelemetryRecorder } from './app/core/diagnostics/gateways/chrome-runtime-telemetry-recorder.gateway';
+import { ReadPageMessage } from './app/core/page-recognition/gateways/chrome-offscreen-page-reader.gateway';
 import { readPageSignals } from './page-signals-reader';
 import { thrownErrorOf } from './thrown-error';
 

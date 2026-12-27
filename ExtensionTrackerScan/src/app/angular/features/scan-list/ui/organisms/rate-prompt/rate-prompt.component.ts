@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { RatePromptAnswer } from '../../../../../../core/domain/rate-prompt';
+import { RatePromptAnswer } from '../../../../../../core/store-rating/domain/rate-prompt';
 import { BannerComponent } from '../../../../../design-system/molecules/banner/banner.component';
 
 @Component({

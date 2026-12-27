@@ -1,4 +1,4 @@
-import { ThrownError } from './app/core/domain/telemetry';
+import { ThrownError } from './app/core/diagnostics/domain/telemetry';
 
 export const thrownErrorOf = (reason: unknown): ThrownError =>
   reason instanceof Error

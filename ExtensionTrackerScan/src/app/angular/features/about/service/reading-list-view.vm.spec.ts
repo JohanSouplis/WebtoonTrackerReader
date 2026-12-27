@@ -1,12 +1,12 @@
-import { ListAccount } from '../../../../core/domain/list-account';
-import { SeriesLink } from '../../../../core/domain/list-sync';
-import { READING_LISTS } from '../../../../core/domain/reading-lists';
-import { ScanSnapshot } from '../../../../core/domain/scan-library';
+import { ListAccount } from '../../../../core/reading-lists/domain/list-account';
+import { SeriesLink } from '../../../../core/reading-lists/domain/list-sync';
+import { READING_LISTS } from '../../../../core/reading-lists/domain/reading-lists';
+import { ScanSnapshot } from '../../../../core/library/domain/scan-snapshot';
 import {
   aConnectedAccount,
   CONNECTED_AT,
-} from '../../../../core/use-cases/reading-lists.fixture';
-import { aScan } from '../../../../core/use-cases/scans.fixture';
+} from '../../../../core/reading-lists/use-cases/reading-lists.fixture';
+import { aScan } from '../../../../core/library/use-cases/scans.fixture';
 import { ReadingListView, readingListViewsOf } from './reading-list-view.vm';
 
 const NOW = new Date('2026-12-24T12:00:00Z');

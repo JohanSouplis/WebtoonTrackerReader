@@ -1,14 +1,14 @@
-import { answerDisclosure } from './app/core/domain/tracking-consent';
-import { InMemoryBrowserHistory } from './app/core/gateways/in-memory/in-memory-browser-history.gateway';
-import { InMemoryCrashReporter } from './app/core/gateways/in-memory/in-memory-crash-reporter.gateway';
-import { InMemoryReportSettingsRepository } from './app/core/gateways/in-memory/in-memory-report-settings-repository.gateway';
-import { InMemoryScanRepository } from './app/core/gateways/in-memory/in-memory-scan-repository.gateway';
-import { InMemorySeriesSuggestionsRepository } from './app/core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
-import { InMemoryTelemetryRecorder } from './app/core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
-import { InMemoryTrackingConsentRepository } from './app/core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
-import { InMemoryTransactionPerformer } from './app/core/gateways/in-memory/in-memory-transaction-performer.gateway';
-import { HistoryVisit } from './app/core/ports/browser-history.port';
-import { ImportReadingHistoryUseCase } from './app/core/use-cases/import-reading-history.use-case';
+import { answerDisclosure } from './app/core/consent/domain/tracking-consent';
+import { InMemoryBrowserHistory } from './app/core/library/gateways/in-memory/in-memory-browser-history.gateway';
+import { InMemoryCrashReporter } from './app/core/page-recognition/gateways/in-memory/in-memory-crash-reporter.gateway';
+import { InMemoryReportSettingsRepository } from './app/core/consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
+import { InMemoryScanRepository } from './app/core/library/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemorySeriesSuggestionsRepository } from './app/core/library/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
+import { InMemoryTelemetryRecorder } from './app/core/diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from './app/core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from './app/core/platform/gateways/in-memory/in-memory-transaction-performer.gateway';
+import { HistoryVisit } from './app/core/library/ports/browser-history.port';
+import { ImportReadingHistoryUseCase } from './app/core/library/use-cases/import-reading-history.use-case';
 import { watchReadingHistory } from './reading-history-import';
 
 describe('watchReadingHistory', () => {

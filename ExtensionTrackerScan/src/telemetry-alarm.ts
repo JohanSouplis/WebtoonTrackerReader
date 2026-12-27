@@ -1,6 +1,6 @@
-import { errorEventOf } from './app/core/domain/telemetry';
-import { RecordTelemetryUseCase } from './app/core/use-cases/record-telemetry.use-case';
-import { SendDailyDigestUseCase } from './app/core/use-cases/send-daily-digest.use-case';
+import { errorEventOf } from './app/core/diagnostics/domain/telemetry';
+import { RecordTelemetryUseCase } from './app/core/diagnostics/use-cases/record-telemetry.use-case';
+import { SendDailyDigestUseCase } from './app/core/diagnostics/use-cases/send-daily-digest.use-case';
 import { parseTelemetryMessage } from './telemetry-message';
 import { thrownErrorOf } from './thrown-error';
 

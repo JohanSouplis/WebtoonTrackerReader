@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { WebsiteProposalOutcome } from '../../../../../../core/use-cases/propose-website.use-case';
+import { WebsiteProposalOutcome } from '../../../../../../core/page-recognition/use-cases/propose-website.use-case';
 import { ProposalStatus } from '../../../service/site-request.rules';
 
 @Injectable()

@@ -1,5 +1,5 @@
 import { ErrorHandler, Injector } from '@angular/core';
-import { InMemoryTelemetryRecorder } from '../../../core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTelemetryRecorder } from '../../../core/diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { TELEMETRY_RECORDER } from '../../injection-tokens';
 import { TelemetryErrorHandler } from './telemetry-error-handler.gateway';
 

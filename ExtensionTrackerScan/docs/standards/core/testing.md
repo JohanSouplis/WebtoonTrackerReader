@@ -164,5 +164,5 @@ confiance se règle sur les jeux 1 et 2 ; le jeu 3 juge, sans réglage.
 ```bash
 cd ExtensionTrackerScan
 npx jest
-npx jest src/app/core/use-cases/record-visited-page.use-case.spec.ts
+npx jest src/app/core/library/use-cases/record-visited-page.use-case.spec.ts
 ```

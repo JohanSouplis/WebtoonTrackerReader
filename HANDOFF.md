@@ -6,7 +6,7 @@ La 1.3.2 est publiée sur le Store. La 1.4.0 y ajoute MyAnimeList, la lecture de
 
 Vérifié le 2026-12-27 : build de production, 1156 tests Jest, 53 scénarios d'interface, 7 parcours de l'extension construite. Avec l'archive, dans Chromium et réseau simulé : mise à jour depuis la 1.3.2, bibliothèque (chapitre, favori, note) conservée, accord redemandé, rien de suivi avant la réponse, suivi repris après, aucun nouvel avertissement de permission. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
 
-L'archive se construit depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
+L'archive se construit depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Elle a été construite le 2026-12-27, avant le découpage en bounded contexts : si Google refuse la 1.4.0, corriger depuis le commit de cette archive, pas depuis `main`. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
 
 ## Ce qui reste à faire, dans l'ordre
 
@@ -26,7 +26,7 @@ Quand le lecteur lit un chapitre, l'extension avance sa liste MyAnimeList, s'il 
 ## Ce qui est livré sur `main`
 
 - **Méthode.** pstack (portage Claude Code `@jiroamato/pstack` 0.19.0) dans `.claude/`, standards de code dans `ExtensionTrackerScan/docs/standards/` (font autorité sur le code).
-- **Architecture.** Core sans framework (use-cases, ports, gateways), front Angular en atomic design, UI « Night Reader ».
+- **Architecture.** Core sans framework, découpé en bounded contexts ([carte](ExtensionTrackerScan/docs/standards/core/context-map.md), [décisions](ExtensionTrackerScan/docs/decisions/README.md)), front Angular en atomic design, UI « Night Reader ».
 - **Reconnaissance des pages.** Catalogue + parseur générique fondé sur l'accord entre signaux de page (titre, og, h1, fil d'Ariane, JSON-LD, texte, images).
 - **Identité de série.** `SeriesKey`, alias, fusion au chargement, « Renommer » et « Fusionner avec… » dans la bibliothèque.
 - **Confirmation des nouvelles séries.** Sur un site non fiable, une nouvelle série attend la confirmation du lecteur. Un site devient fiable après 3 séries ajoutées sans correction ; 2 refus d'affilée l'ignorent.
