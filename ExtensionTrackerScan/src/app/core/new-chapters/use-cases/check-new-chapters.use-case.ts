@@ -1,15 +1,5 @@
-import {
-  announcedAmong,
-  hostAfter,
-  NewChapter,
-  newChaptersOf,
-  newlyFoundChapter,
-  planChapterChecks,
-  REQUEST_SPACING,
-  startCheck,
-  watchAfter,
-} from '../domain/chapter-watch';
-import { FetchedPage } from '../domain/fetched-page';
+import { announcedAmong, newChaptersOf } from '../domain/chapter-watch';
+import { planSiteChecks, REQUEST_SPACING } from '../domain/site-checks';
 import { ScanTitle } from '../../shared-kernel/scan-title';
 import { siteOf } from '../../shared-kernel/site';
 import { chapterCheckEvent } from '../domain/chapter-check-event';
@@ -51,65 +41,45 @@ export class CheckNewChaptersUseCase {
     const watches = await this.watchRepository.find(
       scans.map(({ title }) => ScanTitle.of(title)),
     );
-    const hosts = new Map(
-      await this.hostRepository.find(
-        scans.flatMap(({ url }) => siteOf(url) ?? []),
-      ),
+    const hosts = await this.hostRepository.find(
+      scans.flatMap(({ url }) => siteOf(url) ?? []),
     );
-    const now = this.clock.now();
-    const lanes = planChapterChecks(scans, watches, hosts, settings, now);
-    const found = await Promise.all(
-      lanes.map(async (lane) => {
-        const newChapters: NewChapter[] = [];
-        let hasFetched = false;
-        for (const planned of lane) {
-          const { scan, previous } = planned;
-          const check = startCheck(planned, hosts.get(scan.site), now);
-          let step = check.nextStep();
-          let lastPage: FetchedPage | undefined;
-          while (step.kind === 'fetch') {
-            if (hasFetched) {
-              await this.timer.waitAround(REQUEST_SPACING);
-            }
-            if (!(await isTracking())) {
-              return newChapters;
-            }
-            hasFetched = true;
-            lastPage = await this.web.fetchPage(step.url);
-            check.recordPage(lastPage);
-            step = check.nextStep();
+    const sites = planSiteChecks(
+      scans,
+      watches,
+      hosts,
+      settings,
+      this.clock.now(),
+    );
+    await Promise.all(
+      sites.map(async (site) => {
+        let step = site.nextStep(this.clock.now());
+        while (step.kind !== 'over') {
+          if (step.kind === 'fetch' && !step.isFirstRequest) {
+            await this.timer.waitAround(REQUEST_SPACING);
           }
           if (!(await isTracking())) {
-            return newChapters;
+            return;
           }
-          const checkedAt = this.clock.now();
-          const watch = watchAfter(
-            previous,
-            scan,
-            step.outcome,
-            settings,
-            checkedAt,
-          );
-          const hostChange = hostAfter(step.outcome, step.lessons, checkedAt);
-          await this.transactions.perform(async () => {
-            if ((await this.trackedScans.load()).tracks(scan.title)) {
-              await this.watchRepository.save(scan.title, watch);
+          switch (step.kind) {
+            case 'fetch':
+              site.recordPage(await this.web.fetchPage(step.url));
+              break;
+            case 'conclude': {
+              const { scan, watch, hostChange } = step;
+              await this.transactions.perform(async () => {
+                if ((await this.trackedScans.load()).tracks(scan.title)) {
+                  await this.watchRepository.save(scan.title, watch);
+                }
+              });
+              await this.hostRepository.update(scan.site, hostChange);
+              this.telemetry.record(chapterCheckEvent(step));
+              site.recordConclusion(step);
+              break;
             }
-          });
-          await this.hostRepository.update(scan.site, hostChange);
-          this.telemetry.record(
-            chapterCheckEvent(scan.site, step.outcome, watch, lastPage),
-          );
-          hosts.set(scan.site, hostChange(hosts.get(scan.site)));
-          const newChapter = newlyFoundChapter(previous, watch, scan);
-          if (newChapter) {
-            newChapters.push(newChapter);
           }
-          if (step.outcome.kind === 'blocked') {
-            break;
-          }
+          step = site.nextStep(this.clock.now());
         }
-        return newChapters;
       }),
     );
     if (!(await isTracking())) {
@@ -124,7 +94,10 @@ export class CheckNewChaptersUseCase {
         ),
       );
     });
-    const announced = announcedAmong(newChapters, found.flat());
+    const announced = announcedAmong(
+      newChapters,
+      sites.flatMap((site) => site.newChapters()),
+    );
     if (announced.length > 0) {
       await this.alerts.announce(announced);
     }

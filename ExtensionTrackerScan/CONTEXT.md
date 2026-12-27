@@ -59,6 +59,7 @@ Dans l'interface, le produit s'appelle « Scan Tracker ». Le `name` du manifest
 | `CoverSearch` | La recherche de la couverture d'une série, étape par étape | `coverFinder`, `coverLookup` |
 | `ChapterWatch` | L'état connu de la veille des chapitres d'un favori : `up-to-date`, `new`, `unsupported` ou `failing` | `subscription`, `tracker`, `notification` pour ce sens |
 | `ChapterCheck` | Une vérification des chapitres parus d'un favori, étape par étape | `poll`, `scrape`, `crawl` |
+| `SiteChecks` | Les vérifications des favoris d'un même site, l'une après l'autre. Elles s'arrêtent dès que le site refuse de répondre | `siteQueue`, `hostLane` |
 | `NewChapter` | Un chapitre paru après le dernier lu, sur le même site | `update`, `release` |
 | `HostProfile` | Ce que l'extension a appris d'un site pour vérifier ses chapitres, et sa pause en cours | `siteConfig`, `hostInfo` |
 | `ReportSettings` | Le choix du lecteur d'envoyer ou non au développeur les pages qu'un site supporté n'a pas permis de lire et les diagnostics (`sendsParseReports`, oui par défaut ; l'interface dit « Send diagnostics to the developer », jamais « anonymous » : un signalement porte l'adresse d'une page) | `consent`, `privacy` pour ce sens |
