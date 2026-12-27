@@ -121,6 +121,7 @@ container
         new ChromeCoverImages(),
         new SystemClock(),
         telemetryRecorder(),
+        new WebLockTransactionPerformer(),
       ),
   );
 container
@@ -135,6 +136,7 @@ container
         new ChromeCoverImages(),
         new SystemClock(),
         telemetryRecorder(),
+        new WebLockTransactionPerformer(),
       ),
   );
 

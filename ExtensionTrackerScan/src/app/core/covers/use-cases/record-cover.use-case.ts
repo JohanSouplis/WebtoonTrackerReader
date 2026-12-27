@@ -9,6 +9,7 @@ import { CoverRepository } from '../ports/cover-repository.port';
 import { PageReaderPort } from '../../page-recognition/ports/page-reader.port';
 import { TrackedScansPort } from '../../library/ports/tracked-scans.port';
 import { TelemetryRecorderPort } from '../../diagnostics/ports/telemetry-recorder.port';
+import { TransactionPerformerPort } from '../../platform/ports/transaction-performer.port';
 import { TrackingConsentRepository } from '../../consent/ports/tracking-consent-repository.port';
 
 export class RecordCoverUseCase {
@@ -20,6 +21,7 @@ export class RecordCoverUseCase {
     private readonly coverImages: CoverImagePort,
     private readonly clock: ClockPort,
     private readonly telemetry: TelemetryRecorderPort,
+    private readonly transactions: TransactionPerformerPort,
   ) {}
 
   async execute(page: PageSignals): Promise<void> {
@@ -50,7 +52,12 @@ export class RecordCoverUseCase {
       }
       step = search.nextStep();
     }
-    await this.coverRepository.update(title, settleCover(step.cover));
-    this.telemetry.record(coverSearchEvent(step.cover));
+    const { cover } = step;
+    await this.transactions.perform(async () => {
+      if ((await this.trackedScans.load()).tracks(title)) {
+        await this.coverRepository.update(title, settleCover(cover));
+      }
+    });
+    this.telemetry.record(coverSearchEvent(cover));
   }
 }

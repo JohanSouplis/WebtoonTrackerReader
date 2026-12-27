@@ -8,6 +8,7 @@ import { CoverRepository } from '../ports/cover-repository.port';
 import { PageReaderPort } from '../../page-recognition/ports/page-reader.port';
 import { TrackedScansPort } from '../../library/ports/tracked-scans.port';
 import { TelemetryRecorderPort } from '../../diagnostics/ports/telemetry-recorder.port';
+import { TransactionPerformerPort } from '../../platform/ports/transaction-performer.port';
 import { TrackingConsentRepository } from '../../consent/ports/tracking-consent-repository.port';
 
 export class BackfillCoversUseCase {
@@ -19,6 +20,7 @@ export class BackfillCoversUseCase {
     private readonly coverImages: CoverImagePort,
     private readonly clock: ClockPort,
     private readonly telemetry: TelemetryRecorderPort,
+    private readonly transactions: TransactionPerformerPort,
   ) {}
 
   async execute(titles: readonly ScanTitle[]): Promise<void> {
@@ -43,11 +45,16 @@ export class BackfillCoversUseCase {
             }
             step = search.nextStep();
           }
-          await this.coverRepository.update(
-            search.title,
-            settleCover(step.cover),
-          );
-          this.telemetry.record(coverSearchEvent(step.cover));
+          const { cover } = step;
+          await this.transactions.perform(async () => {
+            if ((await this.trackedScans.load()).tracks(search.title)) {
+              await this.coverRepository.update(
+                search.title,
+                settleCover(cover),
+              );
+            }
+          });
+          this.telemetry.record(coverSearchEvent(cover));
         }
       }),
     );

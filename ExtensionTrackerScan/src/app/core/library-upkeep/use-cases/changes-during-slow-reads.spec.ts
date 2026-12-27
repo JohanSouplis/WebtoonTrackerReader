@@ -10,10 +10,13 @@ import { InMemoryTelemetryRecorder } from '../../diagnostics/gateways/in-memory/
 import { InMemoryTrackingConsentRepository } from '../../consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { InMemoryWatchSettingsRepository } from '../../new-chapters/gateways/in-memory/in-memory-watch-settings-repository.gateway';
+import { InMemoryWeb } from '../../covers/gateways/in-memory/in-memory-web.gateway';
 import { InMemoryWebPages } from '../../new-chapters/gateways/in-memory/in-memory-web-pages.gateway';
+import { BackfillCoversUseCase } from '../../covers/use-cases/backfill-covers.use-case';
 import { CheckNewChaptersUseCase } from '../../new-chapters/use-cases/check-new-chapters.use-case';
 import { DeleteScanUseCase } from './delete-scan.use-case';
 import { MergeScansUseCase } from './merge-scans.use-case';
+import { RecordCoverUseCase } from '../../covers/use-cases/record-cover.use-case';
 import { RenameScanUseCase } from './rename-scan.use-case';
 import { aScan } from '../../library/use-cases/scans.fixture';
 
@@ -50,6 +53,36 @@ describe('changes the reader makes while websites answer', () => {
     expect(alerts.announcements).toEqual([]);
     expect(alerts.counts).toEqual([0]);
   });
+
+  it.each(['deletes', 'renames', 'merges'] as const)(
+    'should store no cover for the series the reader %s while its page is searched',
+    async (change) => {
+      const { recordCover, coverOf } = setUp();
+
+      await recordCover({ [change]: COVER_URL });
+
+      expect(await coverOf('Nano Machine')).toBeUndefined();
+    },
+  );
+
+  it.each(['deletes', 'renames', 'merges'] as const)(
+    'should store no cover for the series the reader %s while its cover is backfilled',
+    async (change) => {
+      const { backfillCovers, coverOf } = setUp();
+
+      await backfillCovers({ [change]: COVER_URL });
+
+      expect(await coverOf('Nano Machine')).toBeUndefined();
+    },
+  );
+
+  it('should store the cover of a series the reader leaves alone', async () => {
+    const { recordCover, coverOf } = setUp();
+
+    await recordCover({});
+
+    expect(await coverOf('Nano Machine')).toMatchObject({ kind: 'found' });
+  });
 });
 
 const NOW = new Date('2026-12-24T09:00:00Z');
@@ -57,6 +90,12 @@ const NANO_MACHINE = ScanTitle.of('Nano Machine');
 const SOLO_LEVELING = ScanTitle.of('Solo Leveling');
 const NANO_URL = 'https://scans.org/series/nano-machine';
 const SOLO_URL = 'https://scans.org/series/solo-leveling';
+const COVER_URL = 'https://scans.org/covers/nano-machine.webp';
+const NANO_PAGE = {
+  pageTitle: 'Nano Machine Chapter 190',
+  url: `${NANO_URL}/chapter-190`,
+  metaImages: [COVER_URL],
+};
 
 type ChangeDuringRead = {
   readonly deletes?: string;
@@ -122,8 +161,37 @@ const setUp = () => {
       );
     }
   };
+  const coverSearch = (
+    change: ChangeDuringRead,
+  ): ConstructorParameters<typeof RecordCoverUseCase> => {
+    const web = new InMemoryWeb(
+      { [NANO_URL]: NANO_PAGE },
+      { [COVER_URL]: { width: 720, height: 1030 } },
+    );
+    return [
+      new InMemoryTrackingConsentRepository('granted'),
+      scans,
+      covers,
+      web,
+      {
+        download: async (candidate) => {
+          await changeDuring(candidate.imageUrl, change);
+          return web.download(candidate);
+        },
+      },
+      new FixedClock(NOW),
+      new InMemoryTelemetryRecorder(),
+      transactions,
+    ];
+  };
   return {
     alerts,
+    recordCover: (change: ChangeDuringRead) =>
+      new RecordCoverUseCase(...coverSearch(change)).execute(NANO_PAGE),
+    backfillCovers: (change: ChangeDuringRead) =>
+      new BackfillCoversUseCase(...coverSearch(change)).execute([NANO_MACHINE]),
+    coverOf: async (title: string) =>
+      (await covers.find([ScanTitle.of(title)])).get(title),
     checkNewChapters: (change: ChangeDuringRead) =>
       new CheckNewChaptersUseCase(
         new InMemoryTrackingConsentRepository('granted'),
