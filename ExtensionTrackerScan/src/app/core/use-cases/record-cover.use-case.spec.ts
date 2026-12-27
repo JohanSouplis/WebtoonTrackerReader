@@ -16,6 +16,7 @@ import {
   InMemoryWeb,
   thumbnailOf,
 } from '../gateways/in-memory/in-memory-web.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import { PageSignalsMessage } from '../../../page-signals-message';
 import { withCoverCandidatesOnly } from '../../../page-signals-reader';
 import { COVER_PAGES, CoverPage, signalsOf } from './cover-pages.fixture';
@@ -286,6 +287,7 @@ const setUp = ({
     new InMemoryReportSettingsRepository(),
     clock,
     new InMemoryTelemetryRecorder(),
+    new InMemoryTransactionPerformer(),
   );
   const recordCover = new RecordCoverUseCase(
     trackingConsent,

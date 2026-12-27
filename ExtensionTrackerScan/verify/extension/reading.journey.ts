@@ -3,6 +3,8 @@ import { capturedPageOf } from './replayed-page';
 
 const CONTENT_SCRIPT_DELAY_MS = 6000;
 
+const SAVE_HELD_MS = 3000;
+
 const CHAPTER_HOSTS = [
   'akazascans.org',
   'asurascans.com',
@@ -149,4 +151,39 @@ test('a library stored by version 1.2.1 survives the update', async ({
     row(popup, `${capture.seriesTitle}`).getByText('Ch. 107'),
   ).toBeVisible();
   await extension.prove('chapter-advanced', popup);
+});
+
+test('following a series while its next chapter is recorded keeps both', async ({
+  extension,
+}) => {
+  const { capture } = capturedPageOf('akazascans.org');
+  await extension.worker.evaluate(
+    (scans) => chrome.storage.local.set({ scans }),
+    [
+      {
+        title: capture.seriesTitle,
+        chapter: '106',
+        url: 'https://akazascans.org/ill-retire-after-saving-the-world-chapter-106/',
+        whenWasItRead: 'Wed Oct 14 2026 20:15:00 GMT+0200 (CEST)',
+        isFavorite: false,
+      },
+    ],
+  );
+  const popup = await extension.agreeToTracking();
+  const scan = row(popup, `${capture.seriesTitle}`);
+  await expect(scan.getByText('Ch. 106')).toBeVisible();
+  await extension.holdNextLibrarySave(SAVE_HELD_MS);
+
+  await extension.read(capture.finalUrl);
+  await expect.poll(() => extension.isHoldingLibrarySave()).toBe(true);
+  await scan.getByRole('button', { name: /^Follow/ }).click();
+  expect(await extension.isHoldingLibrarySave()).toBe(true);
+
+  await expect.poll(() => extension.isHoldingLibrarySave()).toBe(false);
+  await expect
+    .poll(() => extension.library())
+    .toEqual([expect.objectContaining({ chapter: '107', isFavorite: true })]);
+  await popup.reload();
+  await expect(scan.getByText('Ch. 107')).toBeVisible();
+  await extension.prove('followed-while-recording', popup);
 });

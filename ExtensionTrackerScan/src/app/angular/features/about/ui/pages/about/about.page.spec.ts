@@ -14,6 +14,7 @@ import { InMemoryScanRepository } from '../../../../../../core/gateways/in-memor
 import { InMemorySeriesLinkRepository } from '../../../../../../core/gateways/in-memory/in-memory-series-link-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../../../../../../core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTrackingConsentRepository } from '../../../../../../core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../../../../../core/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
 import { ChangeParseReportsUseCase } from '../../../../../../core/use-cases/change-parse-reports.use-case';
 import { ConnectReadingListUseCase } from '../../../../../../core/use-cases/connect-reading-list.use-case';
@@ -271,7 +272,10 @@ const renderPage = async (
       },
       {
         provide: StopIgnoringSiteUseCase,
-        useValue: new StopIgnoringSiteUseCase(suggestionsRepository),
+        useValue: new StopIgnoringSiteUseCase(
+          suggestionsRepository,
+          new InMemoryTransactionPerformer(),
+        ),
       },
       {
         provide: ChangeParseReportsUseCase,

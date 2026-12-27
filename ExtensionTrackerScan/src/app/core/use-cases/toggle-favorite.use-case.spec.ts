@@ -1,6 +1,7 @@
 import { ScanNotFound } from '../domain/scan-library';
 import { ScanTitle } from '../domain/scan-title';
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import { ToggleFavoriteUseCase } from './toggle-favorite.use-case';
 import { aScan } from './scans.fixture';
 
@@ -10,9 +11,10 @@ describe('ToggleFavoriteUseCase', () => {
       aScan({ title: 'Title', chapter: 8, isFavorite: false }),
     ]);
 
-    const scans = await new ToggleFavoriteUseCase(scanRepository).execute(
-      ScanTitle.of('Title'),
-    );
+    const scans = await new ToggleFavoriteUseCase(
+      scanRepository,
+      new InMemoryTransactionPerformer(),
+    ).execute(ScanTitle.of('Title'));
 
     expect(scans).toEqual([
       aScan({ title: 'Title', chapter: 8, isFavorite: true }),
@@ -25,9 +27,10 @@ describe('ToggleFavoriteUseCase', () => {
       aScan({ title: 'Title', isFavorite: true }),
     ]);
 
-    const scans = await new ToggleFavoriteUseCase(scanRepository).execute(
-      ScanTitle.of('Title'),
-    );
+    const scans = await new ToggleFavoriteUseCase(
+      scanRepository,
+      new InMemoryTransactionPerformer(),
+    ).execute(ScanTitle.of('Title'));
 
     expect(scans).toEqual([aScan({ title: 'Title', isFavorite: false })]);
   });
@@ -38,7 +41,10 @@ describe('ToggleFavoriteUseCase', () => {
     ]);
 
     await expect(
-      new ToggleFavoriteUseCase(scanRepository).execute(ScanTitle.of('Other')),
+      new ToggleFavoriteUseCase(
+        scanRepository,
+        new InMemoryTransactionPerformer(),
+      ).execute(ScanTitle.of('Other')),
     ).rejects.toThrow(ScanNotFound);
   });
 });

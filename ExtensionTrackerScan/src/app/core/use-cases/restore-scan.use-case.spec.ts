@@ -4,6 +4,7 @@ import { ScanTitle } from '../domain/scan-title';
 import { InMemoryChapterWatchRepository } from '../gateways/in-memory/in-memory-chapter-watch-repository.gateway';
 import { InMemoryCoverRepository } from '../gateways/in-memory/in-memory-cover-repository.gateway';
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import { DeleteScanUseCase } from './delete-scan.use-case';
 import { RestoreScanUseCase } from './restore-scan.use-case';
 import { aScan } from './scans.fixture';
@@ -30,12 +31,14 @@ describe('RestoreScanUseCase', () => {
       scanRepository,
       coverRepository,
       watchRepository,
+      new InMemoryTransactionPerformer(),
     ).execute(ScanTitle.of('Solo Leveling'));
 
     const library = await new RestoreScanUseCase(
       scanRepository,
       coverRepository,
       watchRepository,
+      new InMemoryTransactionPerformer(),
     ).execute(removed);
 
     expect(library).toEqual([nanoMachine, soloLeveling]);
@@ -66,6 +69,7 @@ describe('RestoreScanUseCase', () => {
       scanRepository,
       new InMemoryCoverRepository(),
       new InMemoryChapterWatchRepository(),
+      new InMemoryTransactionPerformer(),
     ).execute({ scan: deleted });
 
     expect(library).toEqual([{ ...readAgain, isFavorite: true }]);
@@ -80,6 +84,7 @@ describe('RestoreScanUseCase', () => {
       new InMemoryScanRepository(),
       coverRepository,
       new InMemoryChapterWatchRepository(),
+      new InMemoryTransactionPerformer(),
     ).execute({ scan: aScan({ title: 'Solo Leveling' }), cover: MISSING });
 
     expect(await coverRepository.find([ScanTitle.of('Solo Leveling')])).toEqual(

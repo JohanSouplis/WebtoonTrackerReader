@@ -11,6 +11,7 @@ import { InMemoryCrashReporter } from '../gateways/in-memory/in-memory-crash-rep
 import { InMemoryReportSettingsRepository } from '../gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import { DeleteScanUseCase } from './delete-scan.use-case';
 import { RecordVisitedPageUseCase } from './record-visited-page.use-case';
 import { aScan } from './scans.fixture';
@@ -27,6 +28,7 @@ describe('DeleteScanUseCase', () => {
       scanRepository,
       new InMemoryCoverRepository(),
       new InMemoryChapterWatchRepository(),
+      new InMemoryTransactionPerformer(),
     ).execute(ScanTitle.of("Mount Hua Sect's Genius Phantom Swordsman"));
 
     expect(library).toEqual([kept]);
@@ -41,6 +43,7 @@ describe('DeleteScanUseCase', () => {
       scanRepository,
       new InMemoryCoverRepository(),
       new InMemoryChapterWatchRepository(),
+      new InMemoryTransactionPerformer(),
     ).execute(ScanTitle.of('One Punch-Man'));
     const page = {
       pageTitle: 'Episode 2 | Punch',
@@ -55,6 +58,7 @@ describe('DeleteScanUseCase', () => {
       new InMemoryReportSettingsRepository(),
       new FixedClock(NOW),
       new InMemoryTelemetryRecorder(),
+      new InMemoryTransactionPerformer(),
     ).execute(page);
 
     expect((await scanRepository.load()).snapshot()).toEqual([
@@ -75,6 +79,7 @@ describe('DeleteScanUseCase', () => {
       ]),
       coverRepository,
       new InMemoryChapterWatchRepository(),
+      new InMemoryTransactionPerformer(),
     ).execute(ScanTitle.of('solo leveling'));
 
     expect(
@@ -98,6 +103,7 @@ describe('DeleteScanUseCase', () => {
       ]),
       new InMemoryCoverRepository(),
       watchRepository,
+      new InMemoryTransactionPerformer(),
     ).execute(ScanTitle.of('solo leveling'));
 
     expect(
@@ -115,6 +121,7 @@ describe('DeleteScanUseCase', () => {
       new InMemoryScanRepository([removed]),
       new InMemoryCoverRepository({ 'Solo Leveling': MISSING }),
       new InMemoryChapterWatchRepository({ 'Solo Leveling': UP_TO_DATE }),
+      new InMemoryTransactionPerformer(),
     ).execute(ScanTitle.of('solo leveling'));
 
     expect(removal.removed).toEqual({
@@ -139,6 +146,7 @@ describe('DeleteScanUseCase', () => {
         scanRepository,
         coverRepository,
         new InMemoryChapterWatchRepository(),
+        new InMemoryTransactionPerformer(),
       ).execute(ScanTitle.of("Mount Hua Sect's Genius Phantom Swordsman")),
     ).rejects.toThrow(ScanNotFound);
     expect((await scanRepository.load()).snapshot()).toEqual(followed);

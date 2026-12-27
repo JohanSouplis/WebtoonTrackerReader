@@ -6,9 +6,9 @@ import { InMemoryScanRepository } from './app/core/gateways/in-memory/in-memory-
 import { InMemorySeriesSuggestionsRepository } from './app/core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from './app/core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from './app/core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from './app/core/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { HistoryVisit } from './app/core/ports/browser-history.port';
 import { ImportReadingHistoryUseCase } from './app/core/use-cases/import-reading-history.use-case';
-import { LibraryWriteQueue } from './library-write-queue';
 import { watchReadingHistory } from './reading-history-import';
 
 describe('watchReadingHistory', () => {
@@ -99,9 +99,9 @@ const wakeServiceWorker = async (
       new InMemoryCrashReporter(),
       new InMemoryReportSettingsRepository(),
       new InMemoryTelemetryRecorder(),
+      new InMemoryTransactionPerformer(),
     ),
     trackingConsent,
-    new LibraryWriteQueue(),
   );
   await jest.advanceTimersByTimeAsync(0);
   return {

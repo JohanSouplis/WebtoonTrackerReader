@@ -96,6 +96,30 @@ export class Extension {
     return ((await this.stored('scans')) ?? []) as StoredScan[];
   }
 
+  async holdNextLibrarySave(heldMs: number): Promise<void> {
+    await this.worker.evaluate((ms) => {
+      const storage = chrome.storage.local;
+      const save = storage.set.bind(storage);
+      const holding = 'holdingLibrarySave';
+      const hold = async (items: Record<string, unknown>): Promise<void> => {
+        if ('scans' in items) {
+          Object.assign(storage, { set: save });
+          Object.assign(self, { [holding]: true });
+          await new Promise((resume) => setTimeout(resume, ms));
+          Object.assign(self, { [holding]: false });
+        }
+        return save(items);
+      };
+      Object.assign(storage, { set: hold });
+    }, heldMs);
+  }
+
+  async isHoldingLibrarySave(): Promise<boolean> {
+    return this.worker.evaluate(
+      () => Reflect.get(self, 'holdingLibrarySave') === true,
+    );
+  }
+
   async recordedErrors(): Promise<unknown> {
     const telemetry = (await this.stored('telemetry')) as
       { readonly today?: { readonly errors?: unknown } } | undefined;

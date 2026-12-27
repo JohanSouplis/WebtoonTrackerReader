@@ -1,6 +1,7 @@
 import { ScanNotFound } from '../domain/scan-library';
 import { ScanTitle } from '../domain/scan-title';
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import { ClearRatingUseCase } from './clear-rating.use-case';
 import { aScan } from './scans.fixture';
 
@@ -15,9 +16,10 @@ describe('ClearRatingUseCase', () => {
       }),
     ]);
 
-    const scans = await new ClearRatingUseCase(scanRepository).execute(
-      ScanTitle.of('solo leveling'),
-    );
+    const scans = await new ClearRatingUseCase(
+      scanRepository,
+      new InMemoryTransactionPerformer(),
+    ).execute(ScanTitle.of('solo leveling'));
 
     expect(scans).toEqual([
       aScan({ title: 'Solo Leveling', chapter: 8, isFavorite: true }),
@@ -30,6 +32,7 @@ describe('ClearRatingUseCase', () => {
     await expect(
       new ClearRatingUseCase(
         new InMemoryScanRepository([aScan({ title: 'Solo Leveling' })]),
+        new InMemoryTransactionPerformer(),
       ).execute(ScanTitle.of('Nano Machine')),
     ).rejects.toThrow(ScanNotFound);
   });

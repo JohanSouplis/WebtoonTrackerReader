@@ -41,6 +41,7 @@ import {
   SERIES_SUGGESTIONS_REPOSITORY,
   TELEMETRY_RECORDER,
   WATCH_SETTINGS_REPOSITORY,
+  TRANSACTION_PERFORMER,
 } from '../../injection-tokens';
 import { ChromeNotificationPermission } from './gateways/chrome-notification-permission.gateway';
 import { ChromeRuntimeCoverBackfill } from './gateways/chrome-runtime-cover-backfill.gateway';
@@ -120,6 +121,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
         announcingSaves(inject(SCAN_REPOSITORY), 'scan is deleted'),
         inject(COVER_REPOSITORY),
         inject(CHAPTER_WATCH_REPOSITORY),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -129,6 +131,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
         announcingSaves(inject(SCAN_REPOSITORY), 'scan is restored'),
         inject(COVER_REPOSITORY),
         inject(CHAPTER_WATCH_REPOSITORY),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -138,6 +141,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
         announcingSaves(inject(SCAN_REPOSITORY), 'scan is renamed'),
         inject(COVER_REPOSITORY),
         inject(CHAPTER_WATCH_REPOSITORY),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -147,6 +151,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
         announcingSaves(inject(SCAN_REPOSITORY), 'scans are merged'),
         inject(COVER_REPOSITORY),
         inject(CHAPTER_WATCH_REPOSITORY),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -156,6 +161,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
         announcingSaves(inject(SCAN_REPOSITORY), 'scans are unmerged'),
         inject(COVER_REPOSITORY),
         inject(CHAPTER_WATCH_REPOSITORY),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -165,6 +171,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
         announcingSaves(inject(SCAN_REPOSITORY), 'series is added'),
         inject(SERIES_SUGGESTIONS_REPOSITORY),
         inject(TELEMETRY_RECORDER),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -174,6 +181,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
         announcingSaves(inject(SCAN_REPOSITORY), 'series are added'),
         inject(SERIES_SUGGESTIONS_REPOSITORY),
         inject(TELEMETRY_RECORDER),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -182,18 +190,23 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
       new DismissPendingSeriesUseCase(
         inject(SERIES_SUGGESTIONS_REPOSITORY),
         inject(TELEMETRY_RECORDER),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
     provide: StopIgnoringSiteUseCase,
     useFactory: () =>
-      new StopIgnoringSiteUseCase(inject(SERIES_SUGGESTIONS_REPOSITORY)),
+      new StopIgnoringSiteUseCase(
+        inject(SERIES_SUGGESTIONS_REPOSITORY),
+        inject(TRANSACTION_PERFORMER),
+      ),
   },
   {
     provide: ToggleFavoriteUseCase,
     useFactory: () =>
       new ToggleFavoriteUseCase(
         announcingSaves(inject(SCAN_REPOSITORY), 'scan is updated'),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -201,6 +214,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
     useFactory: () =>
       new ClearRatingUseCase(
         announcingSaves(inject(SCAN_REPOSITORY), 'scan is updated'),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {
@@ -208,6 +222,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
     useFactory: () =>
       new RateScanUseCase(
         announcingSaves(inject(SCAN_REPOSITORY), 'scan is updated'),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {

@@ -16,7 +16,6 @@ import { SendWholeLibraryUseCase } from './app/core/use-cases/send-whole-library
 import { ShowNewChapterCountUseCase } from './app/core/use-cases/show-new-chapter-count.use-case';
 import { SyncReadingListsUseCase } from './app/core/use-cases/sync-reading-lists.use-case';
 import { parseCoverBackfillMessage } from './cover-backfill-message';
-import { LibraryWriteQueue } from './library-write-queue';
 import { watchNewChapters } from './new-chapters-alarm';
 import { parsePageSignals } from './page-signals-message';
 import { watchReadingHistory } from './reading-history-import';
@@ -28,7 +27,6 @@ watchTelemetry(
   container.get(SendDailyDigestUseCase),
 );
 
-const libraryWrites = new LibraryWriteQueue();
 const recordVisitedPage = container.get(RecordVisitedPageUseCase);
 const recordCover = container.get(RecordCoverUseCase);
 const backfillCovers = container.get(BackfillCoversUseCase);
@@ -37,8 +35,8 @@ chrome.runtime.onMessage.addListener(
   (message: unknown, _sender, sendResponse) => {
     const page = parsePageSignals(message);
     if (page) {
-      void libraryWrites
-        .add(() => recordVisitedPage.execute(page))
+      void recordVisitedPage
+        .execute(page)
         .then(() => recordCover.execute(page));
       return false;
     }
@@ -64,7 +62,6 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
 watchReadingHistory(
   container.get(ImportReadingHistoryUseCase),
   new ChromeStorageTrackingConsentRepository(),
-  libraryWrites,
 );
 watchNewChapters(
   container.get(CheckNewChaptersUseCase),

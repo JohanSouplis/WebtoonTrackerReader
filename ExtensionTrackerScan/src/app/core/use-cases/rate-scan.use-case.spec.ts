@@ -2,6 +2,7 @@ import { Rating } from '../domain/rating';
 import { ScanNotFound } from '../domain/scan-library';
 import { ScanTitle } from '../domain/scan-title';
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import { RateScanUseCase } from './rate-scan.use-case';
 import { aScan } from './scans.fixture';
 
@@ -11,10 +12,10 @@ describe('RateScanUseCase', () => {
       aScan({ title: 'Title', chapter: 8 }),
     ]);
 
-    const scans = await new RateScanUseCase(scanRepository).execute(
-      ScanTitle.of('Title'),
-      Rating.of(3),
-    );
+    const scans = await new RateScanUseCase(
+      scanRepository,
+      new InMemoryTransactionPerformer(),
+    ).execute(ScanTitle.of('Title'), Rating.of(3));
 
     expect(scans).toEqual([aScan({ title: 'Title', chapter: 8, rating: 3 })]);
     expect((await scanRepository.load()).snapshot()).toEqual(scans);
@@ -25,10 +26,10 @@ describe('RateScanUseCase', () => {
       aScan({ title: 'Title', chapter: 8, rating: 9 }),
     ]);
 
-    const scans = await new RateScanUseCase(scanRepository).execute(
-      ScanTitle.of('Title'),
-      Rating.of(8),
-    );
+    const scans = await new RateScanUseCase(
+      scanRepository,
+      new InMemoryTransactionPerformer(),
+    ).execute(ScanTitle.of('Title'), Rating.of(8));
 
     expect(scans).toEqual([aScan({ title: 'Title', chapter: 8, rating: 8 })]);
   });
@@ -39,10 +40,10 @@ describe('RateScanUseCase', () => {
     ]);
 
     await expect(
-      new RateScanUseCase(scanRepository).execute(
-        ScanTitle.of('Other'),
-        Rating.of(5),
-      ),
+      new RateScanUseCase(
+        scanRepository,
+        new InMemoryTransactionPerformer(),
+      ).execute(ScanTitle.of('Other'), Rating.of(5)),
     ).rejects.toThrow(ScanNotFound);
   });
 });

@@ -14,7 +14,7 @@ déjà, complète-le au lieu d'en écrire un second.
 | Use-case | Jest pur, par `execute()`, traverse l'agrégat et les Value Objects | gateway in-memory selon la nature du port |
 | Gateway Chrome | Jest contre un faux `chrome.storage.local` en mémoire | aucun sous le gateway |
 | Gateway Discord | Jest, `fetch` remplacé par un enregistreur | aucun |
-| Point d'entrée (`src/*.ts`) | Jest en `jsdom` (projet `entry-points`), quand il porte un enchaînement : démarrer, arrêter, mettre à la file | `chrome.*` remplacé, use-cases et gateways réels ou in-memory |
+| Point d'entrée (`src/*.ts`) | Jest en `jsdom` (projet `entry-points`), quand il porte un enchaînement : démarrer, arrêter, enchaîner | `chrome.*` remplacé, use-cases et gateways réels ou in-memory |
 | Domaine (agrégat, Value Object, parser) | par le use-case qui l'utilise | aucun |
 
 ## Tests de use-case

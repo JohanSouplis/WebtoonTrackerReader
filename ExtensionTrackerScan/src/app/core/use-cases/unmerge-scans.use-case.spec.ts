@@ -6,6 +6,7 @@ import { ScanTitle } from '../domain/scan-title';
 import { InMemoryChapterWatchRepository } from '../gateways/in-memory/in-memory-chapter-watch-repository.gateway';
 import { InMemoryCoverRepository } from '../gateways/in-memory/in-memory-cover-repository.gateway';
 import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import { MergeScansUseCase } from './merge-scans.use-case';
 import { aScan } from './scans.fixture';
 import { UnmergeScansUseCase } from './unmerge-scans.use-case';
@@ -88,6 +89,7 @@ describe('UnmergeScansUseCase', () => {
       new InMemoryScanRepository(),
       new InMemoryCoverRepository(),
       new InMemoryChapterWatchRepository(),
+      new InMemoryTransactionPerformer(),
     ).execute({ source: { scan: source }, target: { scan: target } });
 
     expect(library).toEqual([target, source]);
@@ -148,11 +150,13 @@ const setUp = (
     scanRepository,
     coverRepository,
     watchRepository,
+    new InMemoryTransactionPerformer(),
   );
   const unmergeScans = new UnmergeScansUseCase(
     scanRepository,
     coverRepository,
     watchRepository,
+    new InMemoryTransactionPerformer(),
   );
   return {
     coverRepository,

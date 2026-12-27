@@ -33,6 +33,18 @@ Source canonique pour : la structure d'un use-case, ses ports, ses anti-patterns
   fois, même s'il traite cent pages de l'historique.
 - L'heure vient de `ClockPort`. Un use-case n'appelle jamais `new Date()` ni `Date.now()`.
 
+## La transaction
+
+- Un use-case qui enregistre la bibliothèque ou les séries à confirmer le fait dans
+  `transactions.perform(...)` (`TransactionPerformerPort`), **chargement compris**. `npm run verify:code` refuse un
+  `load` ou un `save` laissé dehors.
+- La frontière est écrite dans `execute()`. Pas de proxy ni de décorateur posé au câblage : il la cacherait.
+- Dedans, seulement le chargement, l'agrégat et l'enregistrement. Le réseau, l'historique du navigateur et la
+  télémétrie restent dehors : ils feraient attendre un clic du lecteur.
+- Une transaction n'en ouvre pas une autre : la seconde attendrait la première sans fin.
+- **Elle isole, elle n'annule pas.** `chrome.storage` n'a pas de retour en arrière : si le deuxième enregistrement
+  échoue, le premier reste.
+
 ```ts
 // ✅ ports visibles, un chargement, un enregistrement, l'agrégat décide
 export class ImportReadingHistoryUseCase {
@@ -40,14 +52,18 @@ export class ImportReadingHistoryUseCase {
     private readonly browserHistory: BrowserHistoryPort,
     private readonly scanRepository: ScanRepository,
     private readonly pageTitleParser: PageTitleParser,
+    private readonly transactions: TransactionPerformerPort,
   ) {}
 
   async execute(): Promise<ScanSnapshot[]> {
     const visitedPages = await this.browserHistory.findVisitsNotYetImported();
-    const library = await this.scanRepository.load();
-    library.recordReadings(this.pageTitleParser.parseReadings(visitedPages));
-    await this.scanRepository.save(library);
-    return library.snapshot();
+    const readings = this.pageTitleParser.parseReadings(visitedPages);
+    return this.transactions.perform(async () => {
+      const library = await this.scanRepository.load();
+      library.recordReadings(readings);
+      await this.scanRepository.save(library);
+      return library.snapshot();
+    });
   }
 }
 ```
