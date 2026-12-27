@@ -1,3 +1,4 @@
 .results/
 .app/
 .evidence/
+.verified.json*

@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/ExtensionTrackerScan/scripts/verified.mjs",
+              "--stop-hook"
+            ],
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
