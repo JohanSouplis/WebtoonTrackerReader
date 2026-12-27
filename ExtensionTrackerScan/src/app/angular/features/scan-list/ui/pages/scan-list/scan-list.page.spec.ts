@@ -1,42 +1,42 @@
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { Cover, Thumbnail } from '../../../../../../core/domain/cover';
-import { RatePrompt } from '../../../../../../core/domain/rate-prompt';
-import { ScanLibrary } from '../../../../../../core/domain/scan-library';
-import { ScanTitle } from '../../../../../../core/domain/scan-title';
-import { SeriesSuggestions } from '../../../../../../core/domain/series-suggestions';
-import { FixedClock } from '../../../../../../core/gateways/in-memory/fixed-clock.gateway';
-import { InMemoryChapterWatchRepository } from '../../../../../../core/gateways/in-memory/in-memory-chapter-watch-repository.gateway';
-import { InMemoryCoverRepository } from '../../../../../../core/gateways/in-memory/in-memory-cover-repository.gateway';
-import { InMemoryRatePromptRepository } from '../../../../../../core/gateways/in-memory/in-memory-rate-prompt-repository.gateway';
-import { InMemoryScanRepository } from '../../../../../../core/gateways/in-memory/in-memory-scan-repository.gateway';
-import { InMemorySeriesSuggestionsRepository } from '../../../../../../core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
-import { InMemoryTelemetryRecorder } from '../../../../../../core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
-import { InMemoryWatchSettingsRepository } from '../../../../../../core/gateways/in-memory/in-memory-watch-settings-repository.gateway';
-import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
-import { AskForRatingUseCase } from '../../../../../../core/use-cases/ask-for-rating.use-case';
-import { ChangeCheckIntervalUseCase } from '../../../../../../core/use-cases/change-check-interval.use-case';
-import { ClearRatingUseCase } from '../../../../../../core/use-cases/clear-rating.use-case';
-import { ConfirmPendingSeriesUseCase } from '../../../../../../core/use-cases/confirm-pending-series.use-case';
-import { ConfirmSiteSeriesUseCase } from '../../../../../../core/use-cases/confirm-site-series.use-case';
-import { DeleteScanUseCase } from '../../../../../../core/use-cases/delete-scan.use-case';
-import { DismissPendingSeriesUseCase } from '../../../../../../core/use-cases/dismiss-pending-series.use-case';
-import { MergeScansUseCase } from '../../../../../../core/use-cases/merge-scans.use-case';
+import { Cover, Thumbnail } from '../../../../../../core/covers/domain/cover';
+import { RatePrompt } from '../../../../../../core/store-rating/domain/rate-prompt';
+import { ScanLibrary } from '../../../../../../core/library/domain/scan-library';
+import { ScanTitle } from '../../../../../../core/shared-kernel/scan-title';
+import { SeriesSuggestions } from '../../../../../../core/library/domain/series-suggestions';
+import { FixedClock } from '../../../../../../core/platform/gateways/in-memory/fixed-clock.gateway';
+import { InMemoryChapterWatchRepository } from '../../../../../../core/new-chapters/gateways/in-memory/in-memory-chapter-watch-repository.gateway';
+import { InMemoryCoverRepository } from '../../../../../../core/covers/gateways/in-memory/in-memory-cover-repository.gateway';
+import { InMemoryRatePromptRepository } from '../../../../../../core/store-rating/gateways/in-memory/in-memory-rate-prompt-repository.gateway';
+import { InMemoryScanRepository } from '../../../../../../core/library/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemorySeriesSuggestionsRepository } from '../../../../../../core/library/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
+import { InMemoryTelemetryRecorder } from '../../../../../../core/diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryWatchSettingsRepository } from '../../../../../../core/new-chapters/gateways/in-memory/in-memory-watch-settings-repository.gateway';
+import { AnswerRatePromptUseCase } from '../../../../../../core/store-rating/use-cases/answer-rate-prompt.use-case';
+import { AskForRatingUseCase } from '../../../../../../core/store-rating/use-cases/ask-for-rating.use-case';
+import { ChangeCheckIntervalUseCase } from '../../../../../../core/new-chapters/use-cases/change-check-interval.use-case';
+import { ClearRatingUseCase } from '../../../../../../core/library/use-cases/clear-rating.use-case';
+import { ConfirmPendingSeriesUseCase } from '../../../../../../core/library/use-cases/confirm-pending-series.use-case';
+import { ConfirmSiteSeriesUseCase } from '../../../../../../core/library/use-cases/confirm-site-series.use-case';
+import { DeleteScanUseCase } from '../../../../../../core/library-upkeep/use-cases/delete-scan.use-case';
+import { DismissPendingSeriesUseCase } from '../../../../../../core/library/use-cases/dismiss-pending-series.use-case';
+import { MergeScansUseCase } from '../../../../../../core/library-upkeep/use-cases/merge-scans.use-case';
 import {
   OTHER_UNCERTAIN_HOST,
   pendingSeries,
   UNCERTAIN_HOST,
   waiting,
-} from '../../../../../../core/use-cases/pending-series.fixture';
-import { RateScanUseCase } from '../../../../../../core/use-cases/rate-scan.use-case';
-import { RecordNewChapterOpenedUseCase } from '../../../../../../core/use-cases/record-new-chapter-opened.use-case';
-import { RenameScanUseCase } from '../../../../../../core/use-cases/rename-scan.use-case';
-import { RestoreScanUseCase } from '../../../../../../core/use-cases/restore-scan.use-case';
-import { aScan } from '../../../../../../core/use-cases/scans.fixture';
-import { StopIgnoringSiteUseCase } from '../../../../../../core/use-cases/stop-ignoring-site.use-case';
-import { ToggleFavoriteUseCase } from '../../../../../../core/use-cases/toggle-favorite.use-case';
-import { UnmergeScansUseCase } from '../../../../../../core/use-cases/unmerge-scans.use-case';
+} from '../../../../../../core/library/use-cases/pending-series.fixture';
+import { RateScanUseCase } from '../../../../../../core/library/use-cases/rate-scan.use-case';
+import { RecordNewChapterOpenedUseCase } from '../../../../../../core/store-rating/use-cases/record-new-chapter-opened.use-case';
+import { RenameScanUseCase } from '../../../../../../core/library-upkeep/use-cases/rename-scan.use-case';
+import { RestoreScanUseCase } from '../../../../../../core/library-upkeep/use-cases/restore-scan.use-case';
+import { aScan } from '../../../../../../core/library/use-cases/scans.fixture';
+import { StopIgnoringSiteUseCase } from '../../../../../../core/library/use-cases/stop-ignoring-site.use-case';
+import { ToggleFavoriteUseCase } from '../../../../../../core/library/use-cases/toggle-favorite.use-case';
+import { UnmergeScansUseCase } from '../../../../../../core/library-upkeep/use-cases/unmerge-scans.use-case';
 import {
   CHAPTER_WATCH_REPOSITORY,
   CLOCK,
@@ -52,7 +52,7 @@ import {
 import { InMemoryCoverBackfill } from '../../../gateways/in-memory-cover-backfill.gateway';
 import { InMemoryLibraryChanges } from '../../../gateways/in-memory-library-changes.gateway';
 import { InMemoryNotificationPermission } from '../../../gateways/in-memory-notification-permission.gateway';
-import { InMemoryTransactionPerformer } from '../../../../../../core/gateways/in-memory/in-memory-transaction-performer.gateway';
+import { InMemoryTransactionPerformer } from '../../../../../../core/platform/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { CoverBackfillPort } from '../../../service/cover-backfill.port';
 import { ScanListPage } from './scan-list.page';
 

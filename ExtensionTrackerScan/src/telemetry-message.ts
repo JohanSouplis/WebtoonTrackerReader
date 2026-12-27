@@ -7,7 +7,7 @@ import {
   PENDING_SERIES_OUTCOMES,
   STORAGE_FAILURES,
   TelemetryEvent,
-} from './app/core/domain/telemetry';
+} from './app/core/diagnostics/domain/telemetry';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;

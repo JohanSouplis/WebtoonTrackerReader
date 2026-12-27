@@ -1,5 +1,5 @@
-import { SCANS_KEY } from '../../../../core/gateways/chrome-storage-scan-repository.gateway';
-import { SERIES_SUGGESTIONS_KEY } from '../../../../core/gateways/chrome-storage-series-suggestions-repository.gateway';
+import { SCANS_KEY } from '../../../../core/library/gateways/chrome-storage-scan-repository.gateway';
+import { SERIES_SUGGESTIONS_KEY } from '../../../../core/library/gateways/chrome-storage-series-suggestions-repository.gateway';
 import { LibraryChangesPort } from '../service/library-changes.port';
 
 export class ChromeStorageLibraryChanges implements LibraryChangesPort {

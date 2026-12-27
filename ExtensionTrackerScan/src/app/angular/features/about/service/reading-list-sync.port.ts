@@ -1,4 +1,4 @@
-import { ReadingList } from '../../../../core/domain/reading-lists';
+import { ReadingList } from '../../../../core/reading-lists/domain/reading-lists';
 
 export interface ReadingListSyncPort {
   connect(list: ReadingList): Promise<void>;

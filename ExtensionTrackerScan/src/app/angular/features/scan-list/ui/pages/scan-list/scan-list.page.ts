@@ -13,40 +13,40 @@ import {
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { CheckFrequency } from '../../../../../../core/domain/chapter-watch';
-import { RatePromptAnswer } from '../../../../../../core/domain/rate-prompt';
-import { Rating } from '../../../../../../core/domain/rating';
+import { CheckFrequency } from '../../../../../../core/new-chapters/domain/chapter-watch';
+import { RatePromptAnswer } from '../../../../../../core/store-rating/domain/rate-prompt';
+import { Rating } from '../../../../../../core/library/domain/rating';
 import {
   ScanNotFound,
-  ScanSnapshot,
   SeriesAlreadyTracked,
-} from '../../../../../../core/domain/scan-library';
-import { MergedScans } from '../../../../../../core/domain/scan-merge';
-import { ScanTitle } from '../../../../../../core/domain/scan-title';
+} from '../../../../../../core/library/domain/scan-library';
+import { ScanSnapshot } from '../../../../../../core/library/domain/scan-snapshot';
+import { MergedScans } from '../../../../../../core/library-upkeep/domain/scan-merge';
+import { ScanTitle } from '../../../../../../core/shared-kernel/scan-title';
 import {
   PendingSeriesNotFound,
   PendingSeriesRef,
   SeriesConfirmation,
-} from '../../../../../../core/domain/series-suggestions';
-import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
-import { AskForRatingUseCase } from '../../../../../../core/use-cases/ask-for-rating.use-case';
-import { ChangeCheckIntervalUseCase } from '../../../../../../core/use-cases/change-check-interval.use-case';
-import { ClearRatingUseCase } from '../../../../../../core/use-cases/clear-rating.use-case';
-import { ConfirmPendingSeriesUseCase } from '../../../../../../core/use-cases/confirm-pending-series.use-case';
-import { ConfirmSiteSeriesUseCase } from '../../../../../../core/use-cases/confirm-site-series.use-case';
+} from '../../../../../../core/library/domain/series-suggestions';
+import { AnswerRatePromptUseCase } from '../../../../../../core/store-rating/use-cases/answer-rate-prompt.use-case';
+import { AskForRatingUseCase } from '../../../../../../core/store-rating/use-cases/ask-for-rating.use-case';
+import { ChangeCheckIntervalUseCase } from '../../../../../../core/new-chapters/use-cases/change-check-interval.use-case';
+import { ClearRatingUseCase } from '../../../../../../core/library/use-cases/clear-rating.use-case';
+import { ConfirmPendingSeriesUseCase } from '../../../../../../core/library/use-cases/confirm-pending-series.use-case';
+import { ConfirmSiteSeriesUseCase } from '../../../../../../core/library/use-cases/confirm-site-series.use-case';
 import {
   DeleteScanUseCase,
   RemovedScan,
-} from '../../../../../../core/use-cases/delete-scan.use-case';
-import { DismissPendingSeriesUseCase } from '../../../../../../core/use-cases/dismiss-pending-series.use-case';
-import { MergeScansUseCase } from '../../../../../../core/use-cases/merge-scans.use-case';
-import { RateScanUseCase } from '../../../../../../core/use-cases/rate-scan.use-case';
-import { RecordNewChapterOpenedUseCase } from '../../../../../../core/use-cases/record-new-chapter-opened.use-case';
-import { RenameScanUseCase } from '../../../../../../core/use-cases/rename-scan.use-case';
-import { RestoreScanUseCase } from '../../../../../../core/use-cases/restore-scan.use-case';
-import { StopIgnoringSiteUseCase } from '../../../../../../core/use-cases/stop-ignoring-site.use-case';
-import { ToggleFavoriteUseCase } from '../../../../../../core/use-cases/toggle-favorite.use-case';
-import { UnmergeScansUseCase } from '../../../../../../core/use-cases/unmerge-scans.use-case';
+} from '../../../../../../core/library-upkeep/use-cases/delete-scan.use-case';
+import { DismissPendingSeriesUseCase } from '../../../../../../core/library/use-cases/dismiss-pending-series.use-case';
+import { MergeScansUseCase } from '../../../../../../core/library-upkeep/use-cases/merge-scans.use-case';
+import { RateScanUseCase } from '../../../../../../core/library/use-cases/rate-scan.use-case';
+import { RecordNewChapterOpenedUseCase } from '../../../../../../core/store-rating/use-cases/record-new-chapter-opened.use-case';
+import { RenameScanUseCase } from '../../../../../../core/library-upkeep/use-cases/rename-scan.use-case';
+import { RestoreScanUseCase } from '../../../../../../core/library-upkeep/use-cases/restore-scan.use-case';
+import { StopIgnoringSiteUseCase } from '../../../../../../core/library/use-cases/stop-ignoring-site.use-case';
+import { ToggleFavoriteUseCase } from '../../../../../../core/library/use-cases/toggle-favorite.use-case';
+import { UnmergeScansUseCase } from '../../../../../../core/library-upkeep/use-cases/unmerge-scans.use-case';
 import {
   CHAPTER_WATCH_REPOSITORY,
   CLOCK,

@@ -5,11 +5,11 @@ import {
   inject,
   OnInit,
 } from '@angular/core';
-import { ScanTitle } from '../../../../../../core/domain/scan-title';
-import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
-import { ChangeParseReportsUseCase } from '../../../../../../core/use-cases/change-parse-reports.use-case';
-import { DeclineTrackingConsentUseCase } from '../../../../../../core/use-cases/decline-tracking-consent.use-case';
-import { StopIgnoringSiteUseCase } from '../../../../../../core/use-cases/stop-ignoring-site.use-case';
+import { ScanTitle } from '../../../../../../core/shared-kernel/scan-title';
+import { AnswerRatePromptUseCase } from '../../../../../../core/store-rating/use-cases/answer-rate-prompt.use-case';
+import { ChangeParseReportsUseCase } from '../../../../../../core/consent/use-cases/change-parse-reports.use-case';
+import { DeclineTrackingConsentUseCase } from '../../../../../../core/consent/use-cases/decline-tracking-consent.use-case';
+import { StopIgnoringSiteUseCase } from '../../../../../../core/library/use-cases/stop-ignoring-site.use-case';
 import manifest from '../../../../../../../manifest.json';
 import {
   CLOCK,

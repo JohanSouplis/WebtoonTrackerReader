@@ -1,7 +1,7 @@
-import { parsePage } from '../../src/app/core/domain/page-title-parser';
-import { PageSignals } from '../../src/app/core/domain/parsed-page';
-import { Reading } from '../../src/app/core/domain/reading';
-import { ScanTitle } from '../../src/app/core/domain/scan-title';
+import { parsePage } from '../../src/app/core/page-recognition/domain/page-title-parser';
+import { PageSignals } from '../../src/app/core/page-recognition/domain/parsed-page';
+import { Reading } from '../../src/app/core/page-recognition/domain/reading';
+import { ScanTitle } from '../../src/app/core/shared-kernel/scan-title';
 import { parsePageSignals } from '../../src/page-signals-message';
 import { Expected } from './captured-pages';
 

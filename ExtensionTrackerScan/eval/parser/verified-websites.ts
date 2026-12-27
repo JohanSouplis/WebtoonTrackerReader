@@ -1,5 +1,5 @@
-import { VerifiedWebsite } from '../../src/app/core/domain/verified-websites';
-import { WEBSITE_PATTERNS } from '../../src/app/core/domain/website-patterns';
+import { VerifiedWebsite } from '../../src/app/core/page-recognition/domain/verified-websites';
+import { WEBSITE_PATTERNS } from '../../src/app/core/page-recognition/domain/website-patterns';
 import {
   CAPTURED_PAGES,
   CAPTURES,
@@ -9,7 +9,7 @@ import {
 import { capturedOutcomeOf, recordedFromMessage } from './recorded';
 
 export const VERIFIED_WEBSITES_PATH =
-  'src/app/core/domain/verified-websites.json';
+  'src/app/core/page-recognition/domain/verified-websites.json';
 
 const DEAD_STATUSES = ['dead', 'redirected'];
 

@@ -10,8 +10,8 @@ import {
   FormGroup,
   ValidationErrors,
 } from '@angular/forms';
-import { VERIFIED_WEBSITES } from '../../../../../../core/domain/verified-websites';
-import { ProposeWebsiteUseCase } from '../../../../../../core/use-cases/propose-website.use-case';
+import { VERIFIED_WEBSITES } from '../../../../../../core/page-recognition/domain/verified-websites';
+import { ProposeWebsiteUseCase } from '../../../../../../core/page-recognition/use-cases/propose-website.use-case';
 import { isChapterUrl } from '../../../service/site-request.rules';
 import { VerifiedWebsitesComponent } from '../../organisms/verified-websites/verified-websites.component';
 import { WebsiteProposalFormComponent } from '../../organisms/website-proposal-form/website-proposal-form.component';

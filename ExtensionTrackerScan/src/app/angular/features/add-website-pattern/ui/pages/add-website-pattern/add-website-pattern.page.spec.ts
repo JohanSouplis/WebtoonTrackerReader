@@ -1,10 +1,10 @@
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { InMemoryTelemetryRecorder } from '../../../../../../core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
-import { InMemoryWebsiteProposal } from '../../../../../../core/gateways/in-memory/in-memory-website-proposal.gateway';
-import { WebsiteProposalPort } from '../../../../../../core/ports/website-proposal.port';
-import { ProposeWebsiteUseCase } from '../../../../../../core/use-cases/propose-website.use-case';
+import { InMemoryTelemetryRecorder } from '../../../../../../core/diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryWebsiteProposal } from '../../../../../../core/page-recognition/gateways/in-memory/in-memory-website-proposal.gateway';
+import { WebsiteProposalPort } from '../../../../../../core/page-recognition/ports/website-proposal.port';
+import { ProposeWebsiteUseCase } from '../../../../../../core/page-recognition/use-cases/propose-website.use-case';
 import { AddWebsitePatternPage } from './add-website-pattern.page';
 
 describe('AddWebsitePatternPage', () => {

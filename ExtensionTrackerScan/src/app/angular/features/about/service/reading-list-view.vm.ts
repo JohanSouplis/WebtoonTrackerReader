@@ -4,13 +4,16 @@ import {
   ListAccount,
   ListAccounts,
   WHOLE_LIBRARY,
-} from '../../../../core/domain/list-account';
-import { seriesDue, SeriesLinks } from '../../../../core/domain/list-sync';
+} from '../../../../core/reading-lists/domain/list-account';
+import {
+  seriesDue,
+  SeriesLinks,
+} from '../../../../core/reading-lists/domain/list-sync';
 import {
   ReadingList,
   ReadingListRegistration,
-} from '../../../../core/domain/reading-lists';
-import { ScanSnapshot } from '../../../../core/domain/scan-library';
+} from '../../../../core/reading-lists/domain/reading-lists';
+import { ScanSnapshot } from '../../../../core/library/domain/scan-snapshot';
 
 type AccountView =
   | {

@@ -1,14 +1,14 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
-import { parsePage } from '../../src/app/core/domain/page-title-parser';
-import { seriesPageUrlOf } from '../../src/app/core/domain/series-page';
+import { parsePage } from '../../src/app/core/page-recognition/domain/page-title-parser';
+import { seriesPageUrlOf } from '../../src/app/core/page-recognition/domain/series-page';
 import { parsePageSignals } from '../../src/page-signals-message';
 import { readPageSignals } from '../../src/page-signals-reader';
 import {
   CHAPTER_WORDS,
   URL_CHAPTER_WORDS,
-} from '../../src/app/core/domain/page-lexicon';
+} from '../../src/app/core/page-recognition/domain/page-lexicon';
 import {
   Corpus,
   NewChapterCase,

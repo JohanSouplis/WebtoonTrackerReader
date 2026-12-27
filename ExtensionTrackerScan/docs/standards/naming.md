@@ -77,6 +77,7 @@ pas un synonyme.
 | `firstUsedAt` | La date du premier usage de l'extension : son installation, ou la première ouverture de la popup d'un lecteur installé avant | `installDate`, `installedAt` |
 | `timesOpened` | Le nombre d'ouvertures de la bibliothèque par le lecteur, l'ouverture en cours comprise | `openCount`, `visits`, `sessions` |
 | `Transaction` | Le chargement puis l'enregistrement de la bibliothèque ou des séries à confirmer, sans autre écriture au milieu, qu'elle vienne de la popup ou du service worker (`TransactionPerformerPort`) | `queue`, `mutex`, `lock` hors du gateway |
+| `TrackedScans` | La bibliothèque vue par un autre contexte : on la lit, on ne l'écrit pas (`TrackedScansPort`) | `readonlyLibrary`, `libraryView` |
 
 Un terme manquant s'ajoute ici d'abord, puis dans le code.
 
@@ -87,8 +88,8 @@ un diff, sans le chemin.
 
 | Couche | Suffixe | Exemple |
 |---|---|---|
-| `core/domain/` | aucun, le nom métier | `scan-library.ts`, `chapter.ts`, `page-title-parser.ts` |
-| `core/use-cases/` | `.use-case.ts` | `record-visited-page.use-case.ts` |
+| `<contexte>/domain/` | aucun, le nom métier | `scan-library.ts`, `chapter.ts`, `page-title-parser.ts` |
+| `<contexte>/use-cases/` | `.use-case.ts` | `record-visited-page.use-case.ts` |
 | ports (core et Angular) | `.port.ts` | `scan-repository.port.ts`, `notification-permission.port.ts` |
 | gateways (core et Angular) | `.gateway.ts`, préfixé par la technologie | `chrome-storage-scan-repository.gateway.ts`, `in-memory-scan-repository.gateway.ts` |
 | racine de feature | `.providers.ts` | `scan-list.providers.ts` |

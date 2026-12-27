@@ -12,10 +12,10 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { ReportSettings } from '../../../../../core/domain/report-settings';
-import { ConsentChoice } from '../../../../../core/domain/tracking-consent';
-import { DeclineTrackingConsentUseCase } from '../../../../../core/use-cases/decline-tracking-consent.use-case';
-import { GrantTrackingConsentUseCase } from '../../../../../core/use-cases/grant-tracking-consent.use-case';
+import { ReportSettings } from '../../../../../core/consent/domain/report-settings';
+import { ConsentChoice } from '../../../../../core/consent/domain/tracking-consent';
+import { DeclineTrackingConsentUseCase } from '../../../../../core/consent/use-cases/decline-tracking-consent.use-case';
+import { GrantTrackingConsentUseCase } from '../../../../../core/consent/use-cases/grant-tracking-consent.use-case';
 import {
   REPORT_SETTINGS_REPOSITORY,
   TRACKING_CONSENT_REPOSITORY,

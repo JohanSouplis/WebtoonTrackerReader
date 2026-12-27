@@ -31,7 +31,7 @@ ou reconnaître un site appartiennent au core : le front en affiche le résultat
 | `ui/` | pages, templates, organisms, store d'écran (`*.store.ts`) | appel direct à un gateway, atom ou molecule (ils vivent dans `design-system/`) |
 
 **Règle de dépendance** : `ui → service`, `ui → core`, `gateways → service`. `service/` ne dépend que du
-core. `ui/` n'importe jamais `gateways/`, ni `core/gateways/`.
+core. `ui/` n'importe jamais `gateways/`, ni ceux du core.
 
 Un port propre à Angular n'existe que pour une action qui ne touche aucune donnée métier : demander la
 permission des notifications, ouvrir les avis de l'extension dans un onglet. Toute écriture métier est un use-case du core
@@ -127,12 +127,3 @@ règle ». Si la règle est une règle d'écran, une seconde question tranche :
 > **Le store ou un second composant a-t-il besoin de cette règle ?**
 > - **Oui** : fonction pure dans `service/*.rules.ts`. Exemple : `filterScans(scans, filters)`.
 > - **Non, elle n'existe qu'à cause de CE composant** (ouvert ou fermé, focus, tronqué) : dans le composant.
-
-## Dette identifiée
-
-- `src/app/angular/port/` mélange un port de données (`storage.interface.ts`, à remplacer par
-  `ScanRepository` du core) et des ports d'interface.
-- `src/app/gateway/` contient des gateways Angular (`@Injectable`) qui appellent le domaine. Ils
-  deviennent des gateways du core ou de `shell/gateways/`.
-- `AddWebsitePatternComponent` tient une copie de la liste des sites
-  (cf. [`../core/domain-model.md`](../core/domain-model.md), « Le catalogue des sites »).

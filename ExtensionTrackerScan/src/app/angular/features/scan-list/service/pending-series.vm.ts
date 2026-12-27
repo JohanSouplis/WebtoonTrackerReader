@@ -1,4 +1,4 @@
-import { PendingSeriesSnapshot } from '../../../../core/domain/series-suggestions';
+import { PendingSeriesSnapshot } from '../../../../core/library/domain/series-suggestions';
 
 export type PendingSeriesCard = {
   readonly key: string;

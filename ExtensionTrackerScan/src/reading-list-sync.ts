@@ -1,7 +1,7 @@
-import { ReadingList } from './app/core/domain/reading-lists';
-import { SCANS_KEY } from './app/core/gateways/chrome-storage-scan-repository.gateway';
-import { ListAccountRepository } from './app/core/ports/list-account-repository.port';
-import { SyncReadingListsUseCase } from './app/core/use-cases/sync-reading-lists.use-case';
+import { ReadingList } from './app/core/reading-lists/domain/reading-lists';
+import { SCANS_KEY } from './app/core/library/gateways/chrome-storage-scan-repository.gateway';
+import { ListAccountRepository } from './app/core/reading-lists/ports/list-account-repository.port';
+import { SyncReadingListsUseCase } from './app/core/reading-lists/use-cases/sync-reading-lists.use-case';
 import {
   parseReadingListMessage,
   ReadingListMessage,

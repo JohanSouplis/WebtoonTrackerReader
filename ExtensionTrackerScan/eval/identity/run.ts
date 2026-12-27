@@ -1,7 +1,7 @@
-import { Chapter } from '../../src/app/core/domain/chapter';
-import { ScanLibrary } from '../../src/app/core/domain/scan-library';
-import { ScanTitle } from '../../src/app/core/domain/scan-title';
-import { SeriesMatch } from '../../src/app/core/domain/series-key';
+import { Chapter } from '../../src/app/core/shared-kernel/chapter';
+import { ScanLibrary } from '../../src/app/core/library/domain/scan-library';
+import { ScanTitle } from '../../src/app/core/shared-kernel/scan-title';
+import { SeriesMatch } from '../../src/app/core/shared-kernel/series-key';
 import {
   CROSS_LANGUAGE_ALIASES,
   ENGLISH_REWORDINGS,

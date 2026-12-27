@@ -3,7 +3,7 @@ import {
   PageLink,
   PageSignals,
   StructuredDataItem,
-} from './app/core/domain/parsed-page';
+} from './app/core/page-recognition/domain/parsed-page';
 
 export type StructuredDataNode = {
   readonly type: unknown;

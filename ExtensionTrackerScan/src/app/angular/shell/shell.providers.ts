@@ -1,23 +1,23 @@
 import { ErrorHandler, inject, Provider } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { ChromeRuntimeTelemetryRecorder } from '../../core/gateways/chrome-runtime-telemetry-recorder.gateway';
-import { ChromeStorageRatePromptRepository } from '../../core/gateways/chrome-storage-rate-prompt-repository.gateway';
-import { ChromeStorageReportSettingsRepository } from '../../core/gateways/chrome-storage-report-settings-repository.gateway';
-import { ChromeStorageSeriesSuggestionsRepository } from '../../core/gateways/chrome-storage-series-suggestions-repository.gateway';
-import { ChromeStorageTrackingConsentRepository } from '../../core/gateways/chrome-storage-tracking-consent-repository.gateway';
-import { DEV_DUE_RATE_PROMPT } from '../../core/gateways/in-memory/dev-rate-prompt';
-import { DEV_SERIES_SUGGESTIONS } from '../../core/gateways/in-memory/dev-series-suggestions';
-import { InMemoryRatePromptRepository } from '../../core/gateways/in-memory/in-memory-rate-prompt-repository.gateway';
-import { InMemoryReportSettingsRepository } from '../../core/gateways/in-memory/in-memory-report-settings-repository.gateway';
-import { InMemorySeriesSuggestionsRepository } from '../../core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
-import { InMemoryTelemetryRecorder } from '../../core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
-import { InMemoryTrackingConsentRepository } from '../../core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
-import { InMemoryTransactionPerformer } from '../../core/gateways/in-memory/in-memory-transaction-performer.gateway';
-import { SystemClock } from '../../core/gateways/system-clock.gateway';
-import { WebLockTransactionPerformer } from '../../core/gateways/web-lock-transaction-performer.gateway';
-import { AnswerRatePromptUseCase } from '../../core/use-cases/answer-rate-prompt.use-case';
-import { DeclineTrackingConsentUseCase } from '../../core/use-cases/decline-tracking-consent.use-case';
-import { GrantTrackingConsentUseCase } from '../../core/use-cases/grant-tracking-consent.use-case';
+import { ChromeRuntimeTelemetryRecorder } from '../../core/diagnostics/gateways/chrome-runtime-telemetry-recorder.gateway';
+import { ChromeStorageRatePromptRepository } from '../../core/store-rating/gateways/chrome-storage-rate-prompt-repository.gateway';
+import { ChromeStorageReportSettingsRepository } from '../../core/consent/gateways/chrome-storage-report-settings-repository.gateway';
+import { ChromeStorageSeriesSuggestionsRepository } from '../../core/library/gateways/chrome-storage-series-suggestions-repository.gateway';
+import { ChromeStorageTrackingConsentRepository } from '../../core/consent/gateways/chrome-storage-tracking-consent-repository.gateway';
+import { DEV_DUE_RATE_PROMPT } from '../../core/store-rating/gateways/in-memory/dev-rate-prompt';
+import { DEV_SERIES_SUGGESTIONS } from '../../core/library/gateways/in-memory/dev-series-suggestions';
+import { InMemoryRatePromptRepository } from '../../core/store-rating/gateways/in-memory/in-memory-rate-prompt-repository.gateway';
+import { InMemoryReportSettingsRepository } from '../../core/consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
+import { InMemorySeriesSuggestionsRepository } from '../../core/library/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
+import { InMemoryTelemetryRecorder } from '../../core/diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../../core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../core/platform/gateways/in-memory/in-memory-transaction-performer.gateway';
+import { SystemClock } from '../../core/platform/gateways/system-clock.gateway';
+import { WebLockTransactionPerformer } from '../../core/platform/gateways/web-lock-transaction-performer.gateway';
+import { AnswerRatePromptUseCase } from '../../core/store-rating/use-cases/answer-rate-prompt.use-case';
+import { DeclineTrackingConsentUseCase } from '../../core/consent/use-cases/decline-tracking-consent.use-case';
+import { GrantTrackingConsentUseCase } from '../../core/consent/use-cases/grant-tracking-consent.use-case';
 import {
   RATE_PROMPT_REPOSITORY,
   REPORT_SETTINGS_REPOSITORY,

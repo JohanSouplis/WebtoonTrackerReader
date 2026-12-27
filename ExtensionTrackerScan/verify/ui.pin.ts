@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import verifiedWebsites from '../src/app/core/domain/verified-websites.json';
+import verifiedWebsites from '../src/app/core/page-recognition/domain/verified-websites.json';
 
 const NOW = new Date('2025-03-10T12:00:00Z');
 const LONG_TITLE_START = 'My School Life Pretending To Be a Worthless Person';

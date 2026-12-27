@@ -1,20 +1,20 @@
 import { readFileSync } from 'node:fs';
-import { VisitedPage } from '../../src/app/core/domain/parsed-page';
-import { ScanTitle } from '../../src/app/core/domain/scan-title';
-import { PendingSeriesSnapshot } from '../../src/app/core/domain/series-suggestions';
-import { siteOf } from '../../src/app/core/domain/site';
-import { FixedClock } from '../../src/app/core/gateways/in-memory/fixed-clock.gateway';
-import { InMemoryBrowserHistory } from '../../src/app/core/gateways/in-memory/in-memory-browser-history.gateway';
-import { InMemoryCrashReporter } from '../../src/app/core/gateways/in-memory/in-memory-crash-reporter.gateway';
-import { InMemoryReportSettingsRepository } from '../../src/app/core/gateways/in-memory/in-memory-report-settings-repository.gateway';
-import { InMemoryScanRepository } from '../../src/app/core/gateways/in-memory/in-memory-scan-repository.gateway';
-import { InMemorySeriesSuggestionsRepository } from '../../src/app/core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
-import { InMemoryTelemetryRecorder } from '../../src/app/core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
-import { InMemoryTrackingConsentRepository } from '../../src/app/core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
-import { ConfirmPendingSeriesUseCase } from '../../src/app/core/use-cases/confirm-pending-series.use-case';
-import { DismissPendingSeriesUseCase } from '../../src/app/core/use-cases/dismiss-pending-series.use-case';
-import { ImportReadingHistoryUseCase } from '../../src/app/core/use-cases/import-reading-history.use-case';
-import { RecordVisitedPageUseCase } from '../../src/app/core/use-cases/record-visited-page.use-case';
+import { VisitedPage } from '../../src/app/core/page-recognition/domain/parsed-page';
+import { ScanTitle } from '../../src/app/core/shared-kernel/scan-title';
+import { PendingSeriesSnapshot } from '../../src/app/core/library/domain/series-suggestions';
+import { siteOf } from '../../src/app/core/shared-kernel/site';
+import { FixedClock } from '../../src/app/core/platform/gateways/in-memory/fixed-clock.gateway';
+import { InMemoryBrowserHistory } from '../../src/app/core/library/gateways/in-memory/in-memory-browser-history.gateway';
+import { InMemoryCrashReporter } from '../../src/app/core/page-recognition/gateways/in-memory/in-memory-crash-reporter.gateway';
+import { InMemoryReportSettingsRepository } from '../../src/app/core/consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
+import { InMemoryScanRepository } from '../../src/app/core/library/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemorySeriesSuggestionsRepository } from '../../src/app/core/library/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
+import { InMemoryTelemetryRecorder } from '../../src/app/core/diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
+import { InMemoryTrackingConsentRepository } from '../../src/app/core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { ConfirmPendingSeriesUseCase } from '../../src/app/core/library/use-cases/confirm-pending-series.use-case';
+import { DismissPendingSeriesUseCase } from '../../src/app/core/library/use-cases/dismiss-pending-series.use-case';
+import { ImportReadingHistoryUseCase } from '../../src/app/core/library/use-cases/import-reading-history.use-case';
+import { RecordVisitedPageUseCase } from '../../src/app/core/library/use-cases/record-visited-page.use-case';
 import { parsePageSignals } from '../../src/page-signals-message';
 import {
   ADVERSARIAL_BLIND_PAGES,

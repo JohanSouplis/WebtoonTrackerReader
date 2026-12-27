@@ -24,13 +24,15 @@ Source canonique pour : la structure d'un use-case, ses ports, ses anti-patterns
 
 ## Les ports
 
-- Un port est une interface de `core/ports/`, en termes métier. Suffixe `Port`, ou `Repository` pour la
+- Un port est une interface du dossier `ports/` de son contexte, en termes métier. Suffixe `Port`, ou `Repository` pour la
   persistance d'un agrégat : `ScanRepository`, `CrashReporterPort`, `ClockPort`.
 - Ses méthodes sont des verbes du domaine : `reportUnparsedPage(page)`, pas `execute(url, title, error)`.
 - **Toutes les interactions avec les ports restent visibles dans `execute()`.** Aucun helper privé n'appelle
   un port.
 - **Un chargement, un enregistrement.** Un use-case charge la bibliothèque une fois et l'enregistre une
   fois, même s'il traite cent pages de l'historique.
+- **Un use-case d'un autre contexte lit la bibliothèque par `TrackedScansPort`**, jamais par `ScanRepository`, qui sait
+  aussi l'écrire ([`context-map.md`](context-map.md)).
 - L'heure vient de `ClockPort`. Un use-case n'appelle jamais `new Date()` ni `Date.now()`.
 
 ## La transaction

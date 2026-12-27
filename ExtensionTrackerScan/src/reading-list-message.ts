@@ -1,4 +1,7 @@
-import { ReadingList, readingListOf } from './app/core/domain/reading-lists';
+import {
+  ReadingList,
+  readingListOf,
+} from './app/core/reading-lists/domain/reading-lists';
 
 const READING_LIST_REQUESTS = [
   'connect-reading-list',

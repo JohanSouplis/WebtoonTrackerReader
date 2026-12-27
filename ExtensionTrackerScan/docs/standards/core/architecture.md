@@ -10,14 +10,20 @@ hexagonale. Quatre points d'entrée le consomment : `background.ts`, `content-sc
 l'application Angular. Dans cette extension, `background.ts` joue le rôle du back : il écrit la bibliothèque de scans à
 chaque page lue et à chaque import de l'historique.
 
+## Les contextes
+
+Le core est découpé en bounded contexts : `library`, `page-recognition`, `new-chapters`, `covers`, `reading-lists`,
+`library-upkeep`, `consent`, `diagnostics`, `store-rating`. Chacun a ses propres couches. Ce qu'ils publient et qui
+peut s'en servir : [`context-map.md`](context-map.md).
+
 ## Les couches
 
 | Couche | Contenu | Interdits |
 |---|---|---|
-| `core/domain/` | Agrégat, Value Objects, services du domaine, catalogue des sites | tout import hors `core/domain/` |
-| `core/use-cases/` | Un use-case par fonctionnalité métier | `chrome.*`, `fetch`, `console`, tout gateway |
-| `core/ports/` | Interfaces en termes métier | type de transport (`Response`, `chrome.history.HistoryItem`) |
-| `core/gateways/` | Implémentations des ports : Chrome, Discord, in-memory | toute décision métier |
+| `<contexte>/domain/` | Agrégat, Value Objects, services du domaine, catalogue des sites | tout import hors d'un `domain/` ou du `shared-kernel/` |
+| `<contexte>/use-cases/` | Un use-case par fonctionnalité métier | `chrome.*`, `fetch`, `console`, tout gateway |
+| `<contexte>/ports/` | Interfaces en termes métier | type de transport (`Response`, `chrome.history.HistoryItem`) |
+| `<contexte>/gateways/` | Implémentations des ports : Chrome, Discord, in-memory | toute décision métier |
 | `core/container.ts` | Racine de composition du service worker | logique |
 
 Ces dépendances, et celles des couches Angular, sont vérifiées par `npm run verify:architecture`
@@ -28,7 +34,7 @@ contrôle. Les appels à `chrome.*`, `fetch` et `console`, qui ne sont pas des i
 `gateways → domain`. Le domaine ne dépend de rien. Un use-case ne connaît jamais un gateway.
 
 Le core n'importe ni `@angular/*`, ni `rxjs`, ni `inversify`, ni `axios`, ni `cheerio`. Seuls
-`core/gateways/` et `core/container.ts` font exception, chacun pour sa technologie. Un port qui renvoie de
+les `gateways/` et `core/container.ts` font exception, chacun pour sa technologie. Un port qui renvoie de
 l'asynchrone renvoie une `Promise`, jamais un `Observable`.
 
 ```ts
@@ -67,95 +73,17 @@ src/
   thrown-error.ts          frontière : réduit une erreur levée (`unknown`) en nom, message et pile
   app/core/
     container.ts           racine de composition du service worker (seul import d'inversify)
-    domain/                scan-library.ts · scan-title.ts · series-key.ts · chapter.ts · rating.ts
-                           reading.ts · parsed-page.ts · page-title-parser.ts · website-patterns.ts
-                           unsupported-website-page-parser.ts · page-lexicon.ts
-                           cover.ts · cover-search.ts · series-page.ts · site.ts
-                           chapter-watch.ts · chapter-check.ts · fetched-page.ts · report-settings.ts
-                           rate-prompt.ts · telemetry.ts · scan-merge.ts
-                           series-suggestions.ts · reading-trust.ts · tracking-consent.ts
-                           reading-lists.ts (les services et leur identifiant client public, en un seul endroit)
-                           list-account.ts · list-series.ts · list-sync.ts
-    use-cases/             record-visited-page.use-case.ts · import-reading-history.use-case.ts
-                           delete-scan.use-case.ts · restore-scan.use-case.ts
-                           rename-scan.use-case.ts · merge-scans.use-case.ts · unmerge-scans.use-case.ts
-                           toggle-favorite.use-case.ts · rate-scan.use-case.ts · clear-rating.use-case.ts
-                           propose-website.use-case.ts · record-cover.use-case.ts
-                           backfill-covers.use-case.ts · check-new-chapters.use-case.ts
-                           show-new-chapter-count.use-case.ts · change-check-interval.use-case.ts
-                           change-parse-reports.use-case.ts
-                           record-first-use.use-case.ts · ask-for-rating.use-case.ts
-                           answer-rate-prompt.use-case.ts · record-new-chapter-opened.use-case.ts
-                           record-telemetry.use-case.ts · send-daily-digest.use-case.ts
-                           confirm-pending-series.use-case.ts · confirm-site-series.use-case.ts
-                           dismiss-pending-series.use-case.ts · stop-ignoring-site.use-case.ts
-                           ask-for-tracking-consent.use-case.ts · grant-tracking-consent.use-case.ts
-                           decline-tracking-consent.use-case.ts
-                           sync-reading-lists.use-case.ts · connect-reading-list.use-case.ts
-                           disconnect-reading-list.use-case.ts · send-whole-library.use-case.ts
-                                                                (chacun avec son .spec.ts à côté)
-    ports/                 scan-repository.port.ts · browser-history.port.ts · clock.port.ts
-                           crash-reporter.port.ts · website-proposal.port.ts
-                           cover-repository.port.ts · cover-image.port.ts · page-reader.port.ts
-                           chapter-watch-repository.port.ts · host-profile-repository.port.ts
-                           watch-settings-repository.port.ts · web-page.port.ts · timer.port.ts
-                           new-chapter-alerts.port.ts · report-settings-repository.port.ts
-                           rate-prompt-repository.port.ts
-                           telemetry.port.ts · telemetry-recorder.port.ts · telemetry-log-repository.port.ts
-                           series-suggestions-repository.port.ts
-                           tracking-consent-repository.port.ts · consent-screen.port.ts
-                           reading-list.port.ts · list-authorization.port.ts
-                           list-account-repository.port.ts · series-link-repository.port.ts
-                           transaction-performer.port.ts
-    gateways/              chrome-storage-scan-repository.gateway.ts · chrome-browser-history.gateway.ts
-                           system-clock.gateway.ts · discord-crash-reporter.gateway.ts
-                           discord-website-proposal.gateway.ts · chrome-storage-cover-repository.gateway.ts
-                           chrome-cover-image.gateway.ts · chrome-offscreen-page-reader.gateway.ts
-                           chrome-storage-chapter-watch-repository.gateway.ts
-                           chrome-storage-host-profile-repository.gateway.ts
-                           chrome-storage-watch-settings-repository.gateway.ts
-                           fetch-web-page.gateway.ts · system-timer.gateway.ts
-                           chrome-new-chapter-alerts.gateway.ts (pastille et notifications)
-                           chrome-storage-report-settings-repository.gateway.ts
-                           chrome-storage-rate-prompt-repository.gateway.ts
-                           relay.ts (les adresses du relais, en un seul endroit)
-                           discord-telemetry.gateway.ts · chrome-storage-telemetry-log.gateway.ts
-                           chrome-runtime-telemetry-recorder.gateway.ts · in-process-telemetry-recorder.gateway.ts
-                           web-lock-transaction-performer.gateway.ts
-                           chrome-storage-series-suggestions-repository.gateway.ts
-                           chrome-storage-tracking-consent-repository.gateway.ts
-                           chrome-consent-screen.gateway.ts (ouvre index.html dans un onglet)
-                           anilist-reading-list.gateway.ts · anilist-authorization.gateway.ts
-                           myanimelist-reading-list.gateway.ts · myanimelist-authorization.gateway.ts
-                           myanimelist-session.ts (les jetons, pour les deux gateways de MyAnimeList)
-                           list-request.ts (une requête vers une liste, et ses échecs)
-                           chrome-sign-in.ts (chrome.identity)
-                           chrome-storage-list-account-repository.gateway.ts
-                           chrome-storage-series-link-repository.gateway.ts
-                           stored-reading-origin.ts (l'origine d'une lecture, dans les deux formats stockés)
-      in-memory/           in-memory-scan-repository.gateway.ts · in-memory-browser-history.gateway.ts
-                           fixed-clock.gateway.ts · in-memory-crash-reporter.gateway.ts
-                           in-memory-website-proposal.gateway.ts · dev-scans.ts
-                           in-memory-cover-repository.gateway.ts · dev-covers.ts
-                           in-memory-web.gateway.ts            (pages et images, pour les deux ports)
-                           in-memory-chapter-watch-repository.gateway.ts · in-memory-web-pages.gateway.ts
-                           in-memory-host-profile-repository.gateway.ts
-                           in-memory-watch-settings-repository.gateway.ts
-                           in-memory-new-chapter-alerts.gateway.ts · dev-watches.ts
-                           in-memory-report-settings-repository.gateway.ts
-                           in-memory-rate-prompt-repository.gateway.ts · dev-rate-prompt.ts
-                           in-memory-telemetry.gateway.ts · in-memory-telemetry-log.gateway.ts
-                           in-memory-telemetry-recorder.gateway.ts
-                           in-memory-series-suggestions-repository.gateway.ts · dev-series-suggestions.ts
-                           in-memory-tracking-consent-repository.gateway.ts · in-memory-consent-screen.gateway.ts
-                           in-memory-reading-list.gateway.ts · in-memory-list-authorization.gateway.ts
-                           in-memory-list-account-repository.gateway.ts · dev-reading-lists.ts
-                           in-memory-series-link-repository.gateway.ts · in-memory-timer.gateway.ts
-                           in-memory-transaction-performer.gateway.ts
+    shared-kernel/         scan-title.ts · series-key.ts · chapter.ts · site.ts
+    platform/              l'horloge, le minuteur, la transaction, l'adresse du relais
+    <contexte>/            un dossier par contexte de context-map.md
+      domain/              le modèle
+      use-cases/           un fichier par fonctionnalité, son .spec.ts à côté
+      ports/               les interfaces dont ses use-cases ont besoin
+      gateways/            leurs implémentations : Chrome, relais, AniList, MyAnimeList
+        in-memory/         les doubles des tests, et les données de `ng serve` (dev-*.ts)
 ```
 
-Un dossier n'existe que s'il a du contenu. Le sous-dossier `src/` actuel (`core/src/domain`) disparaît avec la
-migration.
+Un dossier n'existe que s'il a du contenu.
 
 ## Points d'entrée
 
@@ -299,11 +227,3 @@ scan qu'elle supprime.
 >   dans le point d'entrée ou le gateway.
 > - **Non, elle n'existe qu'à cause d'un écran** (filtre, troncature, tri par défaut) : elle va dans
 >   Angular, cf. [`../front/architecture.md`](../front/architecture.md).
-
-## Dette identifiée
-
-- `get_next_chapter_url.ts`, `rest_template.ts` et `call_to_website.interface.ts` n'ont aucun appelant.
-  Supprime-les, ne les migre pas.
-- `ChromeStorageService` et `DiscordNotification` vivent dans `src/app/gateway/` avec `@Injectable`, alors
-  qu'ils implémentent du métier partagé. Ils deviennent des gateways du core.
-- `background.ts` porte la logique d'import de l'historique (`getScansFromHistory`). Elle devient `ImportReadingHistoryUseCase`.

@@ -1,3 +1,6 @@
+const contextMap = require("./context-map.cjs");
+
+const CORE = "^src/app/core/";
 const TEST_FILE = "\\.(spec|fixture)\\.ts$";
 const FRAMEWORKS = "^node_modules/(@angular|rxjs|inversify|reflect-metadata)/";
 
@@ -9,33 +12,83 @@ const layer = (name, comment, from, to) => ({
   to,
 });
 
+const { "*": everyone, ...contexts } = contextMap;
+
+const allowedFor = (context) => [
+  `${CORE}(shared-kernel|${context})/`,
+  ...Object.entries({ ...everyone, ...contexts[context] }).map(
+    ([upstream, published]) =>
+      `${CORE}${upstream}/(${published.join("|")})(\\.port)?\\.ts$`,
+  ),
+];
+
+const contextRules = Object.keys(contexts).map((context) =>
+  layer(
+    `context-${context}`,
+    `${context} only uses what context-map.cjs lets it use. Read the published file of the other context, or change the map with its reason in docs/standards/core/context-map.md.`,
+    { path: `${CORE}${context}/`, pathNot: [TEST_FILE, "/gateways/"] },
+    { path: CORE, pathNot: allowedFor(context) },
+  ),
+);
+
 module.exports = {
   forbidden: [
+    ...contextRules,
+    layer(
+      "gateways-serve-their-context",
+      "A gateway knows its context, the contexts that one uses, and the platform. It never opens the storage of another context.",
+      { path: "^src/app/core/([^/]+)/gateways/", pathNot: [TEST_FILE, "/in-memory/"] },
+      {
+        path: "^src/app/core/[^/]+/(gateways|use-cases)/",
+        pathNot: "^src/app/core/($1|platform)/gateways/",
+      },
+    ),
+    layer(
+      "every-core-file-has-a-context",
+      "A core file lives in a context of context-map.cjs, in shared-kernel/ or in platform/.",
+      { path: "^src/" },
+      {
+        path: CORE,
+        pathNot: `${CORE}(container\\.ts$|(shared-kernel|platform|${Object.keys(contexts).join("|")})/)`,
+      },
+    ),
+    layer(
+      "shared-kernel-stands-alone",
+      "The shared kernel holds immutable values every context means the same way. It imports nothing.",
+      { path: "^src/app/core/shared-kernel/" },
+      { pathNot: "^src/app/core/shared-kernel/" },
+    ),
+    layer(
+      "platform-knows-no-business",
+      "The clock, the timer and the lock know no context.",
+      { path: "^src/app/core/platform/" },
+      { path: CORE, pathNot: "^src/app/core/platform/" },
+    ),
     layer(
       "domain-depends-on-nothing",
       "The domain only imports the domain. Move the rule into the domain, or the I/O behind a port called by a use-case.",
-      { path: "^src/app/core/domain/" },
-      { pathNot: "^src/app/core/domain/" },
+      { path: "^src/app/core/[^/]+/domain/" },
+      { pathNot: "^src/app/core/([^/]+/domain|shared-kernel)/" },
     ),
     layer(
       "ports-speak-domain",
       "A port is written in domain terms. Translate the transport type in the gateway.",
-      { path: "^src/app/core/ports/" },
-      { pathNot: "^src/app/core/(domain|ports)/" },
+      { path: "^src/app/core/[^/]+/ports/" },
+      { pathNot: "^src/app/core/([^/]+/(domain|ports)|shared-kernel)/" },
     ),
     layer(
       "use-cases-know-no-gateway",
       "A use-case only knows the domain and the ports. Inject the port, and wire its gateway in container.ts or <feature>.providers.ts.",
-      { path: "^src/app/core/use-cases/" },
-      { pathNot: "^src/app/core/(domain|ports|use-cases)/" },
+      { path: "^src/app/core/[^/]+/use-cases/" },
+      { pathNot: "^src/app/core/([^/]+/(domain|ports|use-cases)|shared-kernel)/" },
     ),
     layer(
       "gateways-decide-nothing",
       "A gateway translates between a technology and the domain. It calls no use-case and no Angular code.",
-      { path: "^src/app/core/gateways/" },
+      { path: "^src/app/core/[^/]+/gateways/" },
       {
         path: [
-          "^src/app/core/use-cases/",
+          "^src/app/core/[^/]+/use-cases/",
           "^src/app/core/container",
           "^src/app/angular/",
           FRAMEWORKS,

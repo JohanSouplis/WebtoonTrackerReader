@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { FixedClock } from '../../../../../core/gateways/in-memory/fixed-clock.gateway';
-import { InMemoryReportSettingsRepository } from '../../../../../core/gateways/in-memory/in-memory-report-settings-repository.gateway';
-import { InMemoryTrackingConsentRepository } from '../../../../../core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
-import { DeclineTrackingConsentUseCase } from '../../../../../core/use-cases/decline-tracking-consent.use-case';
-import { GrantTrackingConsentUseCase } from '../../../../../core/use-cases/grant-tracking-consent.use-case';
+import { FixedClock } from '../../../../../core/platform/gateways/in-memory/fixed-clock.gateway';
+import { InMemoryReportSettingsRepository } from '../../../../../core/consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
+import { InMemoryTrackingConsentRepository } from '../../../../../core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { DeclineTrackingConsentUseCase } from '../../../../../core/consent/use-cases/decline-tracking-consent.use-case';
+import { GrantTrackingConsentUseCase } from '../../../../../core/consent/use-cases/grant-tracking-consent.use-case';
 import {
   REPORT_SETTINGS_REPOSITORY,
   TRACKING_CONSENT_REPOSITORY,

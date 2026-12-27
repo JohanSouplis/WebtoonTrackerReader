@@ -10,7 +10,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import {
   CHECK_FREQUENCIES,
   CheckFrequency,
-} from '../../../../../../core/domain/chapter-watch';
+} from '../../../../../../core/new-chapters/domain/chapter-watch';
 import { NewChapterSettings } from '../../../service/new-chapter-settings.vm';
 
 const FREQUENCY_NAMES: Readonly<

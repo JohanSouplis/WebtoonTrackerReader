@@ -1,4 +1,4 @@
-import { siteOf } from '../../../../core/domain/site';
+import { siteOf } from '../../../../core/shared-kernel/site';
 
 export type ProposalStatus =
   'idle' | 'sending' | 'sent' | 'already-supported' | 'failed';

@@ -1,6 +1,9 @@
-import { mayNameTheSeries } from './app/core/domain/cover-search';
-import { PageImage, PageLink } from './app/core/domain/parsed-page';
-import { isInsideSite } from './app/core/domain/series-page';
+import { mayNameTheSeries } from './app/core/covers/domain/cover-search';
+import {
+  PageImage,
+  PageLink,
+} from './app/core/page-recognition/domain/parsed-page';
+import { isInsideSite } from './app/core/page-recognition/domain/series-page';
 import { PageSignalsMessage, StructuredDataNode } from './page-signals-message';
 
 const BREADCRUMB = 'nav[aria-label*="breadcrumb" i], [class*="breadcrumb" i]';

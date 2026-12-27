@@ -86,7 +86,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/app/core/{domain,use-cases,ports}/**/*.ts"],
+    files: ["src/app/core/*/{domain,use-cases,ports}/**/*.ts", "src/app/core/shared-kernel/**/*.ts"],
     ignores: TESTS,
     rules: noOutsideWorld,
   },
@@ -96,7 +96,7 @@ export default tseslint.config(
     rules: noOutsideWorld,
   },
   {
-    files: ["src/app/core/use-cases/**/*.ts"],
+    files: ["src/app/core/*/use-cases/**/*.ts"],
     ignores: TESTS,
     rules: {
       "no-restricted-syntax": [
@@ -106,7 +106,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/app/core/domain/**/*.ts"],
+    files: ["src/app/core/*/domain/**/*.ts"],
     ignores: TESTS,
     rules: {
       "no-restricted-syntax": [

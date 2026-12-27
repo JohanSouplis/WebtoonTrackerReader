@@ -1,6 +1,6 @@
-import { LIBRARY_NOTIFICATION } from './app/core/gateways/chrome-new-chapter-alerts.gateway';
-import { CheckNewChaptersUseCase } from './app/core/use-cases/check-new-chapters.use-case';
-import { ShowNewChapterCountUseCase } from './app/core/use-cases/show-new-chapter-count.use-case';
+import { LIBRARY_NOTIFICATION } from './app/core/new-chapters/gateways/chrome-new-chapter-alerts.gateway';
+import { CheckNewChaptersUseCase } from './app/core/new-chapters/use-cases/check-new-chapters.use-case';
+import { ShowNewChapterCountUseCase } from './app/core/new-chapters/use-cases/show-new-chapter-count.use-case';
 
 const CHECK_NEW_CHAPTERS_ALARM = 'check-new-chapters';
 

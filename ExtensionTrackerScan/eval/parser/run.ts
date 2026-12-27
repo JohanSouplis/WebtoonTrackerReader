@@ -1,8 +1,8 @@
-import { VisitedPage } from '../../src/app/core/domain/parsed-page';
-import { parseUnsupportedWebsitePage } from '../../src/app/core/domain/unsupported-website-page-parser';
-import { VERIFIED_WEBSITES } from '../../src/app/core/domain/verified-websites';
-import { WEBSITE_PATTERNS } from '../../src/app/core/domain/website-patterns';
-import { SUPPORTED_WEBSITE_PAGES } from '../../src/app/core/use-cases/supported-website-pages.fixture';
+import { VisitedPage } from '../../src/app/core/page-recognition/domain/parsed-page';
+import { parseUnsupportedWebsitePage } from '../../src/app/core/page-recognition/domain/unsupported-website-page-parser';
+import { VERIFIED_WEBSITES } from '../../src/app/core/page-recognition/domain/verified-websites';
+import { WEBSITE_PATTERNS } from '../../src/app/core/page-recognition/domain/website-patterns';
+import { SUPPORTED_WEBSITE_PAGES } from '../../src/app/core/page-recognition/use-cases/supported-website-pages.fixture';
 import {
   CHAPTER_PAGES,
   ChapterPage,

@@ -1,5 +1,5 @@
-import { ReadingOrigin } from '../../../../core/domain/reading';
-import { aScan } from '../../../../core/use-cases/scans.fixture';
+import { ReadingOrigin } from '../../../../core/page-recognition/domain/reading';
+import { aScan } from '../../../../core/library/use-cases/scans.fixture';
 import { toScanRow } from './scan-row.vm';
 
 describe('toScanRow', () => {

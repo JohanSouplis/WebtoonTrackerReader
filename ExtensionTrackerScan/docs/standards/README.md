@@ -5,20 +5,10 @@ Ces docs sont la **source de vérité** du code de `ExtensionTrackerScan/`. Elle
 
 ## Ces docs font autorité, le code existant non
 
-Le code actuel a été écrit avant ces standards. Un pattern fréquent dans le code n'est pas légitime pour
-autant : ne prends jamais le code existant comme modèle.
-
 - Si le code contredit une doc, **la doc gagne**. Implémente selon la doc et signale la divergence dans la PR.
 - Si une règle te semble fausse, corrige-la ici d'abord. Ne la contourne pas en copiant du code non conforme.
-- Exemple réel : `background.ts` lit `chrome.storage` et applique `updateScansWithNewVisitedScan` lui-même.
-  [`core/use-case.md`](core/use-case.md) interdit toute logique dans un point d'entrée. Le code neuf passe par
-  un use-case.
-
-## Périmètre : le code neuf
-
-Ces standards s'appliquent au code neuf. On ne migre pas l'existant sans demande explicite : pas de
-« tant qu'on y est » dans une PR fonctionnelle. Aucune feature n'est encore conforme. Appuie-toi sur ces docs,
-pas sur une feature voisine.
+- Une bonne partie des règles est vérifiée sur chaque pull request par `npm run verify:architecture` et
+  `npm run verify:code`. Le reste se juge à la relecture.
 
 ## Les contextes d'exécution
 
@@ -40,9 +30,9 @@ Version condensée des règles les plus structurantes. Elle ne remplace pas la d
 1. **Le métier vit dans le core, dans un use-case ou le modèle du domaine.** Jamais dans `background.ts`,
    `content-script.ts`, un composant ou un gateway. Un point d'entrée parse le message reçu et appelle
    `execute()`. → [`core/use-case.md`](core/use-case.md)
-2. **Le core est sans framework.** `core/domain/`, `core/use-cases/` et `core/ports/` n'importent ni
+2. **Le core est sans framework.** Ni `domain/`, ni `use-cases/`, ni `ports/` n'importent
    `@angular/*`, ni `rxjs`, ni `inversify`, ni `axios`, et n'appellent ni `chrome.*` ni `fetch`. Seuls
-   `core/gateways/` et `core/container.ts` touchent l'extérieur. → [`core/architecture.md`](core/architecture.md)
+   les `gateways/` et `core/container.ts` touchent l'extérieur. → [`core/architecture.md`](core/architecture.md)
 3. **Toute I/O passe par un port en termes métier.** Les appels de ports restent visibles dans `execute()` :
    un use-case charge la bibliothèque une fois et l'enregistre une fois. Le gateway traduit, y compris les
    données déjà stockées chez les utilisateurs, et ne décide rien. → [`core/use-case.md`](core/use-case.md)
@@ -74,6 +64,7 @@ Version condensée des règles les plus structurantes. Elle ne remplace pas la d
 | Doc | Sujet |
 |---|---|
 | [`core/architecture.md`](core/architecture.md) | Couches du core, règle de dépendance, points d'entrée, gateways, racine de composition |
+| [`core/context-map.md`](core/context-map.md) | Bounded contexts, ce que chacun publie, qui utilise qui |
 | [`core/use-case.md`](core/use-case.md) | Pattern use-case : `execute()`, ports, anti-patterns |
 | [`core/domain-model.md`](core/domain-model.md) | Agrégat `ScanLibrary`, Value Objects, CQS, catalogue des sites |
 | [`core/testing.md`](core/testing.md) | Tests de use-case, doubles par nature de port, tests de gateway |
@@ -83,6 +74,8 @@ Version condensée des règles les plus structurantes. Elle ne remplace pas la d
 | [`front/testing.md`](front/testing.md) | Specs de composants, store, règles d'écran |
 | [`naming.md`](naming.md) | Suffixes de fichiers, glossaire, noms bannis |
 | [`code-style.md`](code-style.md) | Angular 22, TypeScript, Prettier, commentaires |
+
+Le pourquoi des choix structurants : [`docs/decisions/`](../decisions/README.md).
 
 ## Une source, des pointeurs
 

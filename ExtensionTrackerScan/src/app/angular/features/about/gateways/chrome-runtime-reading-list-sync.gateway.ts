@@ -1,7 +1,7 @@
-import { ReadingList } from '../../../../core/domain/reading-lists';
-import { LIST_ACCOUNT_KEY_PREFIX } from '../../../../core/gateways/chrome-storage-list-account-repository.gateway';
-import { SCANS_KEY } from '../../../../core/gateways/chrome-storage-scan-repository.gateway';
-import { SERIES_LINK_KEY_PREFIX } from '../../../../core/gateways/chrome-storage-series-link-repository.gateway';
+import { ReadingList } from '../../../../core/reading-lists/domain/reading-lists';
+import { LIST_ACCOUNT_KEY_PREFIX } from '../../../../core/reading-lists/gateways/chrome-storage-list-account-repository.gateway';
+import { SCANS_KEY } from '../../../../core/library/gateways/chrome-storage-scan-repository.gateway';
+import { SERIES_LINK_KEY_PREFIX } from '../../../../core/reading-lists/gateways/chrome-storage-series-link-repository.gateway';
 import { ReadingListMessage } from '../../../../../reading-list-message';
 import { ReadingListSyncPort } from '../service/reading-list-sync.port';
 

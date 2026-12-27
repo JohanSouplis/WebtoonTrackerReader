@@ -1,7 +1,7 @@
-import { ReadingList } from '../../../../core/domain/reading-lists';
-import { ConnectReadingListUseCase } from '../../../../core/use-cases/connect-reading-list.use-case';
-import { DisconnectReadingListUseCase } from '../../../../core/use-cases/disconnect-reading-list.use-case';
-import { SendWholeLibraryUseCase } from '../../../../core/use-cases/send-whole-library.use-case';
+import { ReadingList } from '../../../../core/reading-lists/domain/reading-lists';
+import { ConnectReadingListUseCase } from '../../../../core/reading-lists/use-cases/connect-reading-list.use-case';
+import { DisconnectReadingListUseCase } from '../../../../core/reading-lists/use-cases/disconnect-reading-list.use-case';
+import { SendWholeLibraryUseCase } from '../../../../core/reading-lists/use-cases/send-whole-library.use-case';
 import { ReadingListSyncPort } from '../service/reading-list-sync.port';
 
 export class InMemoryReadingListSync implements ReadingListSyncPort {

@@ -1,4 +1,4 @@
-import { installChrome } from '../../../../core/gateways/fake-chrome.fixture';
+import { installChrome } from '../../../../core/platform/gateways/fake-chrome.fixture';
 import { ChromeNotificationPermission } from './chrome-notification-permission.gateway';
 
 describe('ChromeNotificationPermission', () => {
