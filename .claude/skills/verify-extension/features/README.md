@@ -1,0 +1,16 @@
+# Carte des fonctionnalités
+
+Ce que fait l'extension pour le lecteur, comment il y arrive et le parcours qui le prouve. Mets la ligne à jour avec
+le comportement. « Aucun » est un trou connu : complète-le quand tu touches à la fonctionnalité.
+
+| Fonctionnalité | Chemin du lecteur | Parcours dans la vraie extension | Autre preuve |
+|---|---|---|---|
+| [Accord au suivi](consent.md) | Installation, ou popup, puis « Agree and start tracking » | `nothing is stored or sent…`, `stop tracking…` | `verify:ui` |
+| [Lecture d'un chapitre](reading.md) | Ouvrir un chapitre et y rester 5 s | `chapters opened at the same time…`, `pages that are not chapters…` | `eval:parser` |
+| Mise à jour de l'extension | Chrome la met à jour seul | `a library stored by version 1.2.1…` | specs des gateways |
+| [Nouveaux chapitres](new-chapters.md) | Cloche « Follow », puis badge et lien « New · Ch. N » | `a followed series…` | `eval:new-chapters` |
+| Nouvelles séries à confirmer | Carte au-dessus de la bibliothèque | Aucun | `verify:ui`, `eval:trust` |
+| Renommer, fusionner, supprimer, annuler | Menu d'une ligne | Aucun | `verify:ui`, specs |
+| Import de l'historique | Automatique après l'accord | Aucun | specs |
+| Couvertures | Automatique | Aucun, images non capturées | specs |
+| Demander un site | Onglet « Request a site » | Aucun | `verify:ui` |

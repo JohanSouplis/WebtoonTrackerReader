@@ -10,6 +10,7 @@
     "test": "jest",
     "verify:ui": "playwright test -c verify/playwright.config.ts",
     "verify:ui:update": "playwright test -c verify/playwright.config.ts --update-snapshots=all",
+    "verify:extension": "npm run verify:build && playwright test -c verify/extension/playwright.config.ts",
     "verify:build": "ng build --configuration production && webpack --config webpack.common.js",
     "eval:parser": "esbuild eval/parser/run.ts --bundle --platform=node --log-level=warning | node",
     "eval:identity": "esbuild eval/identity/run.ts --bundle --platform=node --log-level=warning | node",

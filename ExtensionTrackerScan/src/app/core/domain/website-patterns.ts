@@ -1,11 +1,13 @@
+type WebsiteFormat =
+  | { readonly pageTitle: string; readonly url?: string }
+  | { readonly chapterThenTitle: RegExp };
+
 export type WebsitePattern = {
   readonly host: string;
-  readonly formats: readonly {
-    readonly pageTitle: string;
-    readonly url?: string;
-  }[];
+  readonly chapterPath?: string;
+  readonly formats: readonly WebsiteFormat[];
   readonly excludedUrlPart?: string;
-  readonly excludedTitlePart?: string;
+  readonly excludedTitlePart?: string | RegExp;
   readonly temporaryPageTitles?: readonly string[];
 };
 
@@ -170,5 +172,16 @@ export const WEBSITE_PATTERNS: readonly WebsitePattern[] = [
         pageTitle: 't§ - Volume§ §Chapter §c',
       },
     ],
+  },
+  {
+    host: 'weebcentral.com',
+    chapterPath: '/chapters/',
+    formats: [
+      {
+        chapterThenTitle: /^[^|]*?(\d+(?:\.\d+)?) \| (.+) \| Weeb Central$/,
+      },
+    ],
+    excludedTitlePart:
+      /^(?:[^|\d]+|[^|]*\bPrologue [\d.]+) \| .+ \| Weeb Central$/,
   },
 ];

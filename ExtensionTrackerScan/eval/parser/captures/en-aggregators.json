@@ -31068,6 +31068,513 @@
   "longParagraphCount": 0
  },
  {
+  "host": "weebcentral.com",
+  "siteName": "Weeb Central",
+  "category": "en-aggregator",
+  "status": "captured",
+  "seriesTitle": "My Blasted Reincarnated Life",
+  "chapter": 106,
+  "url": "https://weebcentral.com/chapters/01MATE4W4X38DP3M3TRB6GEBSC",
+  "finalUrl": "https://weebcentral.com/chapters/01MATE4W4X38DP3M3TRB6GEBSC",
+  "titleAtLoad": null,
+  "titleSettled": "Chapter 106 | My Blasted Reincarnated Life | Weeb Central",
+  "ogTitle": "Chapter 106 | My Blasted Reincarnated Life | Weeb Central",
+  "ogUrl": null,
+  "ogSiteName": "Weeb Central",
+  "canonical": "https://weebcentral.com/chapters/01MATE4W4X38DP3M3TRB6GEBSC",
+  "h1": null,
+  "breadcrumbText": null,
+  "jsonLd": null,
+  "chapterSelectSelected": null,
+  "notes": "Large images counted 8 seconds after loading: the page loads them as the reader scrolls.",
+  "discoveredVia": [
+   "page opened in a browser, 2026-12-27"
+  ],
+  "previousDomains": [],
+  "capturedAt": "2026-12-27",
+  "headings": [],
+  "links": [
+   {
+    "href": "https://weebcentral.com/search",
+    "text": "Search",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/general-chat",
+    "text": "General Chat",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/random",
+    "text": "Random",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYG12YTB3J27FVBM256V8/My-Blasted-Reincarnated-Life",
+    "text": "My Blasted Reincarnated Life",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYG12YTB3J27FVBM256V8",
+    "text": "Return to series page",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/contact",
+    "text": "Contact",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/privacy",
+    "text": "Privacy",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/faq",
+    "text": "FAQ",
+    "isBreadcrumb": false
+   }
+  ],
+  "images": [
+   {
+    "src": "/static/images/brand.png",
+    "alt": "Weeb Central Logo"
+   }
+  ],
+  "bodyText": "Home Search General Chat Random Login My Blasted Reincarnated Life Chapter 106 PREV NEXT Click to reveal comments My Blasted Reincarnated Life Chapter 106 PREV NEXT Report Home Contact Privacy FAQ",
+  "largeImageCount": 5,
+  "longParagraphCount": 0
+ },
+ {
+  "host": "weebcentral.com",
+  "siteName": "Weeb Central",
+  "category": "en-aggregator",
+  "status": "captured",
+  "seriesTitle": "One Piece",
+  "chapter": 1203,
+  "url": "https://weebcentral.com/chapters/01MAS7GABF1F71E6XZN7RB6ZFB",
+  "finalUrl": "https://weebcentral.com/chapters/01MAS7GABF1F71E6XZN7RB6ZFB",
+  "titleAtLoad": null,
+  "titleSettled": "Chapter 1203 | One Piece | Weeb Central",
+  "ogTitle": "Chapter 1203 | One Piece | Weeb Central",
+  "ogUrl": null,
+  "ogSiteName": "Weeb Central",
+  "canonical": "https://weebcentral.com/chapters/01MAS7GABF1F71E6XZN7RB6ZFB",
+  "h1": null,
+  "breadcrumbText": null,
+  "jsonLd": null,
+  "chapterSelectSelected": null,
+  "notes": "Large images counted 8 seconds after loading: the page loads them as the reader scrolls.",
+  "discoveredVia": [
+   "page opened in a browser, 2026-12-27"
+  ],
+  "previousDomains": [],
+  "capturedAt": "2026-12-27",
+  "headings": [],
+  "links": [
+   {
+    "href": "https://weebcentral.com/search",
+    "text": "Search",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/general-chat",
+    "text": "General Chat",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/random",
+    "text": "Random",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XY7E9FNDZ1DBBM6PBJPFK/One-Piece",
+    "text": "One Piece",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XY7E9FNDZ1DBBM6PBJPFK",
+    "text": "Return to series page",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/contact",
+    "text": "Contact",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/privacy",
+    "text": "Privacy",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/faq",
+    "text": "FAQ",
+    "isBreadcrumb": false
+   }
+  ],
+  "images": [
+   {
+    "src": "/static/images/brand.png",
+    "alt": "Weeb Central Logo"
+   }
+  ],
+  "bodyText": "Home Search General Chat Random Login One Piece Chapter 1203 PREV NEXT Click to reveal comments One Piece Chapter 1203 PREV NEXT Report Home Contact Privacy FAQ",
+  "largeImageCount": 3,
+  "longParagraphCount": 0
+ },
+ {
+  "host": "weebcentral.com",
+  "siteName": "Weeb Central",
+  "category": "en-aggregator",
+  "status": "captured",
+  "seriesTitle": "Murim Login",
+  "chapter": 258,
+  "url": "https://weebcentral.com/chapters/01MAQN0E7WET3N5J416CP5RTYH",
+  "finalUrl": "https://weebcentral.com/chapters/01MAQN0E7WET3N5J416CP5RTYH",
+  "titleAtLoad": null,
+  "titleSettled": "Chapter 258 | Murim Login | Weeb Central",
+  "ogTitle": "Chapter 258 | Murim Login | Weeb Central",
+  "ogUrl": null,
+  "ogSiteName": "Weeb Central",
+  "canonical": "https://weebcentral.com/chapters/01MAQN0E7WET3N5J416CP5RTYH",
+  "h1": null,
+  "breadcrumbText": null,
+  "jsonLd": null,
+  "chapterSelectSelected": null,
+  "notes": "Large images counted 8 seconds after loading: the page loads them as the reader scrolls.",
+  "discoveredVia": [
+   "page opened in a browser, 2026-12-27"
+  ],
+  "previousDomains": [],
+  "capturedAt": "2026-12-27",
+  "headings": [],
+  "links": [
+   {
+    "href": "https://weebcentral.com/search",
+    "text": "Search",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/general-chat",
+    "text": "General Chat",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/random",
+    "text": "Random",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYE0NQJN87JW5VZNAQG70/Murim-Login",
+    "text": "Murim Login",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYE0NQJN87JW5VZNAQG70",
+    "text": "Return to series page",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/contact",
+    "text": "Contact",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/privacy",
+    "text": "Privacy",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/faq",
+    "text": "FAQ",
+    "isBreadcrumb": false
+   }
+  ],
+  "images": [
+   {
+    "src": "/static/images/brand.png",
+    "alt": "Weeb Central Logo"
+   }
+  ],
+  "bodyText": "Home Search General Chat Random Login Murim Login Chapter 258 PREV NEXT Click to reveal comments Murim Login Chapter 258 PREV NEXT Report Home Contact Privacy FAQ",
+  "largeImageCount": 5,
+  "longParagraphCount": 0
+ },
+ {
+  "host": "weebcentral.com",
+  "siteName": "Weeb Central",
+  "category": "en-aggregator",
+  "status": "captured",
+  "seriesTitle": "My Blasted Reincarnated Life",
+  "chapter": null,
+  "url": "https://weebcentral.com/series/01J76XYG12YTB3J27FVBM256V8/My-Blasted-Reincarnated-Life",
+  "finalUrl": "https://weebcentral.com/series/01J76XYG12YTB3J27FVBM256V8/My-Blasted-Reincarnated-Life",
+  "titleAtLoad": null,
+  "titleSettled": "My Blasted Reincarnated Life | Weeb Central",
+  "ogTitle": "My Blasted Reincarnated Life | Weeb Central",
+  "ogUrl": null,
+  "ogSiteName": "Weeb Central",
+  "canonical": "https://weebcentral.com/series/01J76XYG12YTB3J27FVBM256V8/My-Blasted-Reincarnated-Life",
+  "h1": "My Blasted Reincarnated Life",
+  "breadcrumbText": null,
+  "jsonLd": null,
+  "chapterSelectSelected": null,
+  "notes": "Not a chapter page: series",
+  "discoveredVia": [
+   "page opened in a browser, 2026-12-27"
+  ],
+  "previousDomains": [],
+  "capturedAt": "2026-12-27",
+  "headings": [
+   "My Blasted Reincarnated Life",
+   "My Blasted Reincarnated Life",
+   "Recommendations"
+  ],
+  "links": [
+   {
+    "href": "https://weebcentral.com/search",
+    "text": "Search",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/general-chat",
+    "text": "General Chat",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/random",
+    "text": "Random",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?author=Kiki",
+    "text": "Kiki",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?author=Mokma",
+    "text": "Mokma",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?author=Park+Jeong-yeol",
+    "text": "Park Jeong-yeol",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?included_tag=Action",
+    "text": "Action",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?included_tag=Adventure",
+    "text": "Adventure",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?included_tag=Drama",
+    "text": "Drama",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?included_tag=Fantasy",
+    "text": "Fantasy",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?included_tag=Shounen",
+    "text": "Shounen",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?included_type=Manhwa",
+    "text": "Manhwa",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?included_status=Ongoing",
+    "text": "Ongoing",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?official=True",
+    "text": "Yes",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?anime=False",
+    "text": "No",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/search?adult=False",
+    "text": "No",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYG12YTB3J27FVBM256V8/rss",
+    "text": "RSS Feed",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01MATE4W4X38DP3M3TRB6GEBSC",
+    "text": "Chapter 106 Last Read 9h",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01MA8VE8PPAGPJKMF8NP6Q5SQE",
+    "text": "Chapter 105 Last Read Dec 20",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01M9PD4YEA0VBK8NY7T57E0AH9",
+    "text": "Chapter 104 Last Read Dec 13",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01M945DW0PS6W4M82MMD6R4270",
+    "text": "Chapter 103 Last Read Dec 5",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01M8HD5A8JF21DR83SMRCAMZ72",
+    "text": "Chapter 102 Last Read Nov 28",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01M7YARX6WXNQ9BJXA5NRXAP5Z",
+    "text": "Chapter 101 Last Read Nov 21",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01J76XZ5S9PBMEZ86SP2TX2R7Q",
+    "text": "Chapter 3 Last Read Sep 7, 2024",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01J76XZ5S9QKCEGCAM75162EW9",
+    "text": "Chapter 2 Last Read Sep 7, 2024",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/chapters/01J76XZ5S9S2702Y9N0FFFTJDH",
+    "text": "Chapter 1 Last Read Sep 7, 2024",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYBSTM7TH3XTTENXXGYGK/Dungeon-Seeker",
+    "text": "Dungeon Seeker",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYC0Z9HW03QRW5MNCEERX/White-Epic",
+    "text": "White Epic",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYCBTJATG9J6859GQBCH2/Tsubasa---World-Chronicle---Niraikanai-Hen",
+    "text": "Tsubasa - WoRLD CHRoNiCLE: Niraikanai",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYCCXY4XW7B6E7ZHX934M/Magi-Craft-Meister",
+    "text": "Magi Craft Meister",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYCGT6PWM3EGB9PRXTEZW/Fairy-Tail-100-Years-Quest",
+    "text": "Fairy Tail - 100 Years Quest",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYGD1CZ4KVAX2M4RHH56P/Sword-Art-Online-Progressive-Scherzo-of-Deep-Night",
+    "text": "Sword Art Online - Progressive - Scherzo of Deep Night",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYH4YZE7QVYS4VTW0R1KW/Time-Limited-Genius-Dark-Knight",
+    "text": "Time-Limited Genius Dark Knight",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01K851Z1NBB2ERYVTRBTT1RNAZ/dragon-quest-the-mark-of-erdrick",
+    "text": "Dragon Quest - The Mark of Erdrick",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XY99Q6W08ZD3948N7V41F/Doubutsu-No-Kuni",
+    "text": "Doubutsu no Kuni",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/series/01J76XYBHK1X5A9D8J2SRS2XMF/Rokka-No-Yuusha",
+    "text": "Rokka Braves of the Six Flowers",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/contact",
+    "text": "Contact",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/privacy",
+    "text": "Privacy",
+    "isBreadcrumb": false
+   },
+   {
+    "href": "https://weebcentral.com/faq",
+    "text": "FAQ",
+    "isBreadcrumb": false
+   }
+  ],
+  "images": [
+   {
+    "src": "/static/images/brand.png",
+    "alt": "Weeb Central Logo"
+   },
+   {
+    "src": "https://temp.compsci88.com/cover/fallback/01J76XYG12YTB3J27FVBM256V8.jpg",
+    "alt": "My Blasted Reincarnated Life cover"
+   },
+   {
+    "src": "/static/images/anilist.png",
+    "alt": "Anilist icon"
+   },
+   {
+    "src": "https://temp.compsci88.com/cover/fallback/01J76XYBSTM7TH3XTTENXXGYGK.jpg",
+    "alt": "Dungeon Seeker cover"
+   },
+   {
+    "src": "https://temp.compsci88.com/cover/fallback/01J76XYC0Z9HW03QRW5MNCEERX.jpg",
+    "alt": "White Epic cover"
+   },
+   {
+    "src": "https://temp.compsci88.com/cover/fallback/01J76XYCBTJATG9J6859GQBCH2.jpg",
+    "alt": "Tsubasa - WoRLD CHRoNiCLE: Niraikanai cover"
+   },
+   {
+    "src": "https://temp.compsci88.com/cover/fallback/01J76XYCCXY4XW7B6E7ZHX934M.jpg",
+    "alt": "Magi Craft Meister cover"
+   },
+   {
+    "src": "https://temp.compsci88.com/cover/fallback/01J76XYGD1CZ4KVAX2M4RHH56P.jpg",
+    "alt": "Sword Art Online - Progressive - Scherzo of Deep Night cover"
+   },
+   {
+    "src": "https://temp.compsci88.com/cover/fallback/01J76XYH4YZE7QVYS4VTW0R1KW.jpg",
+    "alt": "Time-Limited Genius Dark Knight cover"
+   },
+   {
+    "src": "https://temp.compsci88.com/cover/fallback/01K851Z1NBB2ERYVTRBTT1RNAZ.jpg",
+    "alt": "Dragon Quest - The Mark of Erdrick cover"
+   }
+  ],
+  "bodyText": "Home Search General Chat Random Login Author(s): Kiki, Mokma, Park Jeong-yeol Tags(s): Action, Adventure, Drama, Fantasy, Shounen Type: Manhwa Status: Ongoing Released: 2022 Official Translation: Yes Anime Adaptation: No Adult Content: No RSS: RSS Feed Track: My Blasted Reincarnated Life 8,510 Subscribe Description When the warrior Hamel sacrifices himself to protect his rival Bermut Lionhart, he makes Bermut vow to vanquish the last of the demon kings. Reincarnated with his memories 300 years later, he is shocked to find that not only are the demon kings still alive, but that he has been reborn as Eugene Lionhart, a member of his former rival’s bloodline! Now, as Eugene comes of age, he must train to prove himself as a Lionhart and eliminate the remaining demon kings once and for all. Associated Name(s) Damn Reincarnation Chapter 106 9h Chapter 105 Dec 20 Chapter 104 Dec 13 Chapter 103 Dec 5 Chapter 102 Nov 28 Chapter 101 Nov 21 Show All Chapters Chapter 3 Sep 7, 2024 Chapter 2 Sep 7, 2024 Chapter 1 Sep 7, 2024 Recommendations Dungeon Seeker White Epic Tsubasa - WoRLD CHRoNiCLE: Niraikanai Magi Craft Meister Fairy Tail - 100 Years Quest Sword Art Online - Progressive - Scherzo of Deep Night Time-Limited Genius Dark Knight Dragon Quest - The Mark of Erdrick Doubutsu no Kuni Rokka Braves of the Six Flowers Dungeon Seeker White Epic Tsubasa - WoRLD CHRoNiCLE: Niraikanai Magi Craft Meister Fairy Tail - 100 Years Quest Sword Art Online - Progressive - Scherzo of Deep Night Time-L",
+  "largeImageCount": 0,
+  "longParagraphCount": 1
+ },
+ {
   "host": "witchtoons.net",
   "siteName": "WitchToons",
   "category": "en-aggregator",
