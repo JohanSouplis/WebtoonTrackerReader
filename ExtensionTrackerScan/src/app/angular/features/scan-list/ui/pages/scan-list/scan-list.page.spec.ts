@@ -1109,6 +1109,7 @@ const renderPage = (
           ratePromptRepository,
           scanRepository,
           new FixedClock(),
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
@@ -1116,6 +1117,7 @@ const renderPage = (
         useValue: new AnswerRatePromptUseCase(
           ratePromptRepository,
           new FixedClock(),
+          new InMemoryTransactionPerformer(),
         ),
       },
       {

@@ -175,6 +175,7 @@ container
       new RecordFirstUseUseCase(
         new ChromeStorageRatePromptRepository(),
         new SystemClock(),
+        new WebLockTransactionPerformer(),
       ),
   );
 container

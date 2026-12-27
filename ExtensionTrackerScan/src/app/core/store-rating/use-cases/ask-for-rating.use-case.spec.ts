@@ -2,6 +2,7 @@ import { RatePrompt } from '../domain/rate-prompt';
 import { FixedClock } from '../../platform/gateways/in-memory/fixed-clock.gateway';
 import { InMemoryRatePromptRepository } from '../gateways/in-memory/in-memory-rate-prompt-repository.gateway';
 import { InMemoryScanRepository } from '../../library/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { AskForRatingUseCase } from './ask-for-rating.use-case';
 import { aScan } from '../../library/use-cases/scans.fixture';
 
@@ -128,4 +129,5 @@ const askAt = (
       ),
     ),
     new FixedClock(new Date(`${day}T12:00:00Z`)),
+    new InMemoryTransactionPerformer(),
   ).execute();
