@@ -120,6 +120,39 @@ module.exports = {
       { path: ["^src/app/core/", "^src/app/angular/(features|shell|shared)/"] },
     ),
     layer(
+      "only-roots-choose-a-gateway",
+      "Only a composition root picks a gateway: wire it in <feature>.providers.ts and inject the port.",
+      {
+        path: "^src/app/angular/",
+        pathNot: [TEST_FILE, "/gateways/", "\\.providers\\.ts$"],
+      },
+      { path: "/gateways/" },
+    ),
+    layer(
+      "only-providers-read-the-environment",
+      "environment.production chooses between the Chrome and the in-memory gateways, in <feature>.providers.ts only.",
+      { path: "^src/", pathNot: [TEST_FILE, "\\.providers\\.ts$", "^src/main\\.ts$"] },
+      { path: "^src/environments/" },
+    ),
+    layer(
+      "only-the-container-knows-inversify",
+      "core/container.ts builds the use-cases of the service worker. Everything else is a plain class.",
+      { path: "^src/", pathNot: [TEST_FILE, "^src/app/core/container\\.ts$"] },
+      { path: "^node_modules/inversify/" },
+    ),
+    layer(
+      "only-the-service-worker-uses-the-container",
+      "The popup and the content script wire their own gateways: the container belongs to background.ts.",
+      { path: "^src/", pathNot: [TEST_FILE, "^src/background\\.ts$"] },
+      { path: "^src/app/core/container\\.ts$" },
+    ),
+    layer(
+      "the-service-worker-uses-no-double",
+      "An in-memory gateway forgets everything when the service worker stops. Wire the Chrome one.",
+      { path: "^src/([^/]+|app/core/container)\\.ts$" },
+      { path: "/in-memory/" },
+    ),
+    layer(
       "features-ignore-each-other",
       "A feature never imports another one. Share the code through shared/ui/ or the core.",
       { path: "^src/app/angular/features/([^/]+)/" },
