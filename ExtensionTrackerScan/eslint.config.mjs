@@ -180,7 +180,7 @@ export default tseslint.config(
         "Keep one flat describe: put the condition in the test title.",
       ],
       [
-        `Program > VariableDeclaration:has(> VariableDeclarator > ArrowFunctionExpression) ~ ExpressionStatement > ${DESCRIBE}`,
+        `Program > VariableDeclaration:has(> VariableDeclarator[init.type='ArrowFunctionExpression']) ~ ExpressionStatement > ${DESCRIBE}`,
         "Open the file on the behaviours: move the builders after the describe.",
       ],
       [
