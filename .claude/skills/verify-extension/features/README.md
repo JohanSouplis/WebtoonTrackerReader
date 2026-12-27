@@ -9,6 +9,7 @@ le comportement. « Aucun » est un trou connu : complète-le quand tu touches �
 | [Lecture d'un chapitre](reading.md) | Ouvrir un chapitre et y rester 5 s | `chapters opened at the same time…`, `pages that are not chapters…` | `eval:parser` |
 | Mise à jour de l'extension | Chrome la met à jour seul | `a library stored by version 1.2.1…` | specs des gateways |
 | [Nouveaux chapitres](new-chapters.md) | Cloche « Follow », puis badge et lien « New · Ch. N » | `a followed series…` | `eval:new-chapters` |
+| [Liste MyAnimeList](reading-list.md) | About, puis « Connect MyAnimeList » | `a connected MyAnimeList list…` | `verify:ui`, specs |
 | Nouvelles séries à confirmer | Carte au-dessus de la bibliothèque | Aucun | `verify:ui`, `eval:trust` |
 | Renommer, fusionner, supprimer, annuler | Menu d'une ligne | Aucun | `verify:ui`, specs |
 | Import de l'historique | Automatique après l'accord | Aucun | specs |
