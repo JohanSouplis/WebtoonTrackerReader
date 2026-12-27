@@ -60,7 +60,7 @@ const candidateOf = (result: unknown): SeriesCandidate[] => {
   if (!series || !isRecord(manga)) {
     return [];
   }
-  const otherTitles = isRecord(manga['alternative_titles'])
+  const alternativeTitles = isRecord(manga['alternative_titles'])
     ? manga['alternative_titles']
     : {};
   return [
@@ -68,9 +68,9 @@ const candidateOf = (result: unknown): SeriesCandidate[] => {
       ...series,
       titles: textsOf(
         manga['title'],
-        otherTitles['en'],
-        otherTitles['ja'],
-        otherTitles['synonyms'],
+        alternativeTitles['en'],
+        alternativeTitles['ja'],
+        alternativeTitles['synonyms'],
       ),
       isNovel: NOVELS.includes(manga['media_type']),
     },
