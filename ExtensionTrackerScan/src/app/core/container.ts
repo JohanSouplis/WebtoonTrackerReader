@@ -153,6 +153,7 @@ container
         new ChromeNewChapterAlerts(),
         new SystemClock(),
         telemetryRecorder(),
+        new WebLockTransactionPerformer(),
       ),
   );
 container

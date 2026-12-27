@@ -232,6 +232,12 @@ export class ScanLibrary {
     return this.findSeries(title.seriesKey)?.reading.title;
   }
 
+  tracks(title: ScanTitle): boolean {
+    return this.scans.some(({ reading }) =>
+      reading.title.seriesKey.equals(title.seriesKey),
+    );
+  }
+
   snapshotOf(title: ScanTitle): ScanSnapshot {
     return snapshotOf(this.get(title));
   }
