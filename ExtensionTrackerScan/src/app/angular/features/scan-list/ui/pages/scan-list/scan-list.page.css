@@ -5,17 +5,13 @@
   flex-direction: column;
 }
 
-app-pending-series,
+app-pending-series-page,
 app-scan-filters,
 app-scan-sort-bar {
   flex: none;
 }
 
-app-pending-series {
-  margin-bottom: 12px;
-}
-
-app-scan-rows {
+app-scan-rows-page {
   flex: 1;
   min-height: 0;
 }

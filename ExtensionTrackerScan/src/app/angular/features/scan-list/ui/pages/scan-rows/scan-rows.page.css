@@ -1,0 +1,9 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+app-scan-rows {
+  flex: 1;
+  min-height: 0;
+}
