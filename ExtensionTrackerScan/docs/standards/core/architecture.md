@@ -20,6 +20,10 @@ chaque page lue et à chaque import de l'historique.
 | `core/gateways/` | Implémentations des ports : Chrome, Discord, in-memory | toute décision métier |
 | `core/container.ts` | Racine de composition du service worker | logique |
 
+Ces dépendances, et celles des couches Angular, sont vérifiées par `npm run verify:architecture`
+(`.dependency-cruiser.cjs`), que la CI lance sur chaque pull request. Changer une règle ici, c'est changer aussi le
+contrôle. Les appels à `chrome.*`, `fetch` et `console` ne sont pas des imports : le contrôle ne les voit pas.
+
 **Règle de dépendance** : `use-cases → domain` et `use-cases → ports`. `gateways → ports` et
 `gateways → domain`. Le domaine ne dépend de rien. Un use-case ne connaît jamais un gateway.
 

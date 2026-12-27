@@ -28,6 +28,7 @@ jobs:
           cache: npm
           cache-dependency-path: ExtensionTrackerScan/package-lock.json
       - run: npm ci
+      - run: npm run verify:architecture
       - run: npm run verify:build
 
   test:
