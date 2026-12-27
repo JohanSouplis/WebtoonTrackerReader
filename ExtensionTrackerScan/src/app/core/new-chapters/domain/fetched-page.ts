@@ -56,14 +56,19 @@ const PATH_CHAPTER = new RegExp(
   'i',
 );
 
+const LAST_CODE_POINT = 0x10ffff;
+
+const characterOf = (entity: string, code: number): string =>
+  code <= LAST_CODE_POINT ? String.fromCodePoint(code) : entity;
+
 const decoded = (text: string): string =>
   text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&#x([\da-f]+);/gi, (_, hex: string) =>
-      String.fromCodePoint(parseInt(hex, 16)),
+    .replace(/&#x([\da-f]+);/gi, (entity, hex: string) =>
+      characterOf(entity, parseInt(hex, 16)),
     )
-    .replace(/&#(\d+);/g, (_, code: string) =>
-      String.fromCodePoint(Number(code)),
+    .replace(/&#(\d+);/g, (entity, code: string) =>
+      characterOf(entity, Number(code)),
     )
     .replace(/&([a-z]+);/gi, (entity, name: string) => {
       const character = ENTITIES[name.toLowerCase()];
@@ -77,7 +82,7 @@ const plainText = (html: string): string =>
 
 const urlOf = (href: string, base: string): URL | undefined => {
   try {
-    return new URL(decoded(href.trim()), base);
+    return new URL(decoded(href), base);
   } catch {
     return undefined;
   }
@@ -107,16 +112,18 @@ export const answerOf = (page: FetchedPage): PageAnswer => {
 const titleOf = (html: string): string =>
   plainText(/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '');
 
-export const headingsOf = (html: string): string =>
-  [
-    titleOf(html),
-    /<meta\b[^>]*property=["']og:title["'][^>]*content=["']([^"']*)["']/i.exec(
+const socialTitleOf = (html: string): string =>
+  decoded(
+    /<meta\b[^>]*property=["']og:title["'][^>]*content=(["'])([\s\S]*?)\1/i.exec(
       html,
-    )?.[1] ?? '',
-    plainText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] ?? ''),
-  ]
-    .map(decoded)
-    .join(' ');
+    )?.[2] ?? '',
+  );
+
+const mainHeadingOf = (html: string): string =>
+  plainText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] ?? '');
+
+export const headingsOf = (html: string): string =>
+  [titleOf(html), socialTitleOf(html), mainHeadingOf(html)].join(' ');
 
 export const isNotFoundPage = (html: string): boolean =>
   NOT_FOUND_TITLES.test(titleOf(html));
@@ -154,7 +161,6 @@ const isChapterOfSlug = (url: URL, slug: string): boolean => {
   const index = path.indexOf(slug);
   return (
     slug.length >= 4 &&
-    index > 0 &&
     path[index - 1] === '/' &&
     SLUG_THEN_CHAPTER.test(path.slice(index + slug.length))
   );
@@ -238,9 +244,8 @@ export const chaptersInFeed = (
       );
       const link =
         tagText(item, 'link') ||
-        /<link\b[^>]*href=["']([^"']*)["']/i.exec(item)?.[1] ||
-        '';
-      const url = urlOf(link, page.url);
+        /<link\b[^>]*href=["']([^"']*)["']/i.exec(item)?.[1];
+      const url = link ? urlOf(link, page.url) : undefined;
       return chapter === undefined || !url || !isOfSeries(url)
         ? []
         : [{ chapter, url: withoutTracking(url) }];
