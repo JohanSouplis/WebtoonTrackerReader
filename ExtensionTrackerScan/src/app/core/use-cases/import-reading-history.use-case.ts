@@ -1,4 +1,5 @@
 import { parsePage } from '../domain/page-title-parser';
+import { Reading } from '../domain/reading';
 import { readingTrustOf } from '../domain/reading-trust';
 import { parseMissEvent } from '../domain/telemetry';
 import { BrowserHistoryPort } from '../ports/browser-history.port';
@@ -8,6 +9,7 @@ import { ScanRepository } from '../ports/scan-repository.port';
 import { SeriesSuggestionsRepository } from '../ports/series-suggestions-repository.port';
 import { TelemetryRecorderPort } from '../ports/telemetry-recorder.port';
 import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
+import { TransactionPerformerPort } from '../ports/transaction-performer.port';
 
 export class ImportReadingHistoryUseCase {
   constructor(
@@ -18,6 +20,7 @@ export class ImportReadingHistoryUseCase {
     private readonly crashReporter: CrashReporterPort,
     private readonly reportSettings: ReportSettingsRepository,
     private readonly telemetry: TelemetryRecorderPort,
+    private readonly transactions: TransactionPerformerPort,
   ) {}
 
   async execute(): Promise<void> {
@@ -25,8 +28,7 @@ export class ImportReadingHistoryUseCase {
       return;
     }
     const visits = await this.browserHistory.findVisitsNotYetImported();
-    const library = await this.scanRepository.load();
-    const suggestions = await this.suggestionsRepository.load();
+    const readings: Reading[] = [];
     const { sendsParseReports } = await this.reportSettings.load();
     for (const visit of visits) {
       const parsedPage = parsePage(visit.page, visit.readAt, 'unknown');
@@ -39,25 +41,31 @@ export class ImportReadingHistoryUseCase {
             this.crashReporter.reportUnparsedPage(parsedPage.page);
           }
           break;
-        case 'reading': {
-          const reading = {
+        case 'reading':
+          readings.push({
             ...parsedPage.reading,
             origin: await this.browserHistory.originOf(visit),
-          };
-          switch (readingTrustOf(reading, library, suggestions).kind) {
-            case 'trusted':
-              library.recordReading(reading);
-              break;
-            case 'needs-confirmation':
-              suggestions.suggest(reading, 'history');
-              break;
-            case 'ignored':
-              break;
-          }
-        }
+          });
+          break;
       }
     }
-    await this.scanRepository.save(library);
-    await this.suggestionsRepository.save(suggestions);
+    await this.transactions.perform(async () => {
+      const library = await this.scanRepository.load();
+      const suggestions = await this.suggestionsRepository.load();
+      for (const reading of readings) {
+        switch (readingTrustOf(reading, library, suggestions).kind) {
+          case 'trusted':
+            library.recordReading(reading);
+            break;
+          case 'needs-confirmation':
+            suggestions.suggest(reading, 'history');
+            break;
+          case 'ignored':
+            break;
+        }
+      }
+      await this.scanRepository.save(library);
+      await this.suggestionsRepository.save(suggestions);
+    });
   }
 }

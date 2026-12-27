@@ -52,6 +52,7 @@ import {
 import { InMemoryCoverBackfill } from '../../../gateways/in-memory-cover-backfill.gateway';
 import { InMemoryLibraryChanges } from '../../../gateways/in-memory-library-changes.gateway';
 import { InMemoryNotificationPermission } from '../../../gateways/in-memory-notification-permission.gateway';
+import { InMemoryTransactionPerformer } from '../../../../../../core/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { CoverBackfillPort } from '../../../service/cover-backfill.port';
 import { ScanListPage } from './scan-list.page';
 
@@ -1004,6 +1005,7 @@ const renderPage = (
           scanRepository,
           coverRepository,
           watchRepository,
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
@@ -1012,6 +1014,7 @@ const renderPage = (
           scanRepository,
           coverRepository,
           watchRepository,
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
@@ -1020,6 +1023,7 @@ const renderPage = (
           scanRepository,
           coverRepository,
           watchRepository,
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
@@ -1028,6 +1032,7 @@ const renderPage = (
           scanRepository,
           coverRepository,
           watchRepository,
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
@@ -1036,19 +1041,29 @@ const renderPage = (
           scanRepository,
           coverRepository,
           watchRepository,
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
         provide: ToggleFavoriteUseCase,
-        useValue: new ToggleFavoriteUseCase(scanRepository),
+        useValue: new ToggleFavoriteUseCase(
+          scanRepository,
+          new InMemoryTransactionPerformer(),
+        ),
       },
       {
         provide: ClearRatingUseCase,
-        useValue: new ClearRatingUseCase(scanRepository),
+        useValue: new ClearRatingUseCase(
+          scanRepository,
+          new InMemoryTransactionPerformer(),
+        ),
       },
       {
         provide: RateScanUseCase,
-        useValue: new RateScanUseCase(scanRepository),
+        useValue: new RateScanUseCase(
+          scanRepository,
+          new InMemoryTransactionPerformer(),
+        ),
       },
       { provide: STORE_LISTING, useValue: { openReviews } },
       {
@@ -1061,6 +1076,7 @@ const renderPage = (
           scanRepository,
           suggestionsRepository,
           new InMemoryTelemetryRecorder(),
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
@@ -1069,6 +1085,7 @@ const renderPage = (
           scanRepository,
           suggestionsRepository,
           new InMemoryTelemetryRecorder(),
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
@@ -1076,11 +1093,15 @@ const renderPage = (
         useValue: new DismissPendingSeriesUseCase(
           suggestionsRepository,
           new InMemoryTelemetryRecorder(),
+          new InMemoryTransactionPerformer(),
         ),
       },
       {
         provide: StopIgnoringSiteUseCase,
-        useValue: new StopIgnoringSiteUseCase(suggestionsRepository),
+        useValue: new StopIgnoringSiteUseCase(
+          suggestionsRepository,
+          new InMemoryTransactionPerformer(),
+        ),
       },
       {
         provide: AskForRatingUseCase,

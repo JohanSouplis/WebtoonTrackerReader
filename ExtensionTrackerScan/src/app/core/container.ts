@@ -34,6 +34,7 @@ import { SystemClock } from './gateways/system-clock.gateway';
 import { SystemTimer } from './gateways/system-timer.gateway';
 import { ListAuthorizationPort } from './ports/list-authorization.port';
 import { ReadingListPort } from './ports/reading-list.port';
+import { WebLockTransactionPerformer } from './gateways/web-lock-transaction-performer.gateway';
 import { AskForTrackingConsentUseCase } from './use-cases/ask-for-tracking-consent.use-case';
 import { BackfillCoversUseCase } from './use-cases/backfill-covers.use-case';
 import { CheckNewChaptersUseCase } from './use-cases/check-new-chapters.use-case';
@@ -90,6 +91,7 @@ container
         new ChromeStorageReportSettingsRepository(),
         new SystemClock(),
         telemetryRecorder(),
+        new WebLockTransactionPerformer(),
       ),
   );
 container
@@ -104,6 +106,7 @@ container
         new DiscordCrashReporter(),
         new ChromeStorageReportSettingsRepository(),
         telemetryRecorder(),
+        new WebLockTransactionPerformer(),
       ),
   );
 container

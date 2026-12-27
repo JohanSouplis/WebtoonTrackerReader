@@ -59,7 +59,6 @@ src/
   page-signals-message.ts  frontière : réduit le message du content script en PageSignals
   cover-backfill-message.ts frontière : la demande de la popup « cherche les couvertures de ces scans »
   reading-history-import.ts l'import de l'historique : au réveil, toutes les heures et à chaque réponse au consentement
-  library-write-queue.ts   la file des écritures de la bibliothèque par le service worker
   new-chapters-alarm.ts    l'alarme de la veille des chapitres, et l'ouverture d'une notification cliquée
   reading-list-sync.ts     les passes vers AniList et MyAnimeList, et les demandes d'About (connecter, déconnecter, tout envoyer)
   reading-list-message.ts  frontière : réduit une demande d'About, et n'accepte que celles des pages de l'extension
@@ -107,6 +106,7 @@ src/
                            tracking-consent-repository.port.ts · consent-screen.port.ts
                            reading-list.port.ts · list-authorization.port.ts
                            list-account-repository.port.ts · series-link-repository.port.ts
+                           transaction-performer.port.ts
     gateways/              chrome-storage-scan-repository.gateway.ts · chrome-browser-history.gateway.ts
                            system-clock.gateway.ts · discord-crash-reporter.gateway.ts
                            discord-website-proposal.gateway.ts · chrome-storage-cover-repository.gateway.ts
@@ -121,6 +121,7 @@ src/
                            relay.ts (les adresses du relais, en un seul endroit)
                            discord-telemetry.gateway.ts · chrome-storage-telemetry-log.gateway.ts
                            chrome-runtime-telemetry-recorder.gateway.ts · in-process-telemetry-recorder.gateway.ts
+                           web-lock-transaction-performer.gateway.ts
                            chrome-storage-series-suggestions-repository.gateway.ts
                            chrome-storage-tracking-consent-repository.gateway.ts
                            chrome-consent-screen.gateway.ts (ouvre index.html dans un onglet)
@@ -150,6 +151,7 @@ src/
                            in-memory-reading-list.gateway.ts · in-memory-list-authorization.gateway.ts
                            in-memory-list-account-repository.gateway.ts · dev-reading-lists.ts
                            in-memory-series-link-repository.gateway.ts · in-memory-timer.gateway.ts
+                           in-memory-transaction-performer.gateway.ts
 ```
 
 Un dossier n'existe que s'il a du contenu. Le sous-dossier `src/` actuel (`core/src/domain`) disparaît avec la
@@ -206,13 +208,15 @@ des titres de la page (`mayNameTheSeries`), un lien s'il reste sur le site et po
 Les doublons partent, puis 10 images et 50 liens au plus restent, ceux du fil d'Ariane d'abord. Le corpus de
 couvertures passe par la même réduction.
 
-Le service worker met à la file (`library-write-queue.ts`) chaque page lue et chaque import de l'historique. Un
-use-case charge la bibliothèque puis l'enregistre entière : deux pages traitées en même temps, comme quand Chrome
-rouvre des onglets, partiraient du même état et la dernière effacerait la lecture de l'autre. Un nouveau use-case
-du service worker qui enregistre la bibliothèque ou les séries à confirmer passe par la même file. La recherche de
-couverture, lente et sans écriture de la bibliothèque, reste dehors.
+La popup et le service worker écrivent la même bibliothèque, chacun dans son processus. Un use-case la charge puis
+l'enregistre entière : deux écritures en même temps partiraient du même état, et la dernière effacerait l'autre (un
+chapitre lu pendant un clic sur « Follow »). Tout use-case qui enregistre la bibliothèque ou les séries à confirmer
+ouvre donc une transaction ([`use-case.md`](use-case.md), « La transaction »). Son gateway,
+`web-lock-transaction-performer.gateway.ts`, prend un verrou `navigator.locks`, partagé par toutes les pages de
+l'extension et rendu par Chrome si la popup se ferme. La recherche de couverture, lente et sans écriture de la
+bibliothèque, reste dehors.
 
-`reading-history-import.ts` y ajoute ses imports : l'accord du lecteur réveille parfois le service worker, qui
+`reading-history-import.ts` enchaîne ses imports : l'accord du lecteur réveille parfois le service worker, qui
 lance déjà un import. Deux imports en parallèle liraient le même registre et livreraient deux fois les mêmes visites.
 Chaque réponse au consentement lance un import, et le use-case décide seul s'il peut lire.
 

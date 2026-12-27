@@ -13,6 +13,7 @@ import { TelemetryRecorderPort } from '../core/ports/telemetry-recorder.port';
 import { TrackingConsentRepository } from '../core/ports/tracking-consent-repository.port';
 import { WatchSettingsRepository } from '../core/ports/watch-settings-repository.port';
 import { ReadingListSyncPort } from './features/about/service/reading-list-sync.port';
+import { TransactionPerformerPort } from '../core/ports/transaction-performer.port';
 import { CoverBackfillPort } from './features/scan-list/service/cover-backfill.port';
 import { LibraryChangesPort } from './features/scan-list/service/library-changes.port';
 import { NotificationPermissionPort } from './features/scan-list/service/notification-permission.port';
@@ -82,3 +83,6 @@ export const SERIES_LINK_REPOSITORY = new InjectionToken<SeriesLinkRepository>(
 export const READING_LIST_SYNC = new InjectionToken<ReadingListSyncPort>(
   'ReadingListSyncPort',
 );
+
+export const TRANSACTION_PERFORMER =
+  new InjectionToken<TransactionPerformerPort>('TransactionPerformerPort');

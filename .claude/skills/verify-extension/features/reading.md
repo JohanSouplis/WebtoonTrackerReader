@@ -7,4 +7,5 @@ Ouvrir un chapitre ajoute la série à la bibliothèque, ou avance son chapitre.
 - **Pièges** :
   - deux sites qui publient la même série donnent une seule ligne : choisis des séries différentes ;
   - sur un site non vérifié, la série attend dans `series-suggestions` au lieu d'entrer dans `scans` ;
-  - une action de la popup au moment précis où un chapitre s'enregistre peut encore effacer la lecture (bug connu).
+  - une action de la popup pendant qu'un chapitre s'enregistre doit garder les deux : `holdNextLibrarySave` retient
+    l'enregistrement du service worker le temps de cliquer.

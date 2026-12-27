@@ -31,6 +31,7 @@ import {
   SCAN_REPOSITORY,
   SERIES_LINK_REPOSITORY,
   SERIES_SUGGESTIONS_REPOSITORY,
+  TRANSACTION_PERFORMER,
 } from '../../injection-tokens';
 import { ChromeRuntimeReadingListSync } from './gateways/chrome-runtime-reading-list-sync.gateway';
 import { InMemoryReadingListSync } from './gateways/in-memory-reading-list-sync.gateway';
@@ -64,7 +65,10 @@ export const ABOUT_PROVIDERS: Provider[] = [
   {
     provide: StopIgnoringSiteUseCase,
     useFactory: () =>
-      new StopIgnoringSiteUseCase(inject(SERIES_SUGGESTIONS_REPOSITORY)),
+      new StopIgnoringSiteUseCase(
+        inject(SERIES_SUGGESTIONS_REPOSITORY),
+        inject(TRANSACTION_PERFORMER),
+      ),
   },
   { provide: CLOCK, useFactory: () => new SystemClock() },
   {

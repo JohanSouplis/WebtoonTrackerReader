@@ -12,7 +12,9 @@ import { InMemoryReportSettingsRepository } from '../../core/gateways/in-memory/
 import { InMemorySeriesSuggestionsRepository } from '../../core/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../../core/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../../core/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../core/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { SystemClock } from '../../core/gateways/system-clock.gateway';
+import { WebLockTransactionPerformer } from '../../core/gateways/web-lock-transaction-performer.gateway';
 import { AnswerRatePromptUseCase } from '../../core/use-cases/answer-rate-prompt.use-case';
 import { DeclineTrackingConsentUseCase } from '../../core/use-cases/decline-tracking-consent.use-case';
 import { GrantTrackingConsentUseCase } from '../../core/use-cases/grant-tracking-consent.use-case';
@@ -23,6 +25,7 @@ import {
   STORE_LISTING,
   TELEMETRY_RECORDER,
   TRACKING_CONSENT_REPOSITORY,
+  TRANSACTION_PERFORMER,
 } from '../injection-tokens';
 import { ChromeStoreListing } from './gateways/chrome-store-listing.gateway';
 import { InMemoryStoreListing } from './gateways/in-memory-store-listing.gateway';
@@ -79,6 +82,13 @@ export const SHELL_PROVIDERS: Provider[] = [
       environment.production
         ? new ChromeRuntimeTelemetryRecorder()
         : new InMemoryTelemetryRecorder(),
+  },
+  {
+    provide: TRANSACTION_PERFORMER,
+    useFactory: () =>
+      environment.production
+        ? new WebLockTransactionPerformer()
+        : new InMemoryTransactionPerformer(),
   },
   { provide: ErrorHandler, useClass: TelemetryErrorHandler },
   {

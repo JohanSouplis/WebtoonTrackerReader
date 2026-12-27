@@ -11,6 +11,7 @@ import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-rep
 import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import { ConfirmPendingSeriesUseCase } from './confirm-pending-series.use-case';
 import {
   OTHER_UNCERTAIN_HOST,
@@ -327,6 +328,7 @@ const setUp = (
     scanRepository,
     suggestionsRepository,
     telemetry,
+    new InMemoryTransactionPerformer(),
   );
   return {
     telemetry,
@@ -346,6 +348,7 @@ const setUp = (
       new InMemoryReportSettingsRepository(),
       new FixedClock(NOW),
       new InMemoryTelemetryRecorder(),
+      new InMemoryTransactionPerformer(),
     ),
     scans: async () => (await scanRepository.load()).snapshot(),
     pending: async () =>

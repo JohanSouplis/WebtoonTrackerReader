@@ -10,6 +10,7 @@ import { ScanRepository } from '../ports/scan-repository.port';
 import { SeriesSuggestionsRepository } from '../ports/series-suggestions-repository.port';
 import { TelemetryRecorderPort } from '../ports/telemetry-recorder.port';
 import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
+import { TransactionPerformerPort } from '../ports/transaction-performer.port';
 
 export class RecordVisitedPageUseCase {
   constructor(
@@ -20,6 +21,7 @@ export class RecordVisitedPageUseCase {
     private readonly reportSettings: ReportSettingsRepository,
     private readonly clock: ClockPort,
     private readonly telemetry: TelemetryRecorderPort,
+    private readonly transactions: TransactionPerformerPort,
   ) {}
 
   async execute(page: PageSignals): Promise<void> {
@@ -37,24 +39,26 @@ export class RecordVisitedPageUseCase {
         }
         return;
       case 'reading': {
-        const library = await this.scanRepository.load();
-        const suggestions = await this.suggestionsRepository.load();
         const reading = {
           ...parsedPage.reading,
           seriesUrl: seriesPageUrlOf(page, parsedPage.reading.title),
         };
-        switch (readingTrustOf(reading, library, suggestions).kind) {
-          case 'trusted':
-            library.recordReading(reading);
-            await this.scanRepository.save(library);
-            return;
-          case 'needs-confirmation':
-            suggestions.suggest(reading, 'page');
-            await this.suggestionsRepository.save(suggestions);
-            return;
-          case 'ignored':
-            return;
-        }
+        return this.transactions.perform(async () => {
+          const library = await this.scanRepository.load();
+          const suggestions = await this.suggestionsRepository.load();
+          switch (readingTrustOf(reading, library, suggestions).kind) {
+            case 'trusted':
+              library.recordReading(reading);
+              await this.scanRepository.save(library);
+              return;
+            case 'needs-confirmation':
+              suggestions.suggest(reading, 'page');
+              await this.suggestionsRepository.save(suggestions);
+              return;
+            case 'ignored':
+              return;
+          }
+        });
       }
     }
   }

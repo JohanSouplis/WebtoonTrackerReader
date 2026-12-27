@@ -5,6 +5,7 @@ import { InMemoryScanRepository } from '../gateways/in-memory/in-memory-scan-rep
 import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../gateways/in-memory/in-memory-transaction-performer.gateway';
 import {
   hostTrust,
   OTHER_UNCERTAIN_HOST,
@@ -34,10 +35,12 @@ describe('StopIgnoringSiteUseCase', () => {
       new InMemoryReportSettingsRepository(),
       new FixedClock(),
       new InMemoryTelemetryRecorder(),
+      new InMemoryTransactionPerformer(),
     );
 
     const ignoredHosts = await new StopIgnoringSiteUseCase(
       suggestionsRepository,
+      new InMemoryTransactionPerformer(),
     ).execute(UNCERTAIN_HOST);
     await recordVisitedPage.execute(uncertainPage('Vagabond', 12));
     await recordVisitedPage.execute(

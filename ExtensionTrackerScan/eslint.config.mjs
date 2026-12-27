@@ -32,6 +32,24 @@ const noOutsideWorld = {
   ],
 };
 
+const OUTSIDE_TRANSACTION =
+  ":not(CallExpression[callee.property.name='perform'] CallExpression)";
+const LIBRARY_REPOSITORY =
+  "[callee.object.property.name=/^(scanRepository|suggestionsRepository)$/]";
+
+const writesInTransaction = [
+  {
+    selector: `CallExpression${LIBRARY_REPOSITORY}[callee.property.name='save']${OUTSIDE_TRANSACTION}`,
+    message:
+      "The popup and the service worker both write the library: save it inside transactions.perform().",
+  },
+  {
+    selector: `ClassDeclaration:has(CallExpression[callee.property.name='perform']) CallExpression${LIBRARY_REPOSITORY}[callee.property.name='load']${OUTSIDE_TRANSACTION}`,
+    message:
+      "Load what you are about to save inside transactions.perform(), or another write slips in between.",
+  },
+];
+
 export default tseslint.config(
   { ignores: ["src/main.ts", "dist/", "node_modules/", "verify/.app/", ".angular/"] },
   {
@@ -76,6 +94,16 @@ export default tseslint.config(
     files: ["src/app/angular/**/service/**/*.ts"],
     ignores: TESTS,
     rules: noOutsideWorld,
+  },
+  {
+    files: ["src/app/core/use-cases/**/*.ts"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-syntax": [
+        ...noOutsideWorld["no-restricted-syntax"],
+        ...writesInTransaction,
+      ],
+    },
   },
   {
     files: ["src/app/core/domain/**/*.ts"],
