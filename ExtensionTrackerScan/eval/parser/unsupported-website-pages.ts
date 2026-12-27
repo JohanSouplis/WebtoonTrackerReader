@@ -46,7 +46,6 @@ export const CHAPTER_PAGES: readonly ChapterPage[] = [
   { pageTitle: 'Mashle: Magic and Muscles, Chapter 162 - Mashle Manga Online', url: 'https://mashle.online/manga/mashle-magic-and-muscles-chapter-162/', title: 'Mashle: Magic and Muscles', chapter: 162 },
   { pageTitle: 'Read Jujutsu Kaisen Chapter 271 - JJK Manga Online', url: 'https://jujustukaisen.com/manga/jujutsu-kaisen-chapter-271/', title: 'Jujutsu Kaisen', chapter: 271 },
   { pageTitle: 'Blue Box Chapter 85 - MangaPill', url: 'https://mangapill.com/chapters/2-10085000/blue-box-chapter-85', title: 'Blue Box', chapter: 85 },
-  { pageTitle: 'Witch Hat Atelier Vol. 12 Chapter 70 - Weeb Central', url: 'https://weebcentral.com/chapters/01J76XYZK3M8Q2', title: 'Witch Hat Atelier', chapter: 70 },
   { pageTitle: 'Pick Me Up, Infinite Gacha Chapter 130 - Manhwa | KaiScans', url: 'https://kaiscans.com/pick-me-up-infinite-gacha-chapter-130/', title: 'Pick Me Up, Infinite Gacha', chapter: 130 },
   { pageTitle: 'Chapter 12.5 - Spy x Family - Read Manga', url: 'https://readspyxfamily.com/manga/spy-x-family-chapter-12-5/', title: 'Spy x Family', chapter: 12.5 },
   { pageTitle: 'Eleceed - Ch 301 | Drake Scans', url: 'https://drakecomic.org/eleceed-ch-301/', title: 'Eleceed', chapter: 301 },
@@ -122,7 +121,6 @@ export const TUNING_CHAPTER_PAGES: readonly ChapterPage[] = [
   { pageTitle: 'Dragon Ball Super Chapter 103 - TCB Scans', url: 'https://tcbscans.me/chapters/7654/dragon-ball-super-chapter-103', title: 'Dragon Ball Super', chapter: 103 },
   { pageTitle: 'My Hero Academia, Chapter 430 - My Hero Academia Manga Online', url: 'https://myheroacademia-manga.com/manga/my-hero-academia-chapter-430/', title: 'My Hero Academia', chapter: 430 },
   { pageTitle: 'Solo Max-Level Newbie Chapter 160 - Mangakakalot', url: 'https://mangakakalot.to/read/solo-max-level-newbie-chapter-160', title: 'Solo Max-Level Newbie', chapter: 160 },
-  { pageTitle: 'Blue Lock - Chapter 270 - Weeb Central', url: 'https://weebcentral.com/chapters/01JABCD1234EFG', title: 'Blue Lock', chapter: 270 },
   { pageTitle: 'Talentless Nana Chapter 55 - MangaFreak', url: 'https://w15.mangafreak.net/Read1_Talentless_Nana_55', title: 'Talentless Nana', chapter: 55 },
   { pageTitle: '恋は双子で割り切れない 第12話 | となりのヤングジャンプ', url: 'https://tonarinoyj.jp/episode/4856001361151231234', title: '恋は双子で割り切れない', chapter: 12 },
 ];

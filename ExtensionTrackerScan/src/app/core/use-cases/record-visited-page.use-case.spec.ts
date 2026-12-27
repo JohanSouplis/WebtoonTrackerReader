@@ -60,6 +60,14 @@ describe('RecordVisitedPageUseCase', () => {
       'รีวิว - 153 | เอาชีวิตรอดในเกมฉบับคนเถื่อน',
       'https://www.webtoons.com/th/fantasy/surviving-the-game-as-a-barbarian/%E0%B8%A3%E0%B8%A7%E0%B8%A7/viewer?title_no=5530&episode_no=153',
     ],
+    [
+      'Vagabond | Weeb Central',
+      'https://weebcentral.com/chapters/01J76XYSQ185SB9CNPWD2ESBR5',
+    ],
+    [
+      'S3 - Epilogue | Study Group | Weeb Central',
+      'https://weebcentral.com/chapters/01MATN8X9MR2HW0C2KF58DWR26',
+    ],
   ])(
     'should report the page when its title "%s" matches no format of its supported website',
     async (pageTitle, url) => {
@@ -123,6 +131,46 @@ describe('RecordVisitedPageUseCase', () => {
       'Solo Leveling - Chapter 3 - MANGA DISTRICT - Read Scan - Manhwa',
       'https://mangadistrict.com/series/undefined/chapter-3/',
     ],
+    [
+      'a prologue, numbered apart from the chapters of its series',
+      'Prologue 16 | Berserk | Weeb Central',
+      'https://weebcentral.com/chapters/01J76XYYGM40RGYRWJVNER2B9X',
+    ],
+    [
+      'the prologue of a season',
+      'S2 - Prologue 3 | Study Group | Weeb Central',
+      'https://weebcentral.com/chapters/01MATN8X9MR2HW0C2KF58DWR26',
+    ],
+    [
+      'a chapter whose label has no number',
+      'Oneshot | Look Back | Weeb Central',
+      'https://weebcentral.com/chapters/01J76XYSQ185SB9CNPWD2ESBR5',
+    ],
+    [
+      'a chapter page whose title is still the website name, spaces included',
+      'Weeb Central',
+      'https://weebcentral.com/chapters/01MAS7GABF1F71E6XZN7RB6ZFB',
+    ],
+    [
+      'the home page of a website that files its chapters under one path',
+      'Weeb Central',
+      'https://weebcentral.com/',
+    ],
+    [
+      'the page of a series, outside the path of the chapters',
+      'My Blasted Reincarnated Life | Weeb Central',
+      'https://weebcentral.com/series/01J76XYG12YTB3J27FVBM256V8/My-Blasted-Reincarnated-Life',
+    ],
+    [
+      'a search, outside the path of the chapters',
+      'Advanced Search | Weeb Central',
+      'https://weebcentral.com/search?text=one+piece',
+    ],
+    [
+      'a page whose address names the path of the chapters only in its query',
+      'Login | Weeb Central',
+      'https://weebcentral.com/login?next=/chapters/01MAS7GABF1F71E6XZN7RB6ZFB',
+    ],
   ])(
     'should ignore the page without reporting it when it is %s',
     async (_, pageTitle, url) => {
@@ -133,6 +181,37 @@ describe('RecordVisitedPageUseCase', () => {
       expect(await scans()).toEqual([]);
       expect(crashReporter.reportedPages).toEqual([]);
       expect(telemetry.recordedEvents).toEqual([]);
+    },
+  );
+
+  it.each([
+    [
+      'the separator of its title',
+      'Chapter 12 | Night | Harbor 2 | Weeb Central',
+      'Night | Harbor 2',
+    ],
+    [
+      'a dash',
+      'Chapter 12 | Fairy Tail - 100 Years Quest | Weeb Central',
+      'Fairy Tail - 100 Years Quest',
+    ],
+    [
+      'the word and the number of a prologue',
+      'Chapter 12 | Prologue 7 | Weeb Central',
+      'Prologue 7',
+    ],
+  ])(
+    'should record the whole series name when it holds %s',
+    async (_, pageTitle, title) => {
+      const { recordVisitedPage, detected, crashReporter } = setUp();
+
+      await recordVisitedPage.execute({
+        pageTitle,
+        url: 'https://weebcentral.com/chapters/01J76XYSQ185SB9CNPWD2ESBR5',
+      });
+
+      expect(await detected()).toEqual([{ title, chapter: 12 }]);
+      expect(crashReporter.reportedPages).toEqual([]);
     },
   );
 
