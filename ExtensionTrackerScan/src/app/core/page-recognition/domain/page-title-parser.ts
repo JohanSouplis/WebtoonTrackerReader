@@ -2,7 +2,10 @@ import { Chapter } from '../../shared-kernel/chapter';
 import { PageSignals, ParsedPage, VisitedPage } from './parsed-page';
 import { Reading, ReadingOrigin } from './reading';
 import { ScanTitle } from '../../shared-kernel/scan-title';
-import { parseUnsupportedWebsitePage } from './unsupported-website-page-parser';
+import {
+  looksLikeChapter,
+  parseUnsupportedWebsitePage,
+} from './unsupported-website-page-parser';
 import { WEBSITE_PATTERNS, WebsitePattern } from './website-patterns';
 
 const TITLE_MARKER = 't';
@@ -120,12 +123,14 @@ export const parsePage = (
     servesScans(page.url, host),
   );
   if (!pattern) {
-    const reading = parseUnsupportedWebsitePage(
-      { ...page, pageTitle: cleanedPage.pageTitle },
-      readAt,
-      origin,
-    );
-    return reading ? { kind: 'reading', reading } : { kind: 'not-a-scan' };
+    const signals = { ...page, ...cleanedPage };
+    const reading = parseUnsupportedWebsitePage(signals, readAt, origin);
+    if (reading) {
+      return { kind: 'reading', reading };
+    }
+    return looksLikeChapter(signals)
+      ? { kind: 'unrecognized-chapter', page: cleanedPage }
+      : { kind: 'not-a-scan' };
   }
   if (isExcluded(cleanedPage, pattern)) {
     return { kind: 'not-a-scan' };

@@ -217,6 +217,24 @@ describe('ImportReadingHistoryUseCase', () => {
     expect(await scans()).toEqual([]);
   });
 
+  it('should count and report nothing of a chapter the title and address of a visit do not recognize, even on a site where the reader follows a series', async () => {
+    const { importReadingHistory, crashReporter, telemetry } = setUp(
+      [
+        visit(
+          'Reader',
+          'https://akazascans.org/solo-leveling-chapter-12/',
+          LATER,
+        ),
+      ],
+      [aScan({ url: 'https://akazascans.org/solo-leveling-chapter-11/' })],
+    );
+
+    await importReadingHistory.execute();
+
+    expect(telemetry.recordedEvents).toEqual([]);
+    expect(crashReporter.reportedPages).toEqual([]);
+  });
+
   it('should report no history page when the reader turned parse reports off', async () => {
     const { importReadingHistory, crashReporter } = setUp(
       [
