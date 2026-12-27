@@ -10,6 +10,6 @@ export default defineConfig({
   workers: 2,
   retries: 0,
   timeout: 90000,
-  reporter: [['list']],
+  reporter: [['list'], ['./verified.reporter.mjs']],
   expect: { timeout: 20000 },
 });

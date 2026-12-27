@@ -1,0 +1,49 @@
+name: Journey
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: ExtensionTrackerScan
+
+jobs:
+  journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NO_VISIBLE_EFFECT: ${{ contains(github.event.pull_request.labels.*.name, 'sans effet visible') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ExtensionTrackerScan/package-lock.json
+      - id: plan
+        run: npm run verify:journey -- --plan "origin/$GITHUB_BASE_REF"
+      - if: steps.plan.outputs.proof == 'needed'
+        run: npm ci
+      - if: steps.plan.outputs.proof == 'needed'
+        run: npx playwright install --with-deps chromium
+      - if: steps.plan.outputs.proof == 'needed'
+        run: npm run verify:journey -- "origin/$GITHUB_BASE_REF"
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.plan.outputs.proof == 'needed'
+        with:
+          name: journey-evidence
+          path: |
+            ExtensionTrackerScan/verify/.evidence
+            ExtensionTrackerScan/verify/.evidence-before
+          include-hidden-files: true
+          if-no-files-found: ignore

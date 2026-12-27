@@ -12,8 +12,11 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { replayedPage } from './replayed-page';
 
-const BUILD = resolve(__dirname, '../../dist/extension-tracker-scan/browser');
-const EVIDENCE = resolve(__dirname, '../.evidence');
+const BUILD =
+  process.env['EXTENSION_BUILD'] ??
+  resolve(__dirname, '../../dist/extension-tracker-scan/browser');
+const EVIDENCE =
+  process.env['EXTENSION_EVIDENCE'] ?? resolve(__dirname, '../.evidence');
 const RELAY_HOST = 'scan-tracker-relay.vercel.app';
 
 export type StoredScan = {
@@ -239,6 +242,7 @@ export const test = base.extend<{ extension: Extension }>({
       join(EVIDENCE, testInfo.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()),
     );
     await extension.replayTheWeb();
+    testInfo.annotations.push({ type: 'extension started' });
     await use(extension);
     await extension.writeReport();
     const recordedErrors = await extension.recordedErrors();

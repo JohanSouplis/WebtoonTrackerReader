@@ -30,6 +30,21 @@ Chromium et son profil jetable, fermés à la fin : rien à nettoyer, et aucun C
 Un comportement neuf que voit le lecteur ajoute son parcours ici, dans la même pull request. Un bug signalé
 s'écrit d'abord en parcours rouge.
 
+## Ce qui est refusé
+
+- **Pousser un changement non essayé.** Dès que changent le code construit, ses dépendances ou les parcours, `git push`
+  est refusé tant que chaque parcours n'a pas réussi sur ce code exact. Un parcours déjà réussi compte encore : relance
+  les autres avec `-g`. Une modification de plus redemande tout. `npm ci` installe ce verrou, `--no-verify` le
+  contournerait : ne l'utilise pas. Dans une session ouverte dans ce dépôt, le même contrôle te retient quand tu
+  t'arrêtes.
+- **Un changement de `src/` qu'aucun parcours ne montre.** La CI (`journey`) rejoue les parcours ajoutés ou modifiés
+  sur l'ancien code, où l'un d'eux doit échouer, puis sur le nouveau, où tous doivent réussir. En local, une fois le
+  changement commité : `npm run verify:journey`, environ 3 minutes. Les preuves de l'ancien code vont dans
+  `verify/.evidence-before/`.
+
+Si le lecteur ne voit aucune différence, demande à Johan le label `sans effet visible` sur la pull request. Lui seul le
+met : un agent le demande et ne le met jamais.
+
 ## Prouver
 
 Les preuves restent dans `verify/.evidence/<parcours>/`, et dans l'artefact `verify-extension-evidence` de la CI :

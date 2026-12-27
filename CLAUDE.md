@@ -18,3 +18,7 @@ When you correct the same thing twice, write a check that fails on it, not a sen
 Before you call a change to `ExtensionTrackerScan/src/` done, run the
 [`verify-extension`](.claude/skills/verify-extension/SKILL.md) skill: it drives the built extension on captured
 real pages. Report which journeys ran and what stayed unverified.
+
+`git push` refuses a commit until every journey has passed on that exact code. The CI refuses a change to `src/` unless
+a journey of the same pull request fails before it and passes after it (`npm run verify:journey`). Only Johan puts the
+`sans effet visible` label that waives this: ask him for it, never put it.
