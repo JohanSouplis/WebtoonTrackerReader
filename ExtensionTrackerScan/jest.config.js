@@ -1,6 +1,12 @@
 module.exports = {
   projects: [
     {
+      displayName: "conventions",
+      preset: "ts-jest",
+      testEnvironment: "node",
+      testMatch: ["<rootDir>/conventions/**/*.spec.ts"],
+    },
+    {
       displayName: "core",
       preset: "ts-jest",
       testEnvironment: "node",
