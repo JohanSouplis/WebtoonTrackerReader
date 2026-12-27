@@ -2,6 +2,10 @@
 
 Source canonique pour : les idiomes Angular 22, le typage TypeScript, le formatage, les commentaires.
 
+Ce qui se vérifie par une machine l'est par `npm run verify:code` (ESLint et Prettier, `eslint.config.mjs`), que la CI
+lance sur chaque pull request : `any`, casts, `!`, promesses oubliées, `switch` incomplet, heure ou `chrome.*` lus dans
+le domaine, `OnPush`, `inject()`, signals.
+
 ## Angular 22
 
 - **Composants standalone**, sans `NgModule`. `standalone: true` est la valeur par défaut d'Angular 22 :

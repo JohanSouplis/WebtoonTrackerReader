@@ -1,12 +1,7 @@
 import { ScanRow } from './scan-row.vm';
 
 export type ScanSortKey =
-  | 'newChapter'
-  | 'readAt'
-  | 'title'
-  | 'chapter'
-  | 'rating'
-  | 'favorite';
+  'newChapter' | 'readAt' | 'title' | 'chapter' | 'rating' | 'favorite';
 
 export type SortDirection = 'asc' | 'desc';
 

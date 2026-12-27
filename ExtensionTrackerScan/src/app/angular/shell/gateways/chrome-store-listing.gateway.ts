@@ -5,6 +5,6 @@ const REVIEWS_URL =
 
 export class ChromeStoreListing implements StoreListingPort {
   openReviews(): void {
-    chrome.tabs.create({ url: REVIEWS_URL });
+    void chrome.tabs.create({ url: REVIEWS_URL });
   }
 }

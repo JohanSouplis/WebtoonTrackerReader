@@ -15,11 +15,7 @@ export type ListedChapter = {
 };
 
 export type PageAnswer =
-  | 'ok'
-  | 'missing'
-  | 'blocked'
-  | 'server-error'
-  | 'unreachable';
+  'ok' | 'missing' | 'blocked' | 'server-error' | 'unreachable';
 
 const HIGHEST_CHAPTER = 20000;
 
