@@ -6,6 +6,7 @@ export type WebsitePattern = {
   }[];
   readonly excludedUrlPart?: string;
   readonly excludedTitlePart?: string;
+  readonly temporaryPageTitles?: readonly string[];
 };
 
 export const WEBSITE_PATTERNS: readonly WebsitePattern[] = [
@@ -59,6 +60,10 @@ export const WEBSITE_PATTERNS: readonly WebsitePattern[] = [
     ],
     excludedUrlPart: 'title',
     excludedTitlePart: 'Oneshot',
+    temporaryPageTitles: [
+      'Loading... - MangaDex',
+      'MangaDex - Browser verification...',
+    ],
   },
   {
     host: 'scantrad-union.com',
