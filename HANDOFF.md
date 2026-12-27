@@ -1,16 +1,16 @@
-# Handoff : version 1.4.0 pour le Chrome Web Store (2026-12-27)
+# Handoff : versions 1.4.0 et 1.4.1 pour le Chrome Web Store (2026-12-27)
 
 ## Où on en est
 
-La 1.3.2 est publiée sur le Store. La 1.4.0 y ajoute MyAnimeList, la lecture de weebcentral.com et de mangaleknet.com, la fin des signalements de pages MangaDex encore en chargement, et Angular 22.
+La 1.3.2 est publiée sur le Store. Johan a envoyé la 1.4.0 en examen le 2026-12-27 ; elle est construite depuis a75e40a, avant le découpage en bounded contexts. Si Google la refuse, corriger depuis ce commit, pas depuis `main`.
 
-Vérifié le 2026-12-27 : build de production, 1156 tests Jest, 53 scénarios d'interface, 7 parcours de l'extension construite. Avec l'archive, dans Chromium et réseau simulé : mise à jour depuis la 1.3.2, bibliothèque (chapitre, favori, note) conservée, accord redemandé, rien de suivi avant la réponse, suivi repris après, aucun nouvel avertissement de permission. Non vérifié : vrais sites, notifications, synchronisation entre appareils. Ces chiffres valent pour l'archive 1.4.0 ; ceux de `main` sont dans la CI.
+La 1.4.1 est prête et attend que la 1.4.0 soit publiée. Elle corrige : modifications perdues quand la popup et le suivi enregistrent en même temps (#17, #21), vérification des chapitres qui continuait après « Stop tracking » (#25), lecture des listes de chapitres (#26). Elle compte aussi, dans le résumé quotidien, les sites qui ne reconnaissent plus une série suivie (#24) : seul le nom du site part, ce que `PRIVACY.md`, About et l'écran d'accord annoncent déjà. `DISCLOSURE_VERSION` reste à 2, et rien ne change dans la fiche depuis la 1.4.0.
 
-L'archive se construit depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Elle a été construite le 2026-12-27, avant le découpage en bounded contexts : si Google refuse la 1.4.0, corriger depuis le commit de cette archive, pas depuis `main`. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
+L'archive se construit dans `ExtensionTrackerScan/`, depuis le commit qui a passé la version à 1.4.1 : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
 
 ## Ce qui reste à faire, dans l'ordre
 
-1. Johan envoie la 1.4.0 depuis son compte développeur. Dans [`docs/chrome-web-store.md`](docs/chrome-web-store.md), quatre points changent : description, finalité unique, justifications de `identity` et `alarms`, case « Authentication information ». Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
+1. Attendre la publication de la 1.4.0, puis Johan envoie la 1.4.1 depuis son compte développeur. Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
 2. Supprimer les deux anciens webhooks Discord, si ce n'est pas déjà fait : plus aucune version publiée ne les utilise.
 
 ## MyAnimeList, dans la 1.4.0
@@ -68,4 +68,4 @@ Les lots scellés n°1 et n°2 sont versionnés (`eval/parser/captures/sealed-1.
 
 Depuis `ExtensionTrackerScan/` : `npx jest --maxWorkers=2`, `npm run verify:build`, `npm run verify:ui`, `npm run eval:parser`, `npm run eval:identity`, `npm run eval:new-chapters`, `npm run eval:trust -- <lots scellés>`. La CI lance `verify:architecture`, `verify:code`, `verify:build`, Jest, `verify:evals`, `verify:ui` et `verify:extension` sur chaque pull request et sur `main`, et `verify:mutation` (le domaine) chaque lundi.
 
-Pièges : le logo a une seule source, `src/assets/logo.svg` : après un changement, `npm run icons` refait les PNG et le favicon. La plupart des captures de `verify/baseline/` montrent encore l'ancien logo, sous le seuil de tolérance. dans un conteneur Claude, préfixer `verify:ui` par `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`. Le numéro de version figure dans neuf références de `verify/baseline/` : les changer avec le manifeste.
+Pièges : le logo a une seule source, `src/assets/logo.svg` : après un changement, `npm run icons` refait les PNG et le favicon. La plupart des captures de `verify/baseline/` montrent encore l'ancien logo, sous le seuil de tolérance. dans un conteneur Claude, préfixer `verify:ui` par `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`. Le numéro de version figure dans neuf références de `verify/baseline/` et dans `verify/extension/version.journey.ts` : les changer avec le manifeste.
