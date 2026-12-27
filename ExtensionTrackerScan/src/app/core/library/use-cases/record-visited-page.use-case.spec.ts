@@ -1013,6 +1013,60 @@ describe('RecordVisitedPageUseCase', () => {
     ]);
   });
 
+  // prettier-ignore
+  it.each([
+    ['numbers it', 'https://akazascans.org/solo-leveling-chapter-12/'],
+    ['gives it an opaque id', 'https://erisscans.com/chapter/65d68936ca0-65df9fa29c9/'],
+  ])(
+    'should count a page it no longer recognizes by its site only when the reader follows a series there and the address of the chapter %s',
+    async (_, url) => {
+      const followed = aScan({ title: 'Solo Leveling', chapter: 11, url: siteUrlOf(url) });
+      const { recordVisitedPage, scans, crashReporter, telemetry } = setUp([followed]);
+
+      await recordVisitedPage.execute({ pageTitle: 'Reader', url });
+
+      expect(telemetry.recordedEvents).toEqual([
+        { kind: 'parse-miss', host: new URL(url).hostname },
+      ]);
+      expect(crashReporter.reportedPages).toEqual([]);
+      expect(await scans()).toEqual([followed]);
+    },
+  );
+
+  it('should count nothing of a chapter it does not recognize when the reader follows no series on its site', async () => {
+    const { recordVisitedPage, telemetry } = setUp([
+      aScan({ url: 'https://akazascans.org/solo-leveling-chapter-11/' }),
+    ]);
+
+    await recordVisitedPage.execute({
+      pageTitle: 'Reader',
+      url: 'https://manhwaclan.com/manga/solo-leveling/chapter-12/',
+    });
+
+    expect(telemetry.recordedEvents).toEqual([]);
+  });
+
+  // prettier-ignore
+  it.each([
+    ['the page of a series whose title shows its latest chapter', 'Solo Leveling Chapter 200 - Akaza Scans', 'https://akazascans.org/manga/solo-leveling/'],
+    ['the page of a series filed under a folder named after chapters', 'VIZ | Read Chainsaw Man Manga Free', 'https://www.viz.com/shonenjump/chapters/chainsaw-man'],
+    ['the page of a series filed under a folder as short as an abbreviated chapter', 'Knull (2026) - GlobalComix', 'https://globalcomix.com/c/knull-2026-'],
+    ['the list of the chapters of a series', 'Solo Leveling - Akaza Scans', 'https://akazascans.org/manga/solo-leveling/chapters?page=2'],
+    ['a page whose address names a chapter only in its query', 'Login - Akaza Scans', 'https://akazascans.org/login?next=/solo-leveling-chapter-12/'],
+    ['an article about a chapter', 'Solo Leveling Chapter 12 Spoilers', 'https://akazascans.org/solo-leveling-chapter-12-what-happens/'],
+    ['a novel chapter', 'Super God System - Akaza Scans', 'https://akazascans.org/novel/super-god-system/chapter-85/'],
+    ['a chapter of a supported website still loading', 'MangaDex', 'https://mangadex.org/chapter/8160d350-19a9-499c-88a8-c20a1cd7fe8b'],
+  ])(
+    'should count nothing on a site where the reader follows a series when the page is %s',
+    async (_, pageTitle, url) => {
+      const { recordVisitedPage, telemetry } = setUp([aScan({ url: siteUrlOf(url) })]);
+
+      await recordVisitedPage.execute({ pageTitle, url });
+
+      expect(telemetry.recordedEvents).toEqual([]);
+    },
+  );
+
   it.each(['not-asked', 'declined'] as const)(
     'should keep and report nothing of the pages read when the tracking consent is %s',
     async (consent) => {
@@ -1047,6 +1101,8 @@ const catalogPage = (title: string, chapter: string) => ({
   pageTitle: `Episode ${chapter} | ${title}`,
   url: catalogUrl(chapter),
 });
+
+const siteUrlOf = (url: string): string => new URL('/', url).href;
 
 const contentScriptMessage = (signals: object) => ({
   structuredData: [],

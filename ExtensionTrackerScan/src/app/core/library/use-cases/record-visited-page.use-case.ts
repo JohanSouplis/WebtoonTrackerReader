@@ -32,6 +32,15 @@ export class RecordVisitedPageUseCase {
     switch (parsedPage.kind) {
       case 'not-a-scan':
         return;
+      case 'unrecognized-chapter': {
+        const library = await this.transactions.perform(() =>
+          this.scanRepository.load(),
+        );
+        if (library.tracksSeriesOnSiteOf(parsedPage.page.url)) {
+          this.telemetry.record(parseMissEvent(parsedPage.page));
+        }
+        return;
+      }
       case 'unparsed':
         this.telemetry.record(parseMissEvent(parsedPage.page));
         if ((await this.reportSettings.load()).sendsParseReports) {

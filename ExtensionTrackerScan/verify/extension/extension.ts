@@ -26,6 +26,7 @@ export type StoredScan = {
 
 export class Extension {
   readonly requests: string[] = [];
+  readonly relayed: string[] = [];
   readonly unreplayed: string[] = [];
   readonly errors: string[] = [];
   private readonly heldAnswers = new Map<string, Promise<void>>();
@@ -47,6 +48,7 @@ export class Extension {
         await this.heldAnswers.get(url);
       }
       if (new URL(url).hostname === RELAY_HOST) {
+        this.relayed.push(`${request.postData()}`);
         return route.fulfill({ status: 200, json: {} });
       }
       const page = replayedPage(url);
@@ -174,6 +176,9 @@ export class Extension {
       [
         '# sent by the extension',
         ...this.requests,
+        '',
+        '# received by the relay',
+        ...this.relayed,
         '',
         '# asked but never captured, so aborted',
         ...this.unreplayed,

@@ -45,4 +45,5 @@ export type PageSignals = VisitedPage & {
 export type ParsedPage =
   | { readonly kind: 'reading'; readonly reading: Reading }
   | { readonly kind: 'not-a-scan' }
+  | { readonly kind: 'unrecognized-chapter'; readonly page: VisitedPage }
   | { readonly kind: 'unparsed'; readonly page: VisitedPage };
