@@ -187,3 +187,31 @@ test('following a series while its next chapter is recorded keeps both', async (
   await expect(scan.getByText('Ch. 107')).toBeVisible();
   await extension.prove('followed-while-recording', popup);
 });
+
+test('a damaged row does not hide the rest of the library', async ({
+  extension,
+}) => {
+  const stored = {
+    chapter: '106',
+    url: 'https://akazascans.org/ill-retire-after-saving-the-world-chapter-106/',
+    whenWasItRead: 'Wed Oct 14 2026 20:15:00 GMT+0200 (CEST)',
+    isFavorite: true,
+  };
+  await extension.worker.evaluate(
+    (scans) => chrome.storage.local.set({ scans }),
+    [
+      { ...stored, title: 'Solo Leveling', rating: 8 },
+      { ...stored, title: 'Nano Machine', rating: 0 },
+      stored,
+    ],
+  );
+
+  const popup = await extension.agreeToTracking();
+
+  await expect(row(popup, 'Solo Leveling')).toBeVisible();
+  await expect(row(popup, 'Nano Machine')).toBeVisible();
+  await expect(
+    popup.getByRole('list', { name: 'Library' }).getByRole('listitem'),
+  ).toHaveCount(2);
+  await extension.prove('damaged-row', popup);
+});

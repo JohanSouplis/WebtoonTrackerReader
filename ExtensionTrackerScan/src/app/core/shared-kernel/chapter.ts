@@ -1,7 +1,20 @@
+export class InvalidChapter extends Error {
+  constructor(value: number) {
+    super(`A chapter is zero or a positive number, got ${value}`);
+  }
+}
+
 export class Chapter {
   private constructor(readonly value: number) {}
 
+  static isChapter(value: number): boolean {
+    return Number.isFinite(value) && value >= 0;
+  }
+
   static of(value: number): Chapter {
+    if (!Chapter.isChapter(value)) {
+      throw new InvalidChapter(value);
+    }
     return new Chapter(value);
   }
 
@@ -13,6 +26,6 @@ export class Chapter {
         .replace('-', '.')
         .replace('_', '.'),
     );
-    return Number.isNaN(value) ? undefined : new Chapter(value);
+    return Chapter.isChapter(value) ? new Chapter(value) : undefined;
   }
 }

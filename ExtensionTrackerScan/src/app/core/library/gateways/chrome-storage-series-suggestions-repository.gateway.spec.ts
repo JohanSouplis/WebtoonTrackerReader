@@ -57,6 +57,8 @@ describe('ChromeStorageSeriesSuggestionsRepository', () => {
           { ...STORED_SERIES, chapter: '12' },
           { ...STORED_SERIES, source: 'bookmark' },
           { ...STORED_SERIES, title: '' },
+          { ...STORED_SERIES, title: ' ' },
+          { ...STORED_SERIES, chapter: -1 },
           STORED_SERIES,
           'Solo Leveling',
         ],

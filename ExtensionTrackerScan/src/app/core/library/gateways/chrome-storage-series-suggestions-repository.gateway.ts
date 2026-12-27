@@ -1,3 +1,5 @@
+import { Chapter } from '../../shared-kernel/chapter';
+import { ScanTitle } from '../../shared-kernel/scan-title';
 import {
   HostTrustSnapshot,
   PendingSeriesSnapshot,
@@ -25,9 +27,9 @@ const toPending = (
   const seenAt = dateOf(stored['seenAt']);
   const source = SOURCES.find((known) => known === stored['source']);
   return typeof title === 'string' &&
-    title !== '' &&
+    ScanTitle.isTitle(title) &&
     typeof chapter === 'number' &&
-    Number.isFinite(chapter) &&
+    Chapter.isChapter(chapter) &&
     typeof url === 'string' &&
     typeof host === 'string' &&
     seenAt &&

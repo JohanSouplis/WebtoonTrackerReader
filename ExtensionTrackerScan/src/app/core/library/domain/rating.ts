@@ -7,8 +7,12 @@ export class InvalidRating extends Error {
 export class Rating {
   private constructor(readonly value: number) {}
 
+  static isRating(value: number): boolean {
+    return Number.isInteger(value) && value >= 1 && value <= 10;
+  }
+
   static of(value: number): Rating {
-    if (!Number.isInteger(value) || value < 1 || value > 10) {
+    if (!Rating.isRating(value)) {
       throw new InvalidRating(value);
     }
     return new Rating(value);
