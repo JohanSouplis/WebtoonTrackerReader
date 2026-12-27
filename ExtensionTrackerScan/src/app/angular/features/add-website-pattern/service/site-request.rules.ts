@@ -1,11 +1,7 @@
 import { siteOf } from '../../../../core/domain/site';
 
 export type ProposalStatus =
-  | 'idle'
-  | 'sending'
-  | 'sent'
-  | 'already-supported'
-  | 'failed';
+  'idle' | 'sending' | 'sent' | 'already-supported' | 'failed';
 
 export const isChapterUrl = (text: string): boolean => {
   try {

@@ -37,8 +37,9 @@ type ChangeListener = (changes: object, areaName: string) => void;
 
 const installFakeChrome = (searchCovers: () => Promise<void>) => {
   const listeners = new Set<ChangeListener>();
+  const sentMessages: unknown[] = [];
   const chrome = {
-    sentMessages: [] as unknown[],
+    sentMessages,
     change: (changes: object, areaName: string) =>
       listeners.forEach((listener) => listener(changes, areaName)),
   };
@@ -47,7 +48,7 @@ const installFakeChrome = (searchCovers: () => Promise<void>) => {
     value: {
       runtime: {
         sendMessage: async (message: unknown) => {
-          chrome.sentMessages.push(message);
+          sentMessages.push(message);
           await searchCovers();
         },
       },

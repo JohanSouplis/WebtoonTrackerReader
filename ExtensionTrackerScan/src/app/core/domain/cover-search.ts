@@ -180,13 +180,11 @@ export class CoverSearch {
   private follow(page: PageSignals, from: CoverSource): void {
     const images = imageUrlsOf(page, this.title, from)
       .filter((url) => /^https?:\/\//.test(url))
-      .map(
-        (url): Lead => ({
-          kind: 'image',
-          candidate: candidateFrom(url, page.url),
-          from,
-        }),
-      );
+      .map((url): Lead => ({
+        kind: 'image',
+        candidate: candidateFrom(url, page.url),
+        from,
+      }));
     const seriesPageUrl =
       from === 'page' ? seriesPageUrlOf(page, this.title) : undefined;
     const seriesPage: Lead[] = seriesPageUrl

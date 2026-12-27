@@ -5,10 +5,7 @@ import { SeriesSuggestions } from './series-suggestions';
 import { isVerifiedWebsite } from './verified-websites';
 
 export type TrustReason =
-  | 'tracked-series'
-  | 'catalog-website'
-  | 'verified-website'
-  | 'learned-website';
+  'tracked-series' | 'catalog-website' | 'verified-website' | 'learned-website';
 
 export type ReadingTrust =
   | { readonly kind: 'trusted'; readonly reason: TrustReason }

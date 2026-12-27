@@ -199,8 +199,10 @@ describe('ScanListPage', () => {
     const statesWhenOpened: unknown[] = [];
     await renderPage(new InMemoryScanRepository(TWELVE_SCANS), {
       ratePromptRepository,
-      openReviews: async () =>
-        statesWhenOpened.push((await ratePromptRepository.load())?.state),
+      openReviews: () =>
+        void ratePromptRepository
+          .load()
+          .then((ratePrompt) => statesWhenOpened.push(ratePrompt?.state)),
     });
 
     await userEvent.click(
