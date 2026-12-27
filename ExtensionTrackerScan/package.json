@@ -12,6 +12,7 @@
     "verify:ui": "playwright test -c verify/playwright.config.ts",
     "verify:ui:update": "playwright test -c verify/playwright.config.ts --update-snapshots=all",
     "verify:extension": "node scripts/verified.mjs --start && npm run verify:build && playwright test -c verify/extension/playwright.config.ts",
+    "verify:journey": "node scripts/prove-journey.mjs",
     "verify:code": "eslint src && prettier --check \"src/**/*.{ts,html,css}\" \"{eval,conventions}/**/*.ts\" lint-rules.mjs",
     "verify:architecture": "depcruise src --config .dependency-cruiser.cjs",
     "verify:evals": "tsc -p eval && npm run -s eval:parser && npm run -s eval:identity && npm run -s eval:trust && npm run -s eval:new-chapters",

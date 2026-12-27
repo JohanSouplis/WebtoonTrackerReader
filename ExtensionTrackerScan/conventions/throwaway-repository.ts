@@ -19,6 +19,7 @@ const COPIED = [
   '.githooks/pre-push',
   'ExtensionTrackerScan/scripts/verification.mjs',
   'ExtensionTrackerScan/scripts/verified.mjs',
+  'ExtensionTrackerScan/scripts/prove-journey.mjs',
   'ExtensionTrackerScan/verify/.gitignore',
   'ExtensionTrackerScan/verify/extension/playwright.config.ts',
   'ExtensionTrackerScan/verify/extension/verified.reporter.mjs',
