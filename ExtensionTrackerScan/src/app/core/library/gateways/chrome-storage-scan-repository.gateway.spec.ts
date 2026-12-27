@@ -137,6 +137,30 @@ describe('ChromeStorageScanRepository', () => {
     expect((await repository.load()).snapshot()).toEqual(renamed.snapshot());
   });
 
+  it('should keep every scan it can name when a stored one is damaged', async () => {
+    const stored = {
+      chapter: '12',
+      url: 'url.com',
+      whenWasItRead: STORED_DATE,
+      isFavorite: true,
+    };
+    useStorage({
+      scans: [
+        { ...stored, title: 'Solo Leveling', rating: 0 },
+        { ...stored, title: 'Martial Peak', chapter: 'abc', rating: 9 },
+        { ...stored, title: ' ' },
+        stored,
+      ],
+    });
+
+    const library = await new ChromeStorageScanRepository().load();
+
+    expect(library.snapshot()).toMatchObject([
+      { title: 'Solo Leveling', chapter: 12, rating: undefined },
+      { title: 'Martial Peak', chapter: 0, rating: 9 },
+    ]);
+  });
+
   it('should ignore the stored aliases it cannot read', async () => {
     useStorage({
       scans: [

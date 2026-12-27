@@ -1,3 +1,6 @@
+import { Chapter } from '../../shared-kernel/chapter';
+import { ScanTitle } from '../../shared-kernel/scan-title';
+import { Rating } from '../domain/rating';
 import { ScanLibrary } from '../domain/scan-library';
 import { ScanSnapshot } from '../domain/scan-snapshot';
 import { ScanRepository } from '../ports/scan-repository.port';
@@ -20,21 +23,33 @@ type StoredScan = {
   readonly readOn?: StoredReadingOrigin;
 };
 
+const isTitle = (stored: unknown): stored is string =>
+  typeof stored === 'string' && ScanTitle.isTitle(stored);
+
+const chapterOf = (stored: unknown): number => {
+  const chapter = Number(stored);
+  return Chapter.isChapter(chapter) ? chapter : 0;
+};
+
+const ratingOf = (stored: unknown): number | undefined =>
+  typeof stored === 'number' && Rating.isRating(stored) ? stored : undefined;
+
 const aliasesOf = (stored: unknown): string[] | undefined => {
-  const aliases = Array.isArray(stored)
-    ? stored.filter((alias): alias is string => typeof alias === 'string')
-    : [];
+  const aliases = Array.isArray(stored) ? stored.filter(isTitle) : [];
   return aliases.length === 0 ? undefined : aliases;
 };
 
-const toSnapshot = (stored: Record<string, unknown>): ScanSnapshot => ({
-  title: String(stored['title']),
-  chapter: Number(stored['chapter']),
+const toSnapshot = (
+  title: string,
+  stored: Record<string, unknown>,
+): ScanSnapshot => ({
+  title,
+  chapter: chapterOf(stored['chapter']),
   url: String(stored['url']),
   readAt: new Date(String(stored['whenWasItRead'])),
   origin: readingOriginOf(stored['readOn']),
   isFavorite: stored['isFavorite'] === true,
-  rating: typeof stored['rating'] === 'number' ? stored['rating'] : undefined,
+  rating: ratingOf(stored['rating']),
   seriesUrl:
     typeof stored['seriesUrl'] === 'string' ? stored['seriesUrl'] : undefined,
   aliases: aliasesOf(stored['aliases']),
@@ -62,7 +77,15 @@ export class ChromeStorageScanRepository implements ScanRepository {
       Record<typeof SCANS_KEY, unknown>
     >({ [SCANS_KEY]: [] });
     return ScanLibrary.restore(
-      Array.isArray(scans) ? scans.filter(isRecord).map(toSnapshot) : [],
+      Array.isArray(scans)
+        ? scans
+            .filter(isRecord)
+            .flatMap((stored) =>
+              isTitle(stored['title'])
+                ? [toSnapshot(stored['title'], stored)]
+                : [],
+            )
+        : [],
     );
   }
 

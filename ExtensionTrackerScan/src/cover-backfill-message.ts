@@ -13,6 +13,8 @@ export const parseCoverBackfillMessage = (
   message['kind'] === 'backfill-covers' &&
   Array.isArray(message['titles'])
     ? message['titles'].flatMap((title) =>
-        typeof title === 'string' && title !== '' ? [ScanTitle.of(title)] : [],
+        typeof title === 'string' && ScanTitle.isTitle(title)
+          ? [ScanTitle.of(title)]
+          : [],
       )
     : undefined;
