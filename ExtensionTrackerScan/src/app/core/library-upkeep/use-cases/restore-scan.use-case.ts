@@ -19,7 +19,11 @@ export class RestoreScanUseCase {
     const title = ScanTitle.of(scan.title);
     return this.transactions.perform(async () => {
       const library = await this.scanRepository.load();
-      library.reinstate(scan);
+      for (const twin of library.titlesOfSeries(scan)) {
+        await this.coverRepository.move(twin, title);
+        await this.watchRepository.move(twin, title);
+      }
+      library.undoRemoval(scan);
       if (cover) {
         await this.coverRepository.update(title, settleCover(cover));
       }

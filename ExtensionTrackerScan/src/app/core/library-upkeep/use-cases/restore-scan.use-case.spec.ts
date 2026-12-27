@@ -75,6 +75,52 @@ describe('RestoreScanUseCase', () => {
     expect(library).toEqual([{ ...readAgain, isFavorite: true }]);
   });
 
+  it('should show the deleted series once, under the title the reader gave it, when a site showed it under another one before the undo', async () => {
+    const deleted = aScan({
+      title: 'Nano Machine',
+      chapter: 10,
+      readAt: new Date('2025-03-10T10:00:00Z'),
+      isFavorite: true,
+      aliases: ['Nano Suit'],
+    });
+    const readAgain = [
+      aScan({
+        title: 'Nanomachine',
+        chapter: 11,
+        readAt: new Date('2025-03-10T10:01:00Z'),
+      }),
+      aScan({
+        title: 'Nano Suit',
+        chapter: 12,
+        readAt: new Date('2025-03-10T10:02:00Z'),
+      }),
+    ];
+    const coverRepository = new InMemoryCoverRepository({
+      Nanomachine: FOUND,
+    });
+
+    const library = await new RestoreScanUseCase(
+      new InMemoryScanRepository(readAgain),
+      coverRepository,
+      new InMemoryChapterWatchRepository(),
+      new InMemoryTransactionPerformer(),
+    ).execute({ scan: deleted, cover: MISSING });
+
+    expect(library).toEqual([
+      {
+        ...readAgain[1],
+        title: 'Nano Machine',
+        isFavorite: true,
+        aliases: ['Nano Suit', 'Nanomachine'],
+      },
+    ]);
+    expect(
+      await coverRepository.find(
+        ['Nano Machine', 'Nanomachine'].map(ScanTitle.of),
+      ),
+    ).toEqual(new Map([['Nano Machine', FOUND]]));
+  });
+
   it('should keep a cover found after the deletion when the deleted scan had none', async () => {
     const coverRepository = new InMemoryCoverRepository({
       'Solo Leveling': FOUND,

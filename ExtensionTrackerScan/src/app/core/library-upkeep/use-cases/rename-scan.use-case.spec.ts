@@ -157,6 +157,17 @@ describe('RenameScanUseCase', () => {
     },
   );
 
+  it('should fail with SeriesAlreadyTracked when the new title is close to both the old one and another scan', async () => {
+    const { rename } = setUp([
+      aScan({ title: 'Nano Machines' }),
+      aScan({ title: 'Nanomachine' }),
+    ]);
+
+    await expect(rename('Nano Machines', 'Nano Machine')).rejects.toMatchObject(
+      { trackedTitle: ScanTitle.of('Nanomachine') },
+    );
+  });
+
   it('should fail with ScanNotFound when no scan has the title', async () => {
     const { rename } = setUp([aScan({ title: 'Punch' })]);
 
