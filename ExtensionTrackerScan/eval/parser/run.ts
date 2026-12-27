@@ -52,6 +52,21 @@ type Slice = {
   readonly record: (page: VisitedPage) => Recorded | undefined;
 };
 
+const KNOWN_ERRORS: Readonly<Record<string, number>> = {
+  'adversarial-tune | history import (title and url)': 1,
+  'sealed-1 (judged once on unseen hosts, then tuned on) | history import (title and url)': 1,
+  'sealed-1 (judged once on unseen hosts, then tuned on) | content script (page signals)': 1,
+};
+
+const regressions: string[] = [];
+
+const expectNoNewError = (measure: string, errors: number): void => {
+  const known = KNOWN_ERRORS[measure] ?? 0;
+  if (errors > known) {
+    regressions.push(`${measure}: ${errors} instead of ${known}`);
+  }
+};
+
 const isSupported = ({ url }: VisitedPage): boolean =>
   WEBSITE_PATTERNS.some(({ host }) => url.includes(host));
 
@@ -113,6 +128,7 @@ const report = (slice: Slice): { recorded: number; exact: number } => {
       `  FALSE+ ${describe(falsePositive)} <- ${page.pageTitle} | ${page.url}`,
     );
   }
+  expectNoNewError(slice.name, wrong + falsePositives.length);
   return { recorded, exact };
 };
 
@@ -244,6 +260,10 @@ const reportCaptured = (
     ).length;
     console.log(
       `${mode.name}: chapter pages ${chapterPageCount}: exact ${count('exact')} (${percent(count('exact'), chapterPageCount)}), wrong ${count('wrong')}, missed ${count('missed')}; other pages ${pages.length - chapterPageCount}: recorded ${count('false-positive')}`,
+    );
+    expectNoNewError(
+      `${name} | ${mode.name}`,
+      count('wrong') + count('false-positive'),
     );
     if (!listsPages) {
       continue;
@@ -387,6 +407,10 @@ const reportClimb = (
     console.log(
       `${mode.name}: feasible ${feasible.length} of ${chapterPages.length} chapter pages: exact ${exact} (${percent(exact, feasible.length)}), missed ${count(feasible, 'missed')}; all chapter pages: exact ${count(chapterPages, 'exact')}, wrong ${count(chapterPages, 'wrong')}, missed ${count(chapterPages, 'missed')}; other pages ${pages.length - chapterPages.length}: recorded ${count(pages, 'false-positive')}`,
     );
+    expectNoNewError(
+      `${name} | ${mode.name}`,
+      count(chapterPages, 'wrong') + count(pages, 'false-positive'),
+    );
   }
   if (!listsPages) {
     return;
@@ -478,6 +502,10 @@ const reportAdversarial = (
     console.log(
       `${mode.name}: chapter pages ${chapterPageCount}: exact ${count('exact')}, wrong ${count('wrong')}, missed ${count('missed')}; other pages ${pages.length - chapterPageCount}: recorded ${count('false-positive')}`,
     );
+    expectNoNewError(
+      `${name} | ${mode.name}`,
+      count('wrong') + count('false-positive'),
+    );
     if (!listsPages) {
       continue;
     }
@@ -518,9 +546,25 @@ reportAdversarial(
 );
 
 const verified = verifiedWebsites();
+const isListUpToDate =
+  JSON.stringify(verified) === JSON.stringify(VERIFIED_WEBSITES);
 console.log('\n## verified websites shown on the Add website screen');
 console.log(
-  JSON.stringify(verified) === JSON.stringify(VERIFIED_WEBSITES)
+  isListUpToDate
     ? `${verified.length} verified, committed list up to date`
     : `${verified.length} verified, committed list stale: run npm run sites:verified`,
 );
+
+if (regressions.length > 0) {
+  console.error(
+    `\nMore wrong readings or recorded non-chapters than before. A wrong reading is worse than a missed one: narrow the rule until these are gone.\n  ${regressions.join('\n  ')}`,
+  );
+}
+if (!isListUpToDate) {
+  console.error(
+    '\nThe verified websites are stale: run npm run sites:verified and commit the file.',
+  );
+}
+if (regressions.length > 0 || !isListUpToDate) {
+  process.exitCode = 1;
+}

@@ -3,7 +3,10 @@ import heldOut from './captures/held-out.json';
 import negatives from './captures/negatives.json';
 import nonEnglish from './captures/non-english.json';
 import official from './captures/official.json';
-import { PageImage, PageLink } from '../../src/app/core/page-recognition/domain/parsed-page';
+import {
+  PageImage,
+  PageLink,
+} from '../../src/app/core/page-recognition/domain/parsed-page';
 import { PageSignalsMessage } from '../../src/page-signals-message';
 
 type StructuredDataCapture = {

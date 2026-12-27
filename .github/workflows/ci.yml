@@ -44,6 +44,7 @@ jobs:
           cache-dependency-path: ExtensionTrackerScan/package-lock.json
       - run: npm ci
       - run: npx jest --maxWorkers=2
+      - run: npm run verify:evals
 
   ui:
     runs-on: ubuntu-24.04

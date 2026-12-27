@@ -9,6 +9,7 @@ import { InMemoryCrashReporter } from '../../src/app/core/page-recognition/gatew
 import { InMemoryReportSettingsRepository } from '../../src/app/core/consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemoryScanRepository } from '../../src/app/core/library/gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../../src/app/core/library/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../src/app/core/platform/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { InMemoryTelemetryRecorder } from '../../src/app/core/diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../../src/app/core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { ConfirmPendingSeriesUseCase } from '../../src/app/core/library/use-cases/confirm-pending-series.use-case';
@@ -19,6 +20,7 @@ import { parsePageSignals } from '../../src/page-signals-message';
 import {
   ADVERSARIAL_BLIND_PAGES,
   ADVERSARIAL_TUNE_PAGES,
+  SEALED_1_PAGES,
 } from '../parser/adversarial-pages';
 import {
   CAPTURED_PAGES,
@@ -130,6 +132,7 @@ const repositorySets: PageSet[] = [
   ...[
     { name: 'adversarial-tune', pages: ADVERSARIAL_TUNE_PAGES },
     { name: 'adversarial-blind', pages: ADVERSARIAL_BLIND_PAGES },
+    { name: 'sealed-1', pages: SEALED_1_PAGES },
   ].map(({ name, pages }) => ({
     name,
     pages: pages.map((page) => ({
@@ -160,6 +163,7 @@ const reader = () => {
   const scanRepository = new InMemoryScanRepository();
   const suggestionsRepository = new InMemorySeriesSuggestionsRepository();
   const telemetry = new InMemoryTelemetryRecorder();
+  const transactions = new InMemoryTransactionPerformer();
   const visit = async (
     page: TrustPage,
     mode: Mode,
@@ -177,6 +181,7 @@ const reader = () => {
         new InMemoryCrashReporter(),
         new InMemoryReportSettingsRepository({ sendsParseReports: false }),
         telemetry,
+        transactions,
       ).execute();
       return true;
     }
@@ -188,6 +193,7 @@ const reader = () => {
       new InMemoryReportSettingsRepository({ sendsParseReports: false }),
       new FixedClock(readAt),
       telemetry,
+      transactions,
     );
     for (const message of page.messages) {
       const signals = parsePageSignals(message);
@@ -208,8 +214,13 @@ const reader = () => {
       scanRepository,
       suggestionsRepository,
       telemetry,
+      transactions,
     ),
-    dismiss: new DismissPendingSeriesUseCase(suggestionsRepository, telemetry),
+    dismiss: new DismissPendingSeriesUseCase(
+      suggestionsRepository,
+      telemetry,
+      transactions,
+    ),
   };
 };
 
@@ -224,7 +235,8 @@ const outcomeOf = (
   waiting: readonly { title: string; chapter: number }[],
 ): Outcome => {
   if (entered.length > 0) {
-    return `entered ${verdictOf(expected, entered) === 'wrong' ? 'WRONG' : verdictOf(expected, entered)}`;
+    const verdict = verdictOf(expected, entered);
+    return `entered ${verdict === 'wrong' ? 'WRONG' : verdict}`;
   }
   if (waiting.length > 0) {
     return `waiting ${verdictOf(expected, waiting)}`;
@@ -346,7 +358,8 @@ const withLearnedTrust = async (pages: readonly TrustPage[], mode: Mode) => {
 const line = (counts: ReadonlyMap<string, number>): string =>
   [...counts].map(([outcome, count]) => `${outcome} ${count}`).join(' · ');
 
-const report = async (set: PageSet): Promise<void> => {
+const report = async (set: PageSet): Promise<number> => {
+  let badEntries = 0;
   const chapters = set.pages.filter(
     ({ expected }) => expected.kind === 'reading',
   );
@@ -361,6 +374,7 @@ const report = async (set: PageSet): Promise<void> => {
     console.log(`### ${mode}, empty library (${measured} pages)`);
     console.log(`  ${line(counts)}`);
     wrongs.forEach((wrong) => console.log(wrong));
+    badEntries += wrongs.length;
     const learned = await withLearnedTrust(set.pages, mode);
     console.log(
       `### ${mode}, a reader who answers every question, site by site in capture order`,
@@ -368,14 +382,22 @@ const report = async (set: PageSet): Promise<void> => {
     console.log(`  ${line(learned.counts)}`);
     learned.wrongs.forEach((wrong) => console.log(wrong));
   }
+  return badEntries;
 };
 
 const main = async (): Promise<void> => {
   console.log(
     'Entered: the reading went into the library without a question. Waiting: it became a new series to confirm.',
   );
+  let badEntries = 0;
   for (const set of [...repositorySets, ...sealedSets]) {
-    await report(set);
+    badEntries += await report(set);
+  }
+  if (badEntries > 0) {
+    console.error(
+      `\nReadings that entered an empty library wrongly: ${badEntries}. A wrong scan costs more than a question: make the reading wait for the reader (readingTrustOf), or fix how the page is parsed.`,
+    );
+    process.exitCode = 1;
   }
 };
 
