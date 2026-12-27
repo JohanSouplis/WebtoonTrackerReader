@@ -7,4 +7,14 @@
   (trackingToggled)="toggleTracking($event)"
   (parseReportsToggled)="toggleParseReports($event)"
   (rateRequested)="openReviews()"
-/>
+>
+  @if (store.readingLists().length > 0) {
+  <app-reading-lists
+    [lists]="store.readingLists()"
+    [isTracking]="consentStore.isTracking()"
+    (connectRequested)="readingListSync.connect($event)"
+    (disconnectRequested)="readingListSync.disconnect($event)"
+    (wholeLibraryRequested)="readingListSync.sendWholeLibrary($event)"
+  />
+  }
+</app-about-sections>

@@ -78,9 +78,11 @@ src/app/angular/
         organisms/  website-proposal-form/ · verified-websites/
     about/                           bouton « About » (i), route 'about'
       about.providers.ts
+      service/  reading-list-view.vm.ts · reading-list-sync.port.ts
+      gateways/ chrome-runtime-reading-list-sync.gateway.ts · in-memory-reading-list-sync.gateway.ts
       ui/
         pages/      about/           about.page.ts · .html · about.store.ts
-        organisms/  about-sections/
+        organisms/  about-sections/ · reading-lists/
   shared/ui/                         organisms, templates et stores partagés par 2 features ou plus
     tracking-consent/                tracking-consent.store.ts (l'amorçage et About)
 ```
@@ -95,6 +97,8 @@ src/app/angular/
   sans navigation ni `<router-outlet>`, ou l'application. Sans `<router-outlet>`, aucune page ne se construit et
   aucune ne lit ni ne déclenche rien. Après la réponse, l'application ouvre la page de l'adresse.
 - En développement (`ng serve`), le suivi est accepté d'office ; `?consent-not-asked` montre l'écran de consentement.
+  About y propose AniList et MyAnimeList sans les contacter ; `?reading-lists` montre un compte connecté et une session
+  expirée.
 
 ## Un composant, un dossier
 
