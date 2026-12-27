@@ -8,11 +8,7 @@ import { Expected } from './captured-pages';
 export type Recorded = { readonly title: string; readonly chapter: number };
 
 export type CapturedOutcome =
-  | 'exact'
-  | 'missed'
-  | 'wrong'
-  | 'ignored'
-  | 'false-positive';
+  'exact' | 'missed' | 'wrong' | 'ignored' | 'false-positive';
 
 export const READ_AT = new Date('2025-01-01T00:00:00Z');
 

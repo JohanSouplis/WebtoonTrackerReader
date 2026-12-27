@@ -45,7 +45,7 @@ export class QrCodeComponent {
   readonly label = input.required<string>();
   protected readonly code = computed(() => {
     const code = qrcode(0, 'M');
-    // qrcode-generator keeps the low byte of each char code: hand it UTF-8 bytes.
+    // External: qrcode-generator keeps the low byte of each char code: hand it UTF-8 bytes.
     code.addData(asBytes(this.text()), 'Byte');
     code.make();
     const side = code.getModuleCount() + 2 * QUIET_ZONE;

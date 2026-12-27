@@ -16,6 +16,7 @@ type Slice = {
   readonly pairs: readonly TitlePair[];
   readonly isSameSeries: boolean;
   readonly listsErrors: boolean;
+  readonly mustStayApart?: true;
 };
 
 const VERDICTS: readonly SeriesMatch[] = ['same', 'ambiguous', 'different'];
@@ -40,6 +41,7 @@ const isMergedByLibrary = ([followedTitle, readTitle]: TitlePair): boolean => {
       chapter: 1,
       url: 'https://followed.example/chapter-1',
       readAt: FOLLOWED_AT,
+      origin: 'unknown',
       isFavorite: false,
     },
   ]);
@@ -49,6 +51,7 @@ const isMergedByLibrary = ([followedTitle, readTitle]: TitlePair): boolean => {
     chapter: Chapter.of(2),
     url: 'https://read.example/chapter-2',
     readAt: READ_AT,
+    origin: 'unknown',
   });
   return library.snapshot().length === 1;
 };
@@ -83,6 +86,7 @@ const slices: readonly Slice[] = [
     pairs: HARD_NEGATIVES,
     isSameSeries: false,
     listsErrors: true,
+    mustStayApart: true,
   },
   {
     name: 'homonyms (identical titles, different series)',
@@ -141,3 +145,13 @@ const totals = slices.reduce(
 console.log(
   `\n## overall "same series"\nprecision ${percent(totals.trueMerges, totals.trueMerges + totals.falseMerges)} (${totals.falseMerges} false merges), recall ${percent(totals.trueMerges, totals.positives)} of ${totals.positives} same-series pairs`,
 );
+
+const forbiddenMerges = slices
+  .filter(({ mustStayApart }) => mustStayApart)
+  .flatMap(({ pairs }) => pairs.filter(isMergedByLibrary));
+if (forbiddenMerges.length > 0) {
+  console.error(
+    `\n${forbiddenMerges.length} different series merged. A false merge overwrites the chapter of another series: make SeriesKey.match() answer "ambiguous" or "different" for ${forbiddenMerges.map(describe).join(', ')}`,
+  );
+  process.exitCode = 1;
+}

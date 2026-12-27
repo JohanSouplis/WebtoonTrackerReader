@@ -14,6 +14,7 @@ import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/
 import { ConfirmPendingSeriesUseCase } from './confirm-pending-series.use-case';
 import { DismissPendingSeriesUseCase } from './dismiss-pending-series.use-case';
 import {
+  hostTrust,
   OTHER_UNCERTAIN_HOST,
   pendingSeries,
   uncertainPage,
@@ -95,6 +96,19 @@ describe('DismissPendingSeriesUseCase', () => {
     await recordVisitedPage.execute(uncertainPage('Vagabond', 12));
 
     expect((await pending()).map(({ title }) => title)).toEqual(['Vagabond']);
+  });
+
+  it('should remember only the last 20 titles refused on a site', async () => {
+    const titles = Array.from({ length: 20 }, (_, index) => `ranking ${index}`);
+    const { dismiss, recordVisitedPage, pending } = setUp(
+      waiting([RANKING], [hostTrust({ dismissedTitles: titles })]),
+    );
+    await dismiss('Weekly Ranking');
+
+    await recordVisitedPage.execute(uncertainPage('Ranking 18', 1));
+    await recordVisitedPage.execute(uncertainPage('Ranking 19', 1));
+
+    expect((await pending()).map(({ title }) => title)).toEqual(['Ranking 19']);
   });
 
   it('should fail and change nothing when the series no longer waits', async () => {

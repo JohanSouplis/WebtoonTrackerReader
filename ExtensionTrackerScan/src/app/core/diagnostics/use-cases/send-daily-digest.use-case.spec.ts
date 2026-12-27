@@ -172,6 +172,23 @@ describe('SendDailyDigestUseCase', () => {
     ]);
   });
 
+  it('should count the sites after the first hundred of the day together', async () => {
+    const { digests, recordAt, sendDigestAt } = aTelemetry();
+    for (let site = 1; site <= 102; site++) {
+      await recordAt(
+        '2026-10-22T10:00:00Z',
+        check(`site${site}.com`, 'up-to-date'),
+      );
+    }
+
+    await sendDigestAt('2026-10-23T00:10:00Z');
+
+    expect(digests()[0]?.topCheckedHosts[0]).toMatchObject({
+      host: '(other)',
+      total: 2,
+    });
+  });
+
   it("should send a day's digest only once", async () => {
     const { digests, recordAt, sendDigestAt } = aTelemetry();
     await recordAt('2026-10-22T10:00:00Z', check('toonily.com', 'up-to-date'));

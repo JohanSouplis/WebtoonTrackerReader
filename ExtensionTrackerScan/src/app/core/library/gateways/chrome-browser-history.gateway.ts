@@ -66,7 +66,7 @@ const visitOf = ({ title, url, lastVisitTime }: DatedItem): HistoryVisit => ({
 });
 
 const originOfVisit = (visit: chrome.history.VisitItem): ReadingOrigin => {
-  // @types/chrome does not declare isLocal, which Chrome 115 added.
+  // External: @types/chrome does not declare isLocal, which Chrome 115 added.
   const isLocal: unknown = 'isLocal' in visit ? visit.isLocal : undefined;
   if (typeof isLocal !== 'boolean') {
     return 'unknown';
