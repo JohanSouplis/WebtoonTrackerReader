@@ -1,26 +1,36 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   inject,
   OnInit,
 } from '@angular/core';
+import { ScanTitle } from '../../../../../../core/domain/scan-title';
 import { AnswerRatePromptUseCase } from '../../../../../../core/use-cases/answer-rate-prompt.use-case';
 import { ChangeParseReportsUseCase } from '../../../../../../core/use-cases/change-parse-reports.use-case';
 import { DeclineTrackingConsentUseCase } from '../../../../../../core/use-cases/decline-tracking-consent.use-case';
 import { StopIgnoringSiteUseCase } from '../../../../../../core/use-cases/stop-ignoring-site.use-case';
 import manifest from '../../../../../../../manifest.json';
 import {
+  CLOCK,
+  LIST_ACCOUNT_REPOSITORY,
+  OFFERED_READING_LISTS,
+  READING_LIST_SYNC,
   REPORT_SETTINGS_REPOSITORY,
+  SCAN_REPOSITORY,
+  SERIES_LINK_REPOSITORY,
   SERIES_SUGGESTIONS_REPOSITORY,
   STORE_LISTING,
 } from '../../../../../injection-tokens';
 import { TrackingConsentStore } from '../../../../../shared/ui/tracking-consent/tracking-consent.store';
+import { readingListViewsOf } from '../../../service/reading-list-view.vm';
 import { AboutSectionsComponent } from '../../organisms/about-sections/about-sections.component';
+import { ReadingListsComponent } from '../../organisms/reading-lists/reading-lists.component';
 import { AboutStore } from './about.store';
 
 @Component({
   selector: 'app-about',
-  imports: [AboutSectionsComponent],
+  imports: [AboutSectionsComponent, ReadingListsComponent],
   templateUrl: './about.page.html',
   styleUrl: './about.page.css',
   providers: [AboutStore],
@@ -38,6 +48,13 @@ export class AboutPage implements OnInit {
   private readonly stopIgnoringSiteUseCase = inject(StopIgnoringSiteUseCase);
   private readonly answerRatePrompt = inject(AnswerRatePromptUseCase);
   private readonly storeListing = inject(STORE_LISTING);
+  private readonly offeredReadingLists = inject(OFFERED_READING_LISTS);
+  private readonly listAccountRepository = inject(LIST_ACCOUNT_REPOSITORY);
+  private readonly seriesLinkRepository = inject(SERIES_LINK_REPOSITORY);
+  private readonly scanRepository = inject(SCAN_REPOSITORY);
+  private readonly clock = inject(CLOCK);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly readingListSync = inject(READING_LIST_SYNC);
   protected readonly store = inject(AboutStore);
   protected readonly consentStore = inject(TrackingConsentStore);
   protected readonly version = manifest.version;
@@ -57,6 +74,10 @@ export class AboutPage implements OnInit {
       .catch((error: unknown) =>
         console.error('Error retrieving the ignored sites:', error),
       );
+    this.destroyRef.onDestroy(
+      this.readingListSync.onChange(() => this.refreshReadingLists()),
+    );
+    this.refreshReadingLists();
   }
 
   protected async stopIgnoringSite(host: string): Promise<void> {
@@ -82,5 +103,30 @@ export class AboutPage implements OnInit {
   protected async openReviews(): Promise<void> {
     await this.answerRatePrompt.execute('rate');
     this.storeListing.openReviews();
+  }
+
+  private refreshReadingLists(): void {
+    this.showReadingLists().catch((error: unknown) =>
+      console.error('Error retrieving the reading lists:', error),
+    );
+  }
+
+  private async showReadingLists(): Promise<void> {
+    const accounts = await this.listAccountRepository.load();
+    const scans = (await this.scanRepository.load()).snapshot();
+    const titles = scans.map(({ title }) => ScanTitle.of(title));
+    const links = await Promise.all(
+      this.offeredReadingLists.map(
+        async ({ id }) =>
+          [id, await this.seriesLinkRepository.find(id, titles)] as const,
+      ),
+    );
+    this.store.showReadingLists(
+      readingListViewsOf(
+        this.offeredReadingLists,
+        { accounts, links: new Map(links), scans },
+        this.clock.now(),
+      ),
+    );
   }
 }

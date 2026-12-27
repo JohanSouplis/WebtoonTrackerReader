@@ -13,6 +13,16 @@ L'archive se construit depuis `main` à jour, dans `ExtensionTrackerScan/` : `np
 1. Johan envoie la 1.3.2 depuis son compte développeur. Les textes et déclarations de [`docs/chrome-web-store.md`](docs/chrome-web-store.md) n'ont pas changé. Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
 2. Supprimer les deux anciens webhooks Discord : la 1.3.0, qui ne les utilise plus, est publiée.
 
+## Livré sur `main`, à publier : MyAnimeList
+
+Quand le lecteur lit un chapitre, l'extension avance sa liste MyAnimeList, s'il y a connecté son compte dans About. AniList est codé mais éteint : sans identifiant client, il n'est ni affiché ni contacté. Les règles : [`domain-model.md`](ExtensionTrackerScan/docs/standards/core/domain-model.md), « Les listes AniList et MyAnimeList ».
+
+- **À la publication**, `DISCLOSURE_VERSION` passe à 2 : chaque lecteur est interrogé de nouveau, et le suivi attend sa réponse.
+- **MyAnimeList** : l'identifiant client de Johan est dans `reading-lists.ts`.
+- **AniList** : accord demandé par mail à contact@anilist.co le 2026-12-25, réponse attendue. Johan a choisi le 2026-12-27 de sortir MyAnimeList seul en attendant. Pour l'allumer : [`docs/chrome-web-store.md`](docs/chrome-web-store.md), partie 6.
+- **Vrais services** : la recherche a été comparée le 2026-12-25 à leurs vraies réponses, sur 16 titres connus. 13 sont reconnus sur chacun, aucun de travers. Les homonymes (*Wind Breaker*) sont écartés, et renommer ne suffit pas à les départager. Le 2026-12-25, l'extension construite a aussi été essayée avec le vrai compte MyAnimeList de Johan : connexion, ajout au chapitre 3, passage au 4, pas de recul au 2, déconnexion. Jamais essayées en vrai : la connexion et l'écriture sur AniList.
+- **Vérifié le 2026-12-27** : build de production, 1156 tests Jest, 53 scénarios d'interface, 7 parcours de l'extension construite, dont un pour MyAnimeList simulé (connexion, envoi, chapitre plus bas, déconnexion).
+
 ## Ce qui est livré sur `main`
 
 - **Méthode.** pstack (portage Claude Code `@jiroamato/pstack` 0.19.0) dans `.claude/`, standards de code dans `ExtensionTrackerScan/docs/standards/` (font autorité sur le code).

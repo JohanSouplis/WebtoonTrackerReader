@@ -13,7 +13,7 @@ describe('ChromeStorageTrackingConsentRepository', () => {
       expect(await repository.load()).toBe(choice);
       expect(items['tracking-consent']).toEqual({
         choice,
-        disclosureVersion: 1,
+        disclosureVersion: 2,
         answeredAt: '2026-12-24T09:00:00.000Z',
       });
     },
@@ -21,8 +21,8 @@ describe('ChromeStorageTrackingConsentRepository', () => {
 
   it.each`
     reason                            | difference
-    ${'the disclosure changed since'} | ${{ disclosureVersion: 0 }}
-    ${'the disclosure is unknown'}    | ${{ disclosureVersion: '1' }}
+    ${'the disclosure changed since'} | ${{ disclosureVersion: 1 }}
+    ${'the disclosure is unknown'}    | ${{ disclosureVersion: '2' }}
     ${'the choice is unknown'}        | ${{ choice: 'maybe' }}
     ${'the date cannot be read'}      | ${{ answeredAt: 'yesterday' }}
     ${'the date is missing'}          | ${{ answeredAt: undefined }}
@@ -78,7 +78,7 @@ const ANSWERED_AT = new Date('2026-12-24T09:00:00Z');
 
 const GRANTED = {
   choice: 'granted',
-  disclosureVersion: 1,
+  disclosureVersion: 2,
   answeredAt: '2026-12-24T09:00:00.000Z',
 };
 

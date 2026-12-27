@@ -57,6 +57,8 @@ src/
   reading-history-import.ts l'import de l'historique : au réveil, toutes les heures et à chaque réponse au consentement
   library-write-queue.ts   la file des écritures de la bibliothèque par le service worker
   new-chapters-alarm.ts    l'alarme de la veille des chapitres, et l'ouverture d'une notification cliquée
+  reading-list-sync.ts     les passes vers AniList et MyAnimeList, et les demandes d'About (connecter, déconnecter, tout envoyer)
+  reading-list-message.ts  frontière : réduit une demande d'About, et n'accepte que celles des pages de l'extension
   telemetry-alarm.ts       l'alarme du résumé du jour, et les erreurs non rattrapées du service worker
   telemetry-message.ts     frontière : réduit le message d'erreur de la popup, de l'offscreen ou du content script
   thrown-error.ts          frontière : réduit une erreur levée (`unknown`) en nom, message et pile
@@ -69,6 +71,8 @@ src/
                            chapter-watch.ts · chapter-check.ts · fetched-page.ts · report-settings.ts
                            rate-prompt.ts · telemetry.ts · scan-merge.ts
                            series-suggestions.ts · reading-trust.ts · tracking-consent.ts
+                           reading-lists.ts (les services et leur identifiant client public, en un seul endroit)
+                           list-account.ts · list-series.ts · list-sync.ts
     use-cases/             record-visited-page.use-case.ts · import-reading-history.use-case.ts
                            delete-scan.use-case.ts · restore-scan.use-case.ts
                            rename-scan.use-case.ts · merge-scans.use-case.ts · unmerge-scans.use-case.ts
@@ -84,6 +88,8 @@ src/
                            dismiss-pending-series.use-case.ts · stop-ignoring-site.use-case.ts
                            ask-for-tracking-consent.use-case.ts · grant-tracking-consent.use-case.ts
                            decline-tracking-consent.use-case.ts
+                           sync-reading-lists.use-case.ts · connect-reading-list.use-case.ts
+                           disconnect-reading-list.use-case.ts · send-whole-library.use-case.ts
                                                                 (chacun avec son .spec.ts à côté)
     ports/                 scan-repository.port.ts · browser-history.port.ts · clock.port.ts
                            crash-reporter.port.ts · website-proposal.port.ts
@@ -95,6 +101,8 @@ src/
                            telemetry.port.ts · telemetry-recorder.port.ts · telemetry-log-repository.port.ts
                            series-suggestions-repository.port.ts
                            tracking-consent-repository.port.ts · consent-screen.port.ts
+                           reading-list.port.ts · list-authorization.port.ts
+                           list-account-repository.port.ts · series-link-repository.port.ts
     gateways/              chrome-storage-scan-repository.gateway.ts · chrome-browser-history.gateway.ts
                            system-clock.gateway.ts · discord-crash-reporter.gateway.ts
                            discord-website-proposal.gateway.ts · chrome-storage-cover-repository.gateway.ts
@@ -112,6 +120,13 @@ src/
                            chrome-storage-series-suggestions-repository.gateway.ts
                            chrome-storage-tracking-consent-repository.gateway.ts
                            chrome-consent-screen.gateway.ts (ouvre index.html dans un onglet)
+                           anilist-reading-list.gateway.ts · anilist-authorization.gateway.ts
+                           myanimelist-reading-list.gateway.ts · myanimelist-authorization.gateway.ts
+                           myanimelist-session.ts (les jetons, pour les deux gateways de MyAnimeList)
+                           list-request.ts (une requête vers une liste, et ses échecs)
+                           chrome-sign-in.ts (chrome.identity)
+                           chrome-storage-list-account-repository.gateway.ts
+                           chrome-storage-series-link-repository.gateway.ts
                            stored-reading-origin.ts (l'origine d'une lecture, dans les deux formats stockés)
       in-memory/           in-memory-scan-repository.gateway.ts · in-memory-browser-history.gateway.ts
                            fixed-clock.gateway.ts · in-memory-crash-reporter.gateway.ts
@@ -128,6 +143,9 @@ src/
                            in-memory-telemetry-recorder.gateway.ts
                            in-memory-series-suggestions-repository.gateway.ts · dev-series-suggestions.ts
                            in-memory-tracking-consent-repository.gateway.ts · in-memory-consent-screen.gateway.ts
+                           in-memory-reading-list.gateway.ts · in-memory-list-authorization.gateway.ts
+                           in-memory-list-account-repository.gateway.ts · dev-reading-lists.ts
+                           in-memory-series-link-repository.gateway.ts · in-memory-timer.gateway.ts
 ```
 
 Un dossier n'existe que s'il a du contenu. Le sous-dossier `src/` actuel (`core/src/domain`) disparaît avec la
@@ -204,6 +222,15 @@ réveil du service worker la repousserait sans fin. Une passe en cours n'en lanc
 changement de la clé `scans` (une lecture, un favori, une suppression) recompte la pastille
 (`ShowNewChapterCountUseCase`).
 
+`reading-list-sync.ts` lance une passe vers AniList et MyAnimeList (`SyncReadingListsUseCase`) à chaque changement de la
+clé `scans`, après une connexion ou « Send my whole library », et toutes les 10 minutes. L'alarme n'existe que si un
+compte est connecté : elle ne réveille jamais le service worker d'un lecteur qui n'a pas de compte. Une seule passe
+tourne à la fois, et un changement pendant une passe en relance une après elle. Le service worker est le seul à écrire
+les comptes et les liens : About lui envoie ses demandes (`reading-list-message.ts`) et suit le résultat par
+`chrome.storage.onChanged`. La fenêtre de connexion (`chrome.identity.launchWebAuthFlow`) ferme la popup en s'ouvrant :
+ouverte depuis la popup, la connexion n'aboutirait jamais. Un message n'est accepté que d'une page de l'extension
+(`sender.id` et `sender.url`), jamais d'un content script.
+
 La popup ne télécharge aucune image. Elle demande au service worker de chercher les couvertures des lignes
 affichées sans couverture (`cover-backfill-message.ts`), et relit leurs couvertures à chaque couverture
 enregistrée (`chrome.storage.onChanged` sur les clés `cover:`, le temps de la recherche) : elles apparaissent une à
@@ -224,6 +251,12 @@ scan qu'elle supprime.
   l'import de l'historique, `tracking-consent` pour la réponse au consentement (`choice`, `disclosureVersion`,
   `answeredAt` en ISO). Une réponse absente ou mal formée se lit `not-asked`, jamais `granted`. La demande de note vit sous `rate-prompt`, et le fait « le lecteur a
   ouvert un nouveau chapitre signalé » sous `new-chapter-opened`, écrit sans rien relire.
+- **Un compte vit sous `list-account:<liste>`** (jetons, dates en ISO, `syncsSince`), **un lien sous
+  `list-link:<liste>:<SeriesKey du titre affiché>`.** Un compte mal formé se lit comme absent. Une modification de compte
+  relit la valeur stockée, et elles se suivent dans une file : renouveler une session et demander toute la bibliothèque
+  en même temps ne se perdent pas. Les jetons ne sortent de l'appareil que vers le service qui les a donnés.
+- Une réponse d'AniList ou de MyAnimeList se lit en `unknown`. Une série dont la progression est illisible est écartée :
+  la prendre pour 0 ferait reculer la liste du lecteur.
 - **Le format stocké dans `chrome.storage.local` est un contrat public.** Les utilisateurs de la version
   publiée doivent relire leurs données après une mise à jour. Un changement de format ajoute la lecture de
   l'ancien format dans le gateway, il ne casse jamais les données existantes.

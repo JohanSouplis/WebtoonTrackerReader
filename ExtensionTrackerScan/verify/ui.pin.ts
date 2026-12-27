@@ -1092,6 +1092,59 @@ test.describe('new series to confirm', () => {
   });
 });
 
+test.describe('reading lists', () => {
+  function readingLists(page: Page): Locator {
+    return page.getByRole('region', { name: 'AniList and MyAnimeList' });
+  }
+
+  test('about connects a reading list and disconnects it with the same button', async ({
+    page,
+  }) => {
+    await openLibrary(page);
+    await page.getByRole('button', { name: 'About' }).click();
+    const aniList = readingLists(page).getByRole('group', { name: 'AniList' });
+    await expect(aniList.getByRole('status')).toHaveText('Not connected.');
+    await readingLists(page).scrollIntoViewIfNeeded();
+    await pin(page, 'lists-01-not-connected');
+    await aniList.getByRole('button', { name: 'Connect AniList' }).click();
+    await expect(aniList.getByRole('status')).toHaveText('Connected.');
+    const disconnect = aniList.getByRole('button', {
+      name: 'Disconnect AniList',
+    });
+    await expect(disconnect).toBeFocused();
+    await pin(page, 'lists-02-connected');
+    await disconnect.click();
+    await expect(aniList.getByRole('status')).toHaveText('Not connected.');
+  });
+
+  test('about lists the series not found, a session that ended and sends the whole library', async ({
+    page,
+  }) => {
+    await page.goto('/?reading-lists#/about');
+    const lists = readingLists(page);
+    await expect(
+      lists.getByRole('button', { name: 'Reconnect MyAnimeList' }),
+    ).toBeVisible();
+    await lists.getByText('2 series not found').click();
+    await lists.scrollIntoViewIfNeeded();
+    await pin(page, 'lists-03-not-found-and-session-ended');
+    await lists
+      .getByRole('button', { name: 'Send my whole library to AniList' })
+      .click();
+    await expect(lists).toContainText('2 series synced, 16 to send.');
+    await expect(
+      lists.getByRole('heading', { name: 'AniList', exact: true }),
+    ).toBeFocused();
+    await page.setViewportSize({ width: 380, height: 600 });
+    await lists.scrollIntoViewIfNeeded();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await pin(page, 'lists-04-whole-library-narrow');
+  });
+});
+
 test.describe('rate prompt', () => {
   function ratePrompt(page: Page): Locator {
     return page.getByRole('region', { name: 'Enjoying Scan Tracker?' });
