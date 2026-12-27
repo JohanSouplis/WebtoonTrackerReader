@@ -137,6 +137,7 @@ describe('BackfillCoversUseCase', () => {
     ${'landscape'} | ${{ width: 1200, height: 630 }}
     ${'square'}    | ${{ width: 400, height: 400 }}
     ${'strip'}     | ${{ width: 800, height: 12000 }}
+    ${'narrow'}    | ${{ width: 245, height: 500 }}
     ${'tiny'}      | ${{ width: 90, height: 120 }}
   `(
     'should record the cover as missing when the only image is $shape',

@@ -387,30 +387,112 @@ describe('CheckNewChaptersUseCase', () => {
     expect(checkedSites).not.toContain('site-1.org');
   });
 
-  it('should not check again a favorite checked within the chosen interval', async () => {
-    const { checkNewChapters, web, runAt } = setUp({
+  it.each([
+    ['1h', 1],
+    ['6h', 6],
+    ['24h', 24],
+  ] as const)(
+    'should check a favorite again only once %s has passed when the reader chose that frequency',
+    async (checkEvery, hours) => {
+      const { checkNewChapters, web, runAt } = setUp({
+        scans: [aFavorite('Solo Leveling', 100)],
+        pages: { [SERIES]: seriesPage([99, 100, 101]) },
+        settings: { checkEvery },
+      });
+
+      await checkNewChapters();
+      await runAt(new Date(NOW.getTime() + hours * HOUR - MINUTE));
+
+      expect(web.fetchedUrls).toEqual([FEED, SERIES]);
+
+      await runAt(new Date(NOW.getTime() + hours * HOUR));
+
+      expect(web.fetchedUrls).toEqual([FEED, SERIES, SERIES]);
+    },
+  );
+
+  it('should check again a site it could not read only after 7 days', async () => {
+    const { runAt, web } = setUp({
       scans: [aFavorite('Solo Leveling', 100)],
       pages: { [SERIES]: seriesPage([99, 100, 101]) },
+      watches: {
+        'Solo Leveling': {
+          kind: 'unsupported',
+          site: SITE,
+          reason: 'script-only',
+          checkedAt: NOW,
+        },
+      },
+    });
+
+    await runAt(new Date(NOW.getTime() + 7 * DAY - MINUTE));
+
+    expect(web.fetchedUrls).toEqual([]);
+
+    await runAt(new Date(NOW.getTime() + 7 * DAY));
+
+    expect(web.fetchedUrls).toEqual([FEED, SERIES]);
+  });
+
+  it('should leave a site alone for 24 hours at most when it keeps refusing', async () => {
+    const { checkNewChapters, hostOf } = setUp({
+      scans: [aFavorite('Solo Leveling', 100)],
+      pages: { [SERIES]: page('<title>Just a moment...</title>', 429) },
+      hosts: { [SITE]: { lessons: {}, backoff: { strikes: 9, until: NOW } } },
     });
 
     await checkNewChapters();
-    await runAt(new Date(NOW.getTime() + 5 * HOUR));
-    await runAt(new Date(NOW.getTime() + 6 * HOUR));
 
-    expect(web.fetchedUrls).toEqual([FEED, SERIES, SERIES]);
+    expect((await hostOf(SITE))?.backoff).toEqual({
+      strikes: 10,
+      until: new Date(NOW.getTime() + DAY),
+    });
   });
 
-  it('should check every hour when the reader chose one hour', async () => {
-    const { web, runAt } = setUp({
+  it.each`
+    lesson                    | minutesLeft | farRequests
+    ${'less than 7 days ago'} | ${1}        | ${0}
+    ${'7 days ago'}           | ${0}        | ${1}
+  `(
+    'should ask a site for a far chapter $farRequests times when it refused one $lesson',
+    async ({ minutesLeft, farRequests }) => {
+      const { checkNewChapters, web } = setUp({
+        scans: [aFavorite('Solo Leveling', 100, null)],
+        pages: {
+          [chapterUrl(101)]: chapterPage(101),
+          [chapterUrl(4100)]: page('', 404),
+        },
+        hosts: {
+          [SITE]: {
+            lessons: {
+              'far-chapter': {
+                value: 'refused',
+                learnedAt: new Date(
+                  NOW.getTime() - 7 * DAY + minutesLeft * MINUTE,
+                ),
+              },
+            },
+          },
+        },
+      });
+
+      await checkNewChapters();
+
+      expect(
+        web.fetchedUrls.filter((url) => url === chapterUrl(4100)),
+      ).toHaveLength(farRequests);
+    },
+  );
+
+  it('should not trust a series page that lists only two chapters', async () => {
+    const { checkNewChapters, alerts } = setUp({
       scans: [aFavorite('Solo Leveling', 100)],
-      pages: { [SERIES]: seriesPage([99, 100, 101]) },
-      settings: { checkEvery: '1h' },
+      pages: { [SERIES]: seriesPage([100, 101]) },
     });
 
-    await runAt(NOW);
-    await runAt(new Date(NOW.getTime() + HOUR));
+    await checkNewChapters();
 
-    expect(web.fetchedUrls).toEqual([FEED, SERIES, SERIES]);
+    expect(alerts.announcements).toEqual([]);
   });
 
   it('should check nothing while the reader turned checks off', async () => {
@@ -555,6 +637,7 @@ describe('CheckNewChaptersUseCase', () => {
 const NOW = new Date('2026-10-23T12:00:00Z');
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 const SITE = 'scans.org';
 const SERIES_HOST = `https://${SITE}`;
 const SERIES = `${SERIES_HOST}/series/solo-leveling`;
