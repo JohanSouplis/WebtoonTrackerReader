@@ -1,19 +1,19 @@
-# Handoff : version 1.3.2 pour le Chrome Web Store (2026-12-25)
+# Handoff : version 1.4.0 pour le Chrome Web Store (2026-12-27)
 
 ## Où on en est
 
-La 1.3.0 est publiée sur le Store depuis le 2026-12-25, sans le nouveau logo. La 1.3.2 remplace la 1.3.1 et ajoute à la 1.3.0 : le logo, la correction des lectures perdues quand plusieurs chapitres s'ouvrent en même temps, l'invitation à mettre 5 étoiles, la lecture d'atsu.moe et de lupiteam.net. La CI (`.github/workflows/ci.yml`) lance le build, Jest et les scénarios d'interface sur chaque pull request.
+La 1.3.2 est publiée sur le Store. La 1.4.0 y ajoute MyAnimeList, la lecture de weebcentral.com et de mangaleknet.com, la fin des signalements de pages MangaDex encore en chargement, et Angular 22.
 
-Vérifié le 2026-12-25 : build de production, 918 tests Jest, 51 scénarios d'interface. Dans un vrai Chromium, réseau simulé, avec l'archive construite : mise à jour depuis la 1.2.1 et depuis la 1.3.0, bibliothèque (chapitre, favori, note) conservée, suivi qui reprend. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
+Vérifié le 2026-12-27 : build de production, 1156 tests Jest, 53 scénarios d'interface, 7 parcours de l'extension construite. Avec l'archive, dans Chromium et réseau simulé : mise à jour depuis la 1.3.2, bibliothèque (chapitre, favori, note) conservée, accord redemandé, rien de suivi avant la réponse, suivi repris après, aucun nouvel avertissement de permission. Non vérifié : vrais sites, notifications, synchronisation entre appareils.
 
 L'archive se construit depuis `main` à jour, dans `ExtensionTrackerScan/` : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
 
 ## Ce qui reste à faire, dans l'ordre
 
-1. Johan envoie la 1.3.2 depuis son compte développeur. Les textes et déclarations de [`docs/chrome-web-store.md`](docs/chrome-web-store.md) n'ont pas changé. Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
-2. Supprimer les deux anciens webhooks Discord : la 1.3.0, qui ne les utilise plus, est publiée.
+1. Johan envoie la 1.4.0 depuis son compte développeur. Dans [`docs/chrome-web-store.md`](docs/chrome-web-store.md), quatre points changent : description, finalité unique, justifications de `identity` et `alarms`, case « Authentication information ». Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
+2. Supprimer les deux anciens webhooks Discord, si ce n'est pas déjà fait : plus aucune version publiée ne les utilise.
 
-## Livré sur `main`, à publier : MyAnimeList
+## MyAnimeList, dans la 1.4.0
 
 Quand le lecteur lit un chapitre, l'extension avance sa liste MyAnimeList, s'il y a connecté son compte dans About. AniList est codé mais éteint : sans identifiant client, il n'est ni affiché ni contacté. Les règles : [`domain-model.md`](ExtensionTrackerScan/docs/standards/core/domain-model.md), « Les listes AniList et MyAnimeList ».
 
@@ -68,4 +68,4 @@ Les lots scellés n°1 et n°2 sont versionnés (`eval/parser/captures/sealed-1.
 
 Depuis `ExtensionTrackerScan/` : `npx jest --maxWorkers=2`, `npm run verify:build`, `npm run verify:ui`, `npm run eval:parser`, `npm run eval:identity`, `npm run eval:new-chapters`, `npm run eval:trust -- <lots scellés>`. La CI lance les trois premiers sur chaque pull request et sur `main`.
 
-Pièges : le logo a une seule source, `src/assets/logo.svg` : après un changement, `npm run icons` refait les PNG et le favicon. La plupart des captures de `verify/baseline/` montrent encore l'ancien logo, sous le seuil de tolérance. dans un conteneur Claude, préfixer `verify:ui` par `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`. Le numéro de version figure dans cinq références de `verify/baseline/` : les changer avec le manifeste.
+Pièges : le logo a une seule source, `src/assets/logo.svg` : après un changement, `npm run icons` refait les PNG et le favicon. La plupart des captures de `verify/baseline/` montrent encore l'ancien logo, sous le seuil de tolérance. dans un conteneur Claude, préfixer `verify:ui` par `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`. Le numéro de version figure dans neuf références de `verify/baseline/` : les changer avec le manifeste.
