@@ -2,6 +2,7 @@ import { RatePrompt, RatePromptAnswer } from '../domain/rate-prompt';
 import { FixedClock } from '../../platform/gateways/in-memory/fixed-clock.gateway';
 import { InMemoryRatePromptRepository } from '../gateways/in-memory/in-memory-rate-prompt-repository.gateway';
 import { InMemoryScanRepository } from '../../library/gateways/in-memory/in-memory-scan-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { AnswerRatePromptUseCase } from './answer-rate-prompt.use-case';
 import { AskForRatingUseCase } from './ask-for-rating.use-case';
 import { aScan } from '../../library/use-cases/scans.fixture';
@@ -52,6 +53,18 @@ describe('AnswerRatePromptUseCase', () => {
 
     expect(await askAt(repository, '2026-03-10')).toBe('not-due');
   });
+
+  it('should keep the answer given while another popup opens', async () => {
+    const repository = new InMemoryRatePromptRepository(SERVED_READER);
+    const transactions = new InMemoryTransactionPerformer();
+
+    await Promise.all([
+      askAt(repository, '2025-03-10', transactions),
+      answerAt(repository, '2025-03-10', 'rate', transactions),
+    ]);
+
+    expect((await repository.load())?.state).toEqual({ kind: 'rated' });
+  });
 });
 
 const SERVED_READER: RatePrompt = {
@@ -63,11 +76,16 @@ const SERVED_READER: RatePrompt = {
 
 const clockAt = (day: string) => new FixedClock(new Date(`${day}T12:00:00Z`));
 
-const askAt = (repository: InMemoryRatePromptRepository, day: string) =>
+const askAt = (
+  repository: InMemoryRatePromptRepository,
+  day: string,
+  transactions = new InMemoryTransactionPerformer(),
+) =>
   new AskForRatingUseCase(
     repository,
     new InMemoryScanRepository([aScan({ title: 'Solo Leveling' })]),
     clockAt(day),
+    transactions,
   ).execute();
 
 const shownOn = async (day: string) => {
@@ -80,4 +98,8 @@ const answerAt = (
   repository: InMemoryRatePromptRepository,
   day: string,
   answer: RatePromptAnswer,
-) => new AnswerRatePromptUseCase(repository, clockAt(day)).execute(answer);
+  transactions = new InMemoryTransactionPerformer(),
+) =>
+  new AnswerRatePromptUseCase(repository, clockAt(day), transactions).execute(
+    answer,
+  );

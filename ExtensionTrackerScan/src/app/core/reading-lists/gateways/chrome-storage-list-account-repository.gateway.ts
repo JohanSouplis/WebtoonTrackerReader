@@ -7,19 +7,12 @@ import {
 } from '../domain/list-account';
 import { READING_LISTS, ReadingList } from '../domain/reading-lists';
 import { ListAccountRepository } from '../ports/list-account-repository.port';
+import { dateOf, isRecord } from '../../platform/gateways/untrusted-data';
 
 export const LIST_ACCOUNT_KEY_PREFIX = 'list-account:';
 
 const keyOf = (list: ReadingList): string =>
   `${LIST_ACCOUNT_KEY_PREFIX}${list}`;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-const dateOf = (value: unknown): Date | undefined => {
-  const date = new Date(typeof value === 'string' ? value : NaN);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-};
 
 const sessionOf = (stored: unknown): ListSession | undefined => {
   if (!isRecord(stored)) {

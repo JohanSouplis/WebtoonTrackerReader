@@ -7,16 +7,9 @@ import {
 import { UNSUPPORTED_REASONS } from '../domain/chapter-check';
 import { ScanTitle } from '../../shared-kernel/scan-title';
 import { ChapterWatchRepository } from '../ports/chapter-watch-repository.port';
+import { dateOf, isRecord } from '../../platform/gateways/untrusted-data';
 
 const WATCH_KEY_PREFIX = 'watch:';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-const dateOf = (value: unknown): Date | undefined => {
-  const date = new Date(typeof value === 'string' ? value : NaN);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-};
 
 const keyOf = (title: ScanTitle): string =>
   `${WATCH_KEY_PREFIX}${title.seriesKey.value}`;

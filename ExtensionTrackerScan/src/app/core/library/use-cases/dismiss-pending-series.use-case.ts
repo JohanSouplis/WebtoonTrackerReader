@@ -6,7 +6,7 @@ import { SeriesSuggestionsRepository } from '../ports/series-suggestions-reposit
 import { TelemetryRecorderPort } from '../../diagnostics/ports/telemetry-recorder.port';
 import { TransactionPerformerPort } from '../../platform/ports/transaction-performer.port';
 
-export type DismissedSeries = {
+type DismissedSeries = {
   readonly pending: readonly PendingSeriesSnapshot[];
   readonly isSiteIgnored: boolean;
 };

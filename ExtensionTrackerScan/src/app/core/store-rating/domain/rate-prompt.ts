@@ -19,7 +19,7 @@ export type RatePromptAnswer = 'rate' | 'not-now' | 'never';
 
 export type RatingRequest = 'asked' | 'not-due';
 
-export const RATE_PROMPT_RULES = {
+const RATE_PROMPT_RULES = {
   minOpens: 5,
   minScans: 3,
   minDaysOfUse: 7,

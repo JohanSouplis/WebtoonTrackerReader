@@ -54,7 +54,7 @@ export type HostProfile = {
 
 export type HostProfiles = ReadonlyMap<string, HostProfile>;
 
-export type CheckInterval = '1h' | '6h' | '24h';
+type CheckInterval = '1h' | '6h' | '24h';
 
 export type CheckFrequency = CheckInterval | 'off';
 
@@ -73,7 +73,7 @@ export type WatchStatus =
   | { readonly kind: 'unsupported' }
   | { readonly kind: 'quiet' };
 
-export type PlannedCheck = {
+type PlannedCheck = {
   readonly scan: WatchedScan;
   readonly knownLatest: number;
   readonly previous?: ChapterWatch;

@@ -8,13 +8,8 @@ import {
 } from '../domain/list-series';
 import { ListAnswer, ListFailure, SaveAnswer } from '../domain/list-sync';
 import { ReadingListPort } from '../ports/reading-list.port';
-import {
-  isRecord,
-  refusalOf,
-  requestList,
-  textsOf,
-  totalOf,
-} from './list-request';
+import { refusalOf, requestList, textsOf, totalOf } from './list-request';
+import { isRecord } from '../../platform/gateways/untrusted-data';
 
 const API_URL = 'https://graphql.anilist.co/';
 

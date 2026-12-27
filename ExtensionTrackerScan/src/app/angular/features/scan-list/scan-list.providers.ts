@@ -232,6 +232,7 @@ export const SCAN_LIST_PROVIDERS: Provider[] = [
         inject(RATE_PROMPT_REPOSITORY),
         inject(SCAN_REPOSITORY),
         inject(CLOCK),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {

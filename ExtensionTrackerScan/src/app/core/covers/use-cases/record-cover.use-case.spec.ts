@@ -103,6 +103,7 @@ describe('RecordCoverUseCase', () => {
       { [COVER_URL]: PORTRAIT },
     );
     const clock = new FixedClock(NOW);
+    const transactions = new InMemoryTransactionPerformer();
 
     await Promise.all([
       new BackfillCoversUseCase(
@@ -113,6 +114,7 @@ describe('RecordCoverUseCase', () => {
         web,
         clock,
         new InMemoryTelemetryRecorder(),
+        transactions,
       ).execute([ScanTitle.of('Nano Machine')]),
       new RecordCoverUseCase(
         new InMemoryTrackingConsentRepository('granted'),
@@ -122,6 +124,7 @@ describe('RecordCoverUseCase', () => {
         web,
         clock,
         new InMemoryTelemetryRecorder(),
+        transactions,
       ).execute({
         ...catalogPage('Nano Machine', '4'),
         metaImages: [1, 2, 3, 4].map(
@@ -297,6 +300,7 @@ const setUp = ({
     web,
     clock,
     telemetry,
+    new InMemoryTransactionPerformer(),
   );
   return {
     web,

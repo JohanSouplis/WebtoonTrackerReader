@@ -4,10 +4,10 @@ import { ScanLibrary } from './scan-library';
 import { SeriesSuggestions } from './series-suggestions';
 import { isVerifiedWebsite } from '../../page-recognition/domain/verified-websites';
 
-export type TrustReason =
+type TrustReason =
   'tracked-series' | 'catalog-website' | 'verified-website' | 'learned-website';
 
-export type ReadingTrust =
+type ReadingTrust =
   | { readonly kind: 'trusted'; readonly reason: TrustReason }
   | { readonly kind: 'needs-confirmation' }
   | { readonly kind: 'ignored' };

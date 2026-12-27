@@ -16,6 +16,7 @@ import { InMemoryHostProfileRepository } from '../gateways/in-memory/in-memory-h
 import { InMemoryNewChapterAlerts } from '../gateways/in-memory/in-memory-new-chapter-alerts.gateway';
 import { InMemoryScanRepository } from '../../library/gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemoryTrackingConsentRepository } from '../../consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/in-memory-transaction-performer.gateway';
 import { InMemoryWatchSettingsRepository } from '../gateways/in-memory/in-memory-watch-settings-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../../diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryWebPages } from '../gateways/in-memory/in-memory-web-pages.gateway';
@@ -738,6 +739,7 @@ const setUp = ({
       alerts,
       new FixedClock(date),
       telemetry,
+      new InMemoryTransactionPerformer(),
     ).execute();
   return {
     checkNewChapters: () => runAt(NOW),

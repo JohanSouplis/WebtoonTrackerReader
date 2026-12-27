@@ -6,7 +6,7 @@ import { CoverRepository } from '../../covers/ports/cover-repository.port';
 import { ScanRepository } from '../../library/ports/scan-repository.port';
 import { TransactionPerformerPort } from '../../platform/ports/transaction-performer.port';
 
-export type ScanMerger = {
+type ScanMerger = {
   readonly library: ScanSnapshot[];
   readonly merged: MergedScans;
 };

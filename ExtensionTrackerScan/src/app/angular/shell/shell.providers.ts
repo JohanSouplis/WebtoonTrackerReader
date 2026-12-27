@@ -74,6 +74,7 @@ export const SHELL_PROVIDERS: Provider[] = [
       new AnswerRatePromptUseCase(
         inject(RATE_PROMPT_REPOSITORY),
         new SystemClock(),
+        inject(TRANSACTION_PERFORMER),
       ),
   },
   {

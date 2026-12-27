@@ -6,18 +6,12 @@ import {
 } from '../domain/chapter-check';
 import { HostProfile, HostProfiles } from '../domain/chapter-watch';
 import { HostProfileRepository } from '../ports/host-profile-repository.port';
+import { dateOf, isRecord } from '../../platform/gateways/untrusted-data';
+import { UpdateQueue } from '../../platform/gateways/update-queue';
 
 const HOST_KEY_PREFIX = 'host:';
 
 const keyOf = (site: string): string => `${HOST_KEY_PREFIX}${site}`;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-const dateOf = (value: unknown): Date | undefined => {
-  const date = new Date(typeof value === 'string' ? value : NaN);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-};
 
 const learnedOf = <L extends Lesson>(
   lesson: L,
@@ -60,7 +54,7 @@ const toProfile = (stored: unknown): HostProfile | undefined => {
 };
 
 export class ChromeStorageHostProfileRepository implements HostProfileRepository {
-  private static updates: Promise<unknown> = Promise.resolve();
+  private static readonly updates = new UpdateQueue();
 
   async find(sites: readonly string[]): Promise<HostProfiles> {
     const unique = [...new Set(sites)];
@@ -78,13 +72,11 @@ export class ChromeStorageHostProfileRepository implements HostProfileRepository
     change: (stored: HostProfile | undefined) => HostProfile,
   ): Promise<void> {
     const key = keyOf(site);
-    const update = ChromeStorageHostProfileRepository.updates.then(async () => {
+    return ChromeStorageHostProfileRepository.updates.add(async () => {
       const stored = await chrome.storage.local.get([key]);
       await chrome.storage.local.set({
         [key]: JSON.parse(JSON.stringify(change(toProfile(stored[key])))),
       });
     });
-    ChromeStorageHostProfileRepository.updates = update.catch(() => undefined);
-    return update;
   }
 }

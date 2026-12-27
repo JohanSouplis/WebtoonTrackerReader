@@ -12,7 +12,7 @@ import {
   showsChapter,
 } from './fetched-page';
 import { ScanTitle } from '../../shared-kernel/scan-title';
-import { siteOf } from '../../shared-kernel/site';
+import { siteOf, urlOf } from '../../shared-kernel/site';
 
 export type StrategyKind = 'feed' | 'series-page' | 'next-chapter-url';
 
@@ -63,7 +63,7 @@ export type CheckOutcome =
   | { readonly kind: 'blocked' }
   | { readonly kind: 'unreachable' };
 
-export type CheckStep =
+type CheckStep =
   | { readonly kind: 'fetch'; readonly url: string }
   | {
       readonly kind: 'done';
@@ -113,14 +113,6 @@ type FeedRule = {
 const FAR_CHAPTER_OFFSET = 4000;
 
 const LESSON_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
-
-const urlOf = (text: string): URL | undefined => {
-  try {
-    return new URL(text);
-  } catch {
-    return undefined;
-  }
-};
 
 const pass = (
   reason: UnsupportedReason,
@@ -240,10 +232,6 @@ const seriesPageStep = ({ scan, pages }: StrategyInput): StrategyStep => {
     : pass('no-chapter-list');
 };
 
-const sameUrl = (url: string, other: string): boolean =>
-  url.replace(/\/+$/, '').toLowerCase() ===
-  other.replace(/\/+$/, '').toLowerCase();
-
 const chapterUrlWith = (
   url: string,
   chapter: number,
@@ -281,7 +269,6 @@ const chapterUrlWith = (
 
 const showsNextChapter = (
   probe: FetchedPage,
-  probeUrl: string,
   next: number,
 ): boolean | undefined => {
   if (probe.kind !== 'page') {
@@ -295,7 +282,7 @@ const showsNextChapter = (
     default:
       return undefined;
   }
-  if (!sameUrl(probe.url, probeUrl) && !showsChapter(probe.url, next)) {
+  if (!showsChapter(probe.url, next)) {
     return false;
   }
   return (
@@ -320,7 +307,7 @@ const nextChapterStep = ({
   if (!probe) {
     return { kind: 'fetch', url: probeUrl };
   }
-  const isNext = showsNextChapter(probe, probeUrl, next);
+  const isNext = showsNextChapter(probe, next);
   if (isNext === undefined) {
     return pass('no-chapter-list');
   }

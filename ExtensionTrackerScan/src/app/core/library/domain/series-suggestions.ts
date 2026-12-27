@@ -5,7 +5,7 @@ import { ScanTitle } from '../../shared-kernel/scan-title';
 import { SeriesKey } from '../../shared-kernel/series-key';
 import { siteOf } from '../../shared-kernel/site';
 
-export const SUGGESTION_LIMITS = {
+const SUGGESTION_LIMITS = {
   confirmationsToTrust: 3,
   dismissalsToIgnore: 2,
   pendingPerHost: 10,
@@ -38,7 +38,7 @@ export type SeriesSuggestionsSnapshot = {
   readonly hosts: readonly HostTrustSnapshot[];
 };
 
-export type HostStanding = 'learning' | 'trusted' | 'ignored';
+type HostStanding = 'learning' | 'trusted' | 'ignored';
 
 export type PendingSeriesRef = {
   readonly title: ScanTitle;

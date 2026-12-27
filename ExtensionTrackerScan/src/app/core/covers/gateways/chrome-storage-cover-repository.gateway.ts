@@ -1,6 +1,8 @@
 import { Cover, Covers, Thumbnail } from '../domain/cover';
 import { ScanTitle } from '../../shared-kernel/scan-title';
 import { CoverRepository } from '../ports/cover-repository.port';
+import { dateOf, isRecord } from '../../platform/gateways/untrusted-data';
+import { UpdateQueue } from '../../platform/gateways/update-queue';
 
 type StoredCover =
   | {
@@ -15,14 +17,6 @@ export const COVER_KEY_PREFIX = 'cover:';
 
 const keyOf = (title: ScanTitle): string =>
   `${COVER_KEY_PREFIX}${title.seriesKey.value}`;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-const dateOf = (value: unknown): Date | undefined => {
-  const date = new Date(typeof value === 'string' ? value : NaN);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-};
 
 const toCover = (stored: unknown): Cover | undefined => {
   if (!isRecord(stored)) {
@@ -56,7 +50,7 @@ const toStored = (cover: Cover): StoredCover =>
     : { kind: 'missing', triedAt: cover.triedAt.toISOString() };
 
 export class ChromeStorageCoverRepository implements CoverRepository {
-  private static updates: Promise<unknown> = Promise.resolve();
+  private static readonly updates = new UpdateQueue();
 
   async find(titles: readonly ScanTitle[]): Promise<Covers> {
     const stored = await chrome.storage.local.get(titles.map(keyOf));
@@ -73,19 +67,17 @@ export class ChromeStorageCoverRepository implements CoverRepository {
     change: (stored: Cover | undefined) => Cover,
   ): Promise<void> {
     const key = keyOf(title);
-    const update = ChromeStorageCoverRepository.updates.then(async () => {
+    return ChromeStorageCoverRepository.updates.add(async () => {
       const stored = await chrome.storage.local.get([key]);
       await chrome.storage.local.set({
         [key]: toStored(change(toCover(stored[key]))),
       });
     });
-    ChromeStorageCoverRepository.updates = update.catch(() => undefined);
-    return update;
   }
 
   move(from: ScanTitle, to: ScanTitle): Promise<void> {
     const [fromKey, toKey] = [keyOf(from), keyOf(to)];
-    const move = ChromeStorageCoverRepository.updates.then(async () => {
+    return ChromeStorageCoverRepository.updates.add(async () => {
       const stored = (await chrome.storage.local.get([fromKey]))[fromKey];
       if (fromKey === toKey || stored === undefined) {
         return;
@@ -93,8 +85,6 @@ export class ChromeStorageCoverRepository implements CoverRepository {
       await chrome.storage.local.set({ [toKey]: stored });
       await chrome.storage.local.remove(fromKey);
     });
-    ChromeStorageCoverRepository.updates = move.catch(() => undefined);
-    return move;
   }
 
   async remove(title: ScanTitle): Promise<void> {

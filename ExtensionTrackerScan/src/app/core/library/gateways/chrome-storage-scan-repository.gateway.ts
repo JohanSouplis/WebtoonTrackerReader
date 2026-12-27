@@ -6,6 +6,7 @@ import {
   StoredReadingOrigin,
   storedOriginOf,
 } from './stored-reading-origin';
+import { isRecord } from '../../platform/gateways/untrusted-data';
 
 type StoredScan = {
   readonly title: string;
@@ -18,9 +19,6 @@ type StoredScan = {
   readonly aliases?: readonly string[];
   readonly readOn?: StoredReadingOrigin;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 const aliasesOf = (stored: unknown): string[] | undefined => {
   const aliases = Array.isArray(stored)

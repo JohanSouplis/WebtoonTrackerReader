@@ -17,8 +17,10 @@ const banGlobals = (names, message) => [
 
 const OUTSIDE_TRANSACTION =
   ":not(CallExpression[callee.property.name='perform'] CallExpression)";
-const LIBRARY_REPOSITORY =
-  "[callee.object.property.name=/^(scanRepository|suggestionsRepository)$/]";
+const SHARED_REPOSITORY =
+  "[callee.object.property.name=/^(scanRepository|suggestionsRepository|ratePromptRepository)$/]";
+const SERIES_REPOSITORY =
+  "[callee.object.property.name=/^(coverRepository|watchRepository)$/]";
 const DESCRIBE = "CallExpression[callee.name='describe']";
 const TEST_TITLE =
   ":matches(CallExpression[callee.name='it'], CallExpression[callee.callee.object.name='it'], CallExpression[callee.tag.object.name='it']) > .arguments:first-child";
@@ -55,7 +57,10 @@ export default tseslint.config(
       "@typescript-eslint/ban-ts-comment": "error",
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": "error",
-      "@typescript-eslint/switch-exhaustiveness-check": ["error", { considerDefaultExhaustiveForUnions: true }],
+      "@typescript-eslint/switch-exhaustiveness-check": [
+        "error",
+        { considerDefaultExhaustiveForUnions: true },
+      ],
       "@typescript-eslint/prefer-readonly": "error",
       "@typescript-eslint/consistent-type-assertions": [
         "error",
@@ -115,11 +120,15 @@ export default tseslint.config(
     ignores: TESTS,
     selectors: [
       [
-        `CallExpression${LIBRARY_REPOSITORY}[callee.property.name='save']${OUTSIDE_TRANSACTION}`,
-        "The popup and the service worker both write the library: save it inside transactions.perform().",
+        `CallExpression${SHARED_REPOSITORY}[callee.property.name='save']${OUTSIDE_TRANSACTION}`,
+        "The popup and the service worker both write it: save it inside transactions.perform().",
       ],
       [
-        `ClassDeclaration:has(CallExpression[callee.property.name='perform']) CallExpression${LIBRARY_REPOSITORY}[callee.property.name='load']${OUTSIDE_TRANSACTION}`,
+        `CallExpression${SERIES_REPOSITORY}[callee.property.name=/^(save|update|move|remove)$/]${OUTSIDE_TRANSACTION}`,
+        "The reader may delete, rename or merge the series meanwhile: inside transactions.perform(), check that the library still tracks it, then write.",
+      ],
+      [
+        `ClassDeclaration:has(CallExpression[callee.property.name='perform']) CallExpression${SHARED_REPOSITORY}[callee.property.name='load']${OUTSIDE_TRANSACTION}`,
         "Load what you are about to save inside transactions.perform(), or another write slips in between.",
       ],
     ],

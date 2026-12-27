@@ -1,4 +1,4 @@
-export type SupportedWebsitePage = readonly [
+type SupportedWebsitePage = readonly [
   pageTitle: string,
   url: string,
   title: string,

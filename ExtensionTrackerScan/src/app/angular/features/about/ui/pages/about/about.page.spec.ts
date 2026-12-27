@@ -287,6 +287,7 @@ const renderPage = async (
         useValue: new AnswerRatePromptUseCase(
           ratePromptRepository,
           new FixedClock(),
+          new InMemoryTransactionPerformer(),
         ),
       },
       { provide: TrackingConsentStore, useValue: consentStore },

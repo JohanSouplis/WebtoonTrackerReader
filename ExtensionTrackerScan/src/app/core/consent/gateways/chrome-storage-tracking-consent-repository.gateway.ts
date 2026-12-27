@@ -5,11 +5,9 @@ import {
   TrackingConsent,
 } from '../domain/tracking-consent';
 import { TrackingConsentRepository } from '../ports/tracking-consent-repository.port';
+import { isRecord } from '../../platform/gateways/untrusted-data';
 
 const TRACKING_CONSENT_KEY = 'tracking-consent';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 const answerOf = (stored: unknown): ConsentAnswer | undefined => {
   if (!isRecord(stored)) {
