@@ -38,7 +38,7 @@ describe('AboutSectionsComponent', () => {
     await renderSections();
 
     expect(screen.getByRole('region', { name: 'Privacy' })).toHaveTextContent(
-      'Your library stays in this browser. If you connect AniList or MyAnimeList, the titles and the chapters you read go to that service too.',
+      'Your library stays in this browser. If you connect MyAnimeList, the titles and the chapters you read go to that service too.',
     );
   });
 

@@ -12,7 +12,7 @@
     - listitem:
       - paragraph:
         - strong: Your library stays in this browser.
-        - text: Nothing goes to AniList or MyAnimeList unless you connect an account in About.
+        - text: Nothing goes to MyAnimeList unless you connect your account in About.
     - listitem:
       - switch "Send diagnostics to the developer" [checked]
       - text: Send diagnostics to the developer

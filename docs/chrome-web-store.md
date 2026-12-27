@@ -32,17 +32,17 @@ L'aide de Google ne donne pas la liste des cases. Celle-ci est de mémoire : com
 | Website content | **Oui** | Titre, début du texte, liens et images des pages |
 | User activity | **Oui, par prudence** | Les décomptes disent comment le lecteur a répondu aux nouvelles séries |
 | Location | Non | Vercel voit l'adresse IP comme tout hébergeur, le relais ne l'enregistre pas |
-| Authentication information | **Oui** | Les jetons d'accès AniList et MyAnimeList, gardés sur l'appareil si le lecteur connecte son compte. Les cookies, eux, partent vers leur propre site sans que l'extension les lise |
+| Authentication information | **Oui** | Les jetons d'accès MyAnimeList, gardés sur l'appareil si le lecteur connecte son compte. Les cookies, eux, partent vers leur propre site sans que l'extension les lise |
 | Identité, santé, finances, communications personnelles | Non | Rien de tel n'est recherché |
 
-Les trois engagements (pas de vente, pas d'usage sans rapport, pas de crédit) restent à cocher : ils sont tenus. AniList
-et MyAnimeList reçoivent le titre des séries et le chapitre lu, seulement si le lecteur y connecte son compte, pour tenir
+Les trois engagements (pas de vente, pas d'usage sans rapport, pas de crédit) restent à cocher : ils sont tenus.
+MyAnimeList reçoit le titre des séries et le chapitre lu, seulement si le lecteur y connecte son compte, pour tenir
 sa propre liste à jour : c'est la fonction qu'il a demandée, pas une vente ni un usage sans rapport.
 
 ## 3. Finalité unique
 
 > Scan Tracker keeps track of the last chapter you read of each manga, manhwa or webtoon, tells you when a series you
-> follow has a new chapter, and can carry your progress to your own AniList or MyAnimeList list.
+> follow has a new chapter, and can carry your progress to your own MyAnimeList list.
 
 ## 4. Justification des permissions
 
@@ -54,8 +54,8 @@ sa propre liste à jour : c'est la fonction qu'il a demandée, pas une vente ni 
 | `unlimitedStorage` | Keeps a small cover picture for each series on the device. |
 | `declarativeNetRequestWithHostAccess` | Sets the Referer header on the extension's own requests for cover images, which some image hosts require. It does not change the user's browsing. |
 | `offscreen` | Parses the HTML of a series page to find its cover, because the service worker has no DOM. |
-| `alarms` | Schedules the new chapter checks, the daily diagnostics summary and, if the user connected an account, the updates of their AniList or MyAnimeList list. |
-| `identity` | Opens the sign-in page of AniList or MyAnimeList when the user clicks Connect, and receives the access token that lets the extension update their own list. It is not used to read the Google account of the user. |
+| `alarms` | Schedules the new chapter checks, the daily diagnostics summary and, if the user connected an account, the updates of their MyAnimeList list. |
+| `identity` | Opens the sign-in page of MyAnimeList when the user clicks Connect, and receives the access token that lets the extension update their own list. It is not used to read the Google account of the user. |
 | `notifications` (facultative) | Announces a new chapter, only if the user turns alerts on. |
 | Code distant | No, all the code is in the package. |
 
@@ -66,11 +66,11 @@ sa propre liste à jour : c'est la fonction qu'il a demandée, pas une vente ni 
 > **How it works.** Once you agree, it reads your browser history and the pages you open to recognize the chapters you
 > read, and adds the series to your library. It checks the series you follow for new chapters.
 >
-> **AniList and MyAnimeList.** If you want, connect your account in About: your list there follows the chapters you read,
-> and your progress never goes down. This is not an official AniList or MyAnimeList product.
+> **MyAnimeList.** If you want, connect your account in About: your list there follows the chapters you read,
+> and your progress never goes down. This is not an official MyAnimeList product.
 >
 > **Your data.** Nothing is read until you agree, and you can stop at any time. Your library stays in your browser. If
-> you connect AniList or MyAnimeList, the titles and the chapters you read go to that service, and nowhere else. If you
+> you connect MyAnimeList, the titles and the chapters you read go to that service, and nowhere else. If you
 > leave diagnostics on, the developer receives the address and title of the pages of supported sites that the extension
 > could not read, with daily counts and errors, to fix them. No ads, no sale of data.
 
@@ -81,6 +81,10 @@ Les captures d'écran de la fiche sont aussi à vérifier : elles doivent montre
 L'extension ne propose un service qu'une fois son identifiant client rempli dans
 [`reading-lists.ts`](../ExtensionTrackerScan/src/app/core/domain/reading-lists.ts). Il est public. Un secret, lui, n'entre
 jamais dans ce dépôt.
+
+**La première version sort avec MyAnimeList seul** (choix de Johan, 2026-12-27), et tous les textes ne nomment que lui.
+AniList attend son accord, demandé le 2026-12-25. Le jour où il arrive : remplir l'identifiant, nommer AniList dans
+`PRIVACY.md`, l'écran d'accord, About et cette fiche, et augmenter `DISCLOSURE_VERSION`.
 
 - **Adresse de redirection** à déclarer sur les deux services :
   `https://phpcbnalhbfngbciblccmpmmjlgdehjk.chromiumapp.org/`. Une extension chargée à la main a un autre identifiant,
