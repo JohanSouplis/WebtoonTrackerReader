@@ -6,6 +6,7 @@ import {
   TelemetryLog,
 } from '../domain/telemetry';
 import { TelemetryLogRepository } from '../ports/telemetry-log-repository.port';
+import { UpdateQueue } from '../../platform/gateways/update-queue';
 
 const TELEMETRY_KEY = 'telemetry';
 
@@ -96,12 +97,12 @@ const toStored = ({ pausedUntil, ...log }: TelemetryLog) => ({
 });
 
 export class ChromeStorageTelemetryLog implements TelemetryLogRepository {
-  private static updates: Promise<unknown> = Promise.resolve();
+  private static readonly updates = new UpdateQueue();
 
   update<T extends { readonly log: TelemetryLog }>(
     change: (log: TelemetryLog) => T,
   ): Promise<T> {
-    const update = ChromeStorageTelemetryLog.updates.then(async () => {
+    return ChromeStorageTelemetryLog.updates.add(async () => {
       const stored = await chrome.storage.local.get([TELEMETRY_KEY]);
       const changed = change(toLog(stored[TELEMETRY_KEY]));
       await chrome.storage.local.set({
@@ -109,7 +110,5 @@ export class ChromeStorageTelemetryLog implements TelemetryLogRepository {
       });
       return changed;
     });
-    ChromeStorageTelemetryLog.updates = update.catch(() => undefined);
-    return update;
   }
 }

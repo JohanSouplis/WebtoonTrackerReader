@@ -2,7 +2,7 @@ import { FetchedPage } from '../../domain/fetched-page';
 import { Spacing, TimerPort } from '../../../platform/ports/timer.port';
 import { WebPagePort } from '../../ports/web-page.port';
 
-export type WebEvent =
+type WebEvent =
   | { readonly kind: 'fetch'; readonly url: string }
   | { readonly kind: 'wait'; readonly spacing: Spacing };
 

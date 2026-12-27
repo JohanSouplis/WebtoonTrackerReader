@@ -4,6 +4,7 @@ import {
   PageSignals,
   StructuredDataItem,
 } from './app/core/page-recognition/domain/parsed-page';
+import { isRecord } from './app/core/platform/gateways/untrusted-data';
 
 export type StructuredDataNode = {
   readonly type: unknown;
@@ -63,9 +64,6 @@ const decodeEntities = (text: string): string =>
         : Number(code.substring(1));
     return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : entity;
   });
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 const textOf = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== ''

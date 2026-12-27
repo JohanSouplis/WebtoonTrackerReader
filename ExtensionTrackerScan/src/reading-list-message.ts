@@ -2,6 +2,7 @@ import {
   ReadingList,
   readingListOf,
 } from './app/core/reading-lists/domain/reading-lists';
+import { isRecord } from './app/core/platform/gateways/untrusted-data';
 
 const READING_LIST_REQUESTS = [
   'connect-reading-list',
@@ -13,9 +14,6 @@ export type ReadingListMessage = {
   readonly kind: (typeof READING_LIST_REQUESTS)[number];
   readonly list: ReadingList;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 const isExtensionPage = ({ id, url }: chrome.runtime.MessageSender): boolean =>
   id === chrome.runtime.id &&

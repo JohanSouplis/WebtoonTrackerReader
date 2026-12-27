@@ -6,21 +6,14 @@ import {
 } from '../domain/series-suggestions';
 import { SeriesSuggestionsRepository } from '../ports/series-suggestions-repository.port';
 import { readingOriginOf, storedOriginOf } from './stored-reading-origin';
+import { dateOf, isRecord } from '../../platform/gateways/untrusted-data';
 
 export const SERIES_SUGGESTIONS_KEY = 'series-suggestions';
 
 const SOURCES: readonly SuggestionSource[] = ['page', 'history'];
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
 const recordsOf = (value: unknown): Record<string, unknown>[] =>
   Array.isArray(value) ? value.filter(isRecord) : [];
-
-const dateOf = (value: unknown): Date | undefined => {
-  const date = new Date(typeof value === 'string' ? value : NaN);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-};
 
 const countOf = (value: unknown): number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : 0;

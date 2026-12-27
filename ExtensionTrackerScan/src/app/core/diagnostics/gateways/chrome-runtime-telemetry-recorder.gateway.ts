@@ -1,7 +1,7 @@
 import { TelemetryEvent } from '../domain/telemetry';
 import { TelemetryRecorderPort } from '../ports/telemetry-recorder.port';
 
-export type TelemetryMessage = {
+type TelemetryMessage = {
   readonly kind: 'telemetry-event';
   readonly event: TelemetryEvent;
 };

@@ -208,7 +208,7 @@ export const TITLE_STOP_WORDS = [
 
 export const TITLE_SEPARATOR = /\s+[-–—|•·»/]\s+|\s*[|｜»】」]\s*|\s+::\s+/;
 
-export const TITLE_NOISE: readonly RegExp[] = [
+const TITLE_NOISE: readonly RegExp[] = [
   /^.*(?:^|[-|–:]\s*)(?:free\s+)?read(?:ing)?\s+/i,
   /^.*مترجم للعربي\s*/,
   /^(?:(?:lire|le|leer|ler|baca|komik|читать|чтение|онлайн|scan|manga|манга|manhwa|manhua|webtoon|مانجا|مانها|مانهوا):?\s+)+/iu,

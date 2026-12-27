@@ -2,7 +2,7 @@ import { ChapterWatch } from '../../new-chapters/domain/chapter-watch';
 import { Cover } from '../../covers/domain/cover';
 import { ScanSnapshot } from '../../library/domain/scan-snapshot';
 
-export type MergedScan = {
+type MergedScan = {
   readonly scan: ScanSnapshot;
   readonly cover?: Cover;
   readonly watch?: ChapterWatch;

@@ -17,7 +17,7 @@ export type CoverImage = {
   readonly thumbnail: Thumbnail;
 };
 
-export type CoverStep =
+type CoverStep =
   | { readonly kind: 'download'; readonly candidate: CoverCandidate }
   | { readonly kind: 'read-page'; readonly url: string }
   | { readonly kind: 'done'; readonly cover: Cover };

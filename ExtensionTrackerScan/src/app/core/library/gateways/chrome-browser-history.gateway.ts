@@ -4,6 +4,7 @@ import {
   HistoryVisit,
 } from '../ports/browser-history.port';
 import { ClockPort } from '../../platform/ports/clock.port';
+import { isRecord } from '../../platform/gateways/untrusted-data';
 
 const IMPORT_KEY = 'history-import';
 const LEGACY_IMPORT_KEY = 'dateLastSearch';
@@ -21,9 +22,6 @@ type DatedItem = {
   readonly url: string;
   readonly lastVisitTime: number;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 const keysOf = (value: unknown): string[] =>
   Array.isArray(value)

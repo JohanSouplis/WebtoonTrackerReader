@@ -1,6 +1,7 @@
 import { ListGrant } from '../domain/list-account';
 import { ListAnswer } from '../domain/list-sync';
-import { isRecord, requestList } from './list-request';
+import { requestList } from './list-request';
+import { isRecord } from '../../platform/gateways/untrusted-data';
 
 const TOKEN_URL = 'https://myanimelist.net/v1/oauth2/token';
 

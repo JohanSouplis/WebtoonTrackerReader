@@ -1,12 +1,10 @@
 import { ScanTitle } from './app/core/shared-kernel/scan-title';
+import { isRecord } from './app/core/platform/gateways/untrusted-data';
 
 export type CoverBackfillMessage = {
   readonly kind: 'backfill-covers';
   readonly titles: readonly string[];
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 export const parseCoverBackfillMessage = (
   message: unknown,

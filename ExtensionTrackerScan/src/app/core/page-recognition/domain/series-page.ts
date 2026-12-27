@@ -2,19 +2,11 @@ import { withoutTitleNoise } from './page-lexicon';
 import { PageSignals } from './parsed-page';
 import { ScanTitle } from '../../shared-kernel/scan-title';
 import { SeriesKey } from '../../shared-kernel/series-key';
-import { siteOf } from '../../shared-kernel/site';
+import { siteOf, urlOf } from '../../shared-kernel/site';
 
 type SeriesLink = {
   readonly href: string;
   readonly text: string;
-};
-
-const urlOf = (text: string): URL | undefined => {
-  try {
-    return new URL(text);
-  } catch {
-    return undefined;
-  }
 };
 
 const withoutFragment = (url: string): string => url.split('#')[0];

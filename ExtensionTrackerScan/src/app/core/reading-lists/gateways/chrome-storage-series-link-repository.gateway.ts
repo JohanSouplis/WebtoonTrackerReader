@@ -2,6 +2,7 @@ import { SeriesLink, SeriesLinks } from '../domain/list-sync';
 import { ReadingList } from '../domain/reading-lists';
 import { ScanTitle } from '../../shared-kernel/scan-title';
 import { SeriesLinkRepository } from '../ports/series-link-repository.port';
+import { isRecord } from '../../platform/gateways/untrusted-data';
 
 export const SERIES_LINK_KEY_PREFIX = 'list-link:';
 
@@ -10,9 +11,6 @@ const prefixOf = (list: ReadingList): string =>
 
 const keyOf = (list: ReadingList, title: ScanTitle): string =>
   `${prefixOf(list)}${title.seriesKey.value}`;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 const linkOf = (stored: unknown): SeriesLink | undefined => {
   if (!isRecord(stored)) {

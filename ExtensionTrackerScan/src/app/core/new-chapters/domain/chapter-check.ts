@@ -12,7 +12,7 @@ import {
   showsChapter,
 } from './fetched-page';
 import { ScanTitle } from '../../shared-kernel/scan-title';
-import { siteOf } from '../../shared-kernel/site';
+import { siteOf, urlOf } from '../../shared-kernel/site';
 
 export type StrategyKind = 'feed' | 'series-page' | 'next-chapter-url';
 
@@ -63,7 +63,7 @@ export type CheckOutcome =
   | { readonly kind: 'blocked' }
   | { readonly kind: 'unreachable' };
 
-export type CheckStep =
+type CheckStep =
   | { readonly kind: 'fetch'; readonly url: string }
   | {
       readonly kind: 'done';
@@ -113,14 +113,6 @@ type FeedRule = {
 const FAR_CHAPTER_OFFSET = 4000;
 
 const LESSON_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
-
-const urlOf = (text: string): URL | undefined => {
-  try {
-    return new URL(text);
-  } catch {
-    return undefined;
-  }
-};
 
 const pass = (
   reason: UnsupportedReason,

@@ -2,9 +2,6 @@ import { ListAnswer, ListFailure } from '../domain/list-sync';
 
 const TIMEOUT_MS = 20000;
 
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
 export const textsOf = (...values: unknown[]): string[] =>
   values
     .flat()
