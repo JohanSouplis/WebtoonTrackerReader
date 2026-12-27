@@ -121,6 +121,7 @@ container
         new ChromeCoverImages(),
         new SystemClock(),
         telemetryRecorder(),
+        new WebLockTransactionPerformer(),
       ),
   );
 container
@@ -135,6 +136,7 @@ container
         new ChromeCoverImages(),
         new SystemClock(),
         telemetryRecorder(),
+        new WebLockTransactionPerformer(),
       ),
   );
 
@@ -153,6 +155,7 @@ container
         new ChromeNewChapterAlerts(),
         new SystemClock(),
         telemetryRecorder(),
+        new WebLockTransactionPerformer(),
       ),
   );
 container
@@ -172,6 +175,7 @@ container
       new RecordFirstUseUseCase(
         new ChromeStorageRatePromptRepository(),
         new SystemClock(),
+        new WebLockTransactionPerformer(),
       ),
   );
 container

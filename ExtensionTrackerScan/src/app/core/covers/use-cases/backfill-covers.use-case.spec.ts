@@ -8,6 +8,7 @@ import { InMemoryCoverRepository } from '../gateways/in-memory/in-memory-cover-r
 import { InMemoryScanRepository } from '../../library/gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../../diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../../consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/in-memory-transaction-performer.gateway';
 import {
   ImageSize,
   InMemoryWeb,
@@ -353,6 +354,7 @@ const setUp = ({
       web,
       new FixedClock(NOW),
       telemetry,
+      new InMemoryTransactionPerformer(),
     ),
   };
 };

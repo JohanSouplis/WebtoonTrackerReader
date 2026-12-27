@@ -20,6 +20,7 @@ import { TrackedScansPort } from '../../library/ports/tracked-scans.port';
 import { TelemetryRecorderPort } from '../../diagnostics/ports/telemetry-recorder.port';
 import { TimerPort } from '../../platform/ports/timer.port';
 import { TrackingConsentRepository } from '../../consent/ports/tracking-consent-repository.port';
+import { TransactionPerformerPort } from '../../platform/ports/transaction-performer.port';
 import { WatchSettingsRepository } from '../ports/watch-settings-repository.port';
 import { WebPagePort } from '../ports/web-page.port';
 
@@ -35,6 +36,7 @@ export class CheckNewChaptersUseCase {
     private readonly alerts: NewChapterAlertsPort,
     private readonly clock: ClockPort,
     private readonly telemetry: TelemetryRecorderPort,
+    private readonly transactions: TransactionPerformerPort,
   ) {}
 
   async execute(): Promise<void> {
@@ -43,10 +45,8 @@ export class CheckNewChaptersUseCase {
     }
     const settings = await this.settingsRepository.load();
     const scans = (await this.trackedScans.load()).snapshot();
-    const watches = new Map(
-      await this.watchRepository.find(
-        scans.map(({ title }) => ScanTitle.of(title)),
-      ),
+    const watches = await this.watchRepository.find(
+      scans.map(({ title }) => ScanTitle.of(title)),
     );
     const hosts = new Map(
       await this.hostRepository.find(
@@ -85,15 +85,21 @@ export class CheckNewChaptersUseCase {
             checkedAt,
           );
           const hostChange = hostAfter(step.outcome, step.lessons, checkedAt);
-          await this.watchRepository.save(scan.title, watch);
+          const isTracked = await this.transactions.perform(async () => {
+            const library = await this.trackedScans.load();
+            if (!library.tracks(scan.title)) {
+              return false;
+            }
+            await this.watchRepository.save(scan.title, watch);
+            return true;
+          });
           await this.hostRepository.update(scan.site, hostChange);
           this.telemetry.record(
             chapterCheckEvent(scan.site, step.outcome, watch, lastPage),
           );
-          watches.set(scan.title.value, watch);
           hosts.set(scan.site, hostChange(hosts.get(scan.site)));
           const newChapter = newlyFoundChapter(previous, watch, scan);
-          if (newChapter) {
+          if (newChapter && isTracked) {
             newChapters.push(newChapter);
           }
           if (step.outcome.kind === 'blocked') {
@@ -103,9 +109,17 @@ export class CheckNewChaptersUseCase {
         return newChapters;
       }),
     );
-    if (found.flat().length > 0) {
-      await this.alerts.announce(found.flat());
+    const library = await this.trackedScans.load();
+    const announced = found
+      .flat()
+      .filter(({ title }) => library.tracks(ScanTitle.of(title)));
+    if (announced.length > 0) {
+      await this.alerts.announce(announced);
     }
-    await this.alerts.showCount(newChaptersOf(scans, watches).length);
+    const tracked = library.snapshot();
+    const watchesNow = await this.watchRepository.find(
+      tracked.map(({ title }) => ScanTitle.of(title)),
+    );
+    await this.alerts.showCount(newChaptersOf(tracked, watchesNow).length);
   }
 }
