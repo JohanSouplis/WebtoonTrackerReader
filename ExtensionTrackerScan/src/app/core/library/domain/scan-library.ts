@@ -47,6 +47,16 @@ const titlesOf = (scan: TrackedScan): readonly ScanTitle[] => [
 const isTitleOf = (scan: TrackedScan, key: SeriesKey): boolean =>
   titlesOf(scan).some((title) => title.seriesKey.equals(key));
 
+const isSeriesOf = (scan: TrackedScan, key: SeriesKey): boolean =>
+  titlesOf(scan).some((title) => title.seriesKey.match(key) === 'same');
+
+const seriesAmong = (
+  scans: readonly TrackedScan[],
+  key: SeriesKey,
+): TrackedScan | undefined =>
+  scans.find((scan) => isTitleOf(scan, key)) ??
+  scans.find((scan) => isSeriesOf(scan, key));
+
 const aliasesOf = (
   title: ScanTitle,
   titles: readonly ScanTitle[],
@@ -69,6 +79,18 @@ const advance = (scan: TrackedScan, reading: Reading): void => {
     ...reading,
     title: scan.reading.title,
     seriesUrl: reading.seriesUrl ?? seriesUrlOnSameSite(scan.reading, reading),
+  };
+};
+
+const absorb = (kept: TrackedScan, twin: TrackedScan): TrackedScan => {
+  const { title } = kept.reading;
+  const [latest, earliest] =
+    twin.reading.readAt > kept.reading.readAt ? [twin, kept] : [kept, twin];
+  return {
+    reading: { ...latest.reading, title },
+    aliases: aliasesOf(title, [...titlesOf(kept), ...titlesOf(twin)]),
+    isFavorite: kept.isFavorite || twin.isFavorite,
+    rating: latest.rating ?? earliest.rating,
   };
 };
 
@@ -146,7 +168,22 @@ export class ScanLibrary {
     advance(scan, reading);
   }
 
-  reinstate(snapshot: ScanSnapshot): void {
+  titlesOfSeries(snapshot: ScanSnapshot): ScanTitle[] {
+    return this.twinsOf(trackedScanOf(snapshot)).map(
+      ({ reading }) => reading.title,
+    );
+  }
+
+  undoRemoval(snapshot: ScanSnapshot): void {
+    const removed = trackedScanOf(snapshot);
+    const twins = this.twinsOf(removed);
+    this.scans = [
+      ...this.scans.filter((scan) => !twins.includes(scan)),
+      twins.reduce(absorb, removed),
+    ];
+  }
+
+  private reinstate(snapshot: ScanSnapshot): void {
     const scan = trackedScanOf(snapshot);
     const twin = this.scans.find((tracked) =>
       titlesOf(scan).some((title) => isTitleOf(tracked, title.seriesKey)),
@@ -168,8 +205,11 @@ export class ScanLibrary {
 
   rename(title: ScanTitle, newTitle: ScanTitle): void {
     const scan = this.get(title);
-    const tracked = this.findSeries(newTitle.seriesKey);
-    if (tracked && tracked !== scan) {
+    const tracked = seriesAmong(
+      this.scans.filter((other) => other !== scan),
+      newTitle.seriesKey,
+    );
+    if (tracked) {
       throw new SeriesAlreadyTracked(tracked.reading.title);
     }
     scan.aliases = aliasesOf(newTitle, [...scan.aliases, scan.reading.title]);
@@ -253,11 +293,12 @@ export class ScanLibrary {
   }
 
   private findSeries(key: SeriesKey): TrackedScan | undefined {
-    return (
-      this.scans.find((scan) => isTitleOf(scan, key)) ??
-      this.scans.find((scan) =>
-        titlesOf(scan).some((title) => title.seriesKey.match(key) === 'same'),
-      )
+    return seriesAmong(this.scans, key);
+  }
+
+  private twinsOf(scan: TrackedScan): TrackedScan[] {
+    return this.scans.filter((tracked) =>
+      titlesOf(scan).some(({ seriesKey }) => isSeriesOf(tracked, seriesKey)),
     );
   }
 

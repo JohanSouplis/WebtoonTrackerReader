@@ -64,6 +64,7 @@
     "dependency-cruiser": "^18.9.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
+    "fast-check": "^4.11.1",
     "jest": "^30.5.2",
     "jest-preset-angular": "^17.0.3",
     "jsdom": "^31.3.0",

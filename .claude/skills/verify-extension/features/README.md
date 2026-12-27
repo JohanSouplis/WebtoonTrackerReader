@@ -12,7 +12,7 @@ le comportement. « Aucun » est un trou connu : complète-le quand tu touches �
 | [Nouveaux chapitres](new-chapters.md) | Cloche « Follow », puis badge et lien « New · Ch. N » | `a followed series…` | `eval:new-chapters` |
 | [Liste MyAnimeList](reading-list.md) | About, puis « Connect MyAnimeList » | `a connected MyAnimeList list…` | `verify:ui`, specs |
 | Nouvelles séries à confirmer | Carte au-dessus de la bibliothèque | Aucun | `verify:ui`, `eval:trust` |
-| Renommer, fusionner, supprimer, annuler | Menu d'une ligne | Aucun | `verify:ui`, specs |
+| Renommer, fusionner, supprimer, annuler | Menu d'une ligne | `undoing a deletion…`, `renaming a series to…` ; annuler une fusion : aucun | `verify:ui`, specs |
 | Import de l'historique | Automatique après l'accord | Aucun | specs |
 | Couvertures | Automatique | Aucun, images non capturées | specs |
 | Demander un site | Onglet « Request a site » | Aucun | `verify:ui` |
