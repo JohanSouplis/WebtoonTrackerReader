@@ -1,16 +1,9 @@
 import { RatePrompt, RatePromptState } from '../domain/rate-prompt';
 import { RatePromptRepository } from '../ports/rate-prompt-repository.port';
+import { dateOf, isRecord } from '../../platform/gateways/untrusted-data';
 
 const RATE_PROMPT_KEY = 'rate-prompt';
 const NEW_CHAPTER_OPENED_KEY = 'new-chapter-opened';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-const dateOf = (value: unknown): Date | undefined => {
-  const date = new Date(typeof value === 'string' ? value : NaN);
-  return Number.isNaN(date.getTime()) ? undefined : date;
-};
 
 const toTimesOpened = (stored: unknown): number =>
   typeof stored === 'number' && Number.isInteger(stored) && stored >= 0

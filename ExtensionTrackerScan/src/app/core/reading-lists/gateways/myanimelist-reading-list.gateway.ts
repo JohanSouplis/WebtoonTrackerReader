@@ -8,8 +8,9 @@ import {
 } from '../domain/list-series';
 import { ListAnswer, SaveAnswer } from '../domain/list-sync';
 import { ReadingListPort } from '../ports/reading-list.port';
-import { isRecord, requestList, textsOf, totalOf } from './list-request';
+import { requestList, textsOf, totalOf } from './list-request';
 import { requestMyAnimeListSession } from './myanimelist-session';
+import { isRecord } from '../../platform/gateways/untrusted-data';
 
 const API_URL = 'https://api.myanimelist.net/v2/manga';
 

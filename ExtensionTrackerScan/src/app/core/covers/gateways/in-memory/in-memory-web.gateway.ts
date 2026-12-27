@@ -10,7 +10,7 @@ export type ImageSize = {
   readonly height: number;
 };
 
-export type WebRequest = {
+type WebRequest = {
   readonly url: string;
   readonly referer?: string;
 };

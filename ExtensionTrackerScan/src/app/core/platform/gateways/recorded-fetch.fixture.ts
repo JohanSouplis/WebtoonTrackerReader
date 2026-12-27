@@ -1,4 +1,4 @@
-export type RecordedRequest = {
+type RecordedRequest = {
   readonly method: string;
   readonly url: string;
   readonly headers: Readonly<Record<string, string>>;

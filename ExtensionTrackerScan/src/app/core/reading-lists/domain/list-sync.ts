@@ -27,7 +27,7 @@ export type ListAnswer<T> =
 
 export type SaveAnswer = { readonly kind: 'answered' } | ListFailure;
 
-export type SyncStep =
+type SyncStep =
   | { readonly kind: 'search'; readonly title: string }
   | { readonly kind: 'read'; readonly mediaId: number }
   | {
@@ -41,7 +41,7 @@ export type SyncStep =
       readonly by: 'session-expired' | 'unavailable';
     };
 
-export type SeriesToSync = {
+type SeriesToSync = {
   readonly title: ScanTitle;
   readonly chapter: number;
   readonly readAt: Date;

@@ -32,7 +32,7 @@ export type ReadingListView = {
   readonly name: string;
 } & AccountView;
 
-export type ReadingListsState = {
+type ReadingListsState = {
   readonly accounts: ListAccounts;
   readonly links: ReadonlyMap<ReadingList, SeriesLinks>;
   readonly scans: readonly ScanSnapshot[];

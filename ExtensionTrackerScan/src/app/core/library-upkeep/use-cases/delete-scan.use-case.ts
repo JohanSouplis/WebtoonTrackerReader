@@ -13,7 +13,7 @@ export type RemovedScan = {
   readonly watch?: ChapterWatch;
 };
 
-export type ScanRemoval = {
+type ScanRemoval = {
   readonly library: ScanSnapshot[];
   readonly removed: RemovedScan;
 };

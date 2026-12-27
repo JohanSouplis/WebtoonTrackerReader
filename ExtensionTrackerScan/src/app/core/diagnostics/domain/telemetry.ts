@@ -34,7 +34,7 @@ export const PENDING_SERIES_OUTCOMES = [
   'dismissed',
 ] as const;
 
-export type PendingSeriesOutcome = (typeof PENDING_SERIES_OUTCOMES)[number];
+type PendingSeriesOutcome = (typeof PENDING_SERIES_OUTCOMES)[number];
 
 export type ErrorEvent =
   | {
@@ -183,7 +183,7 @@ export const isHost = (text: string): boolean =>
 
 export const isStackTop = (text: string): boolean => STACK_TOP.test(text);
 
-export const dayOf = (date: Date): string => date.toISOString().slice(0, 10);
+const dayOf = (date: Date): string => date.toISOString().slice(0, 10);
 
 const templateOf = (message: string): string =>
   message
@@ -446,35 +446,19 @@ const topHostsOf = (
     .sort((a, b) => b.total - a.total || a.host.localeCompare(b.host))
     .slice(0, TOP_COUNT);
 
-export const digestOf = (tally: DayTally): DailyDigest => {
-  const checks = Object.values(tally.checks);
-  return {
-    day: tally.day,
-    events: countsOf(TELEMETRY_EVENT_KINDS, tally.events),
-    checkOutcomes: CHECK_RESULTS.map((key) => ({
-      key,
-      count: checks.reduce((sum, counts) => sum + (counts[key] ?? 0), 0),
-    })),
-    strategies: countsOf(STRATEGIES, tally.strategies),
-    httpStatuses: topOf(tally.httpStatuses),
-    topCheckedHosts: Object.entries(tally.checks)
-      .map(([host, counts]) => ({
-        host,
-        total: sumOf(counts),
-        outcomes: countsOf(CHECK_RESULTS, counts),
-      }))
-      .sort((a, b) => b.total - a.total || a.host.localeCompare(b.host))
-      .slice(0, TOP_COUNT),
-    topParseMissHosts: topOf(tally.parseMisses),
-    covers: countsOf(COVER_SEARCH_OUTCOMES, tally.covers),
-    pendingSeriesOutcomes: totalsOf(
-      PENDING_SERIES_OUTCOMES,
-      tally.pendingSeries,
-    ),
-    topPendingSeriesHosts: topHostsOf(
-      PENDING_SERIES_OUTCOMES,
-      tally.pendingSeries,
-    ),
-    topErrors: topOf(tally.errors),
-  };
-};
+export const digestOf = (tally: DayTally): DailyDigest => ({
+  day: tally.day,
+  events: countsOf(TELEMETRY_EVENT_KINDS, tally.events),
+  checkOutcomes: totalsOf(CHECK_RESULTS, tally.checks),
+  strategies: countsOf(STRATEGIES, tally.strategies),
+  httpStatuses: topOf(tally.httpStatuses),
+  topCheckedHosts: topHostsOf(CHECK_RESULTS, tally.checks),
+  topParseMissHosts: topOf(tally.parseMisses),
+  covers: countsOf(COVER_SEARCH_OUTCOMES, tally.covers),
+  pendingSeriesOutcomes: totalsOf(PENDING_SERIES_OUTCOMES, tally.pendingSeries),
+  topPendingSeriesHosts: topHostsOf(
+    PENDING_SERIES_OUTCOMES,
+    tally.pendingSeries,
+  ),
+  topErrors: topOf(tally.errors),
+});

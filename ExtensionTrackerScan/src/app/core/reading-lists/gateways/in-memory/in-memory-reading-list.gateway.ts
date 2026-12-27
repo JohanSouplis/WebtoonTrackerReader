@@ -7,7 +7,7 @@ import {
 import { ListAnswer, ListFailure, SaveAnswer } from '../../domain/list-sync';
 import { ReadingListPort } from '../../ports/reading-list.port';
 
-export type ListRequest =
+type ListRequest =
   | { readonly kind: 'renew'; readonly refreshToken: string }
   | { readonly kind: 'search'; readonly title: string }
   | { readonly kind: 'read'; readonly mediaId: number }

@@ -8,7 +8,7 @@ import {
 import { TelemetryPort } from '../ports/telemetry.port';
 import { CRASH_REPORT_RELAY_URL } from '../../platform/gateways/relay';
 
-export type InstallInfo = {
+type InstallInfo = {
   readonly extensionVersion: string;
   readonly browser: string;
 };
