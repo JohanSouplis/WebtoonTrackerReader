@@ -8,7 +8,7 @@ le comportement. « Aucun » est un trou connu : complète-le quand tu touches �
 | [Accord au suivi](consent.md) | Installation, ou popup, puis « Agree and start tracking » | `nothing is stored or sent…`, `stop tracking…` | `verify:ui` |
 | [Lecture d'un chapitre](reading.md) | Ouvrir un chapitre et y rester 5 s | `chapters opened at the same time…`, `pages that are not chapters…` | `eval:parser` |
 | Site qui a changé | Ouvrir un chapitre qui n'est plus reconnu : rien ne change à l'écran, seul le nom du site part dans le résumé quotidien | `a chapter its site no longer…` | specs |
-| Mise à jour de l'extension | Chrome la met à jour seul | `a library stored by version 1.2.1…` | specs des gateways |
+| Mise à jour de l'extension | Chrome la met à jour seul | `a library stored by version 1.2.1…`, `about names the version…` | specs des gateways |
 | [Nouveaux chapitres](new-chapters.md) | Cloche « Follow », puis badge et lien « New · Ch. N » | `a followed series…` | `eval:new-chapters` |
 | [Liste MyAnimeList](reading-list.md) | About, puis « Connect MyAnimeList » | `a connected MyAnimeList list…` | `verify:ui`, specs |
 | Nouvelles séries à confirmer | Carte au-dessus de la bibliothèque | Aucun | `verify:ui`, `eval:trust` |
