@@ -1,22 +1,26 @@
-# Nommage et langage ubiquitaire
+# Le vocabulaire
 
-Source canonique pour : la langue du code, le glossaire, les suffixes de fichiers, les noms bannis.
+Un concept, un nom : le code reprend ces termes mot pour mot, en anglais. Un terme nouveau s'ajoute ici d'abord.
+ESLint lit la colonne « À éviter » et refuse ses noms composés (`scansList`) ; les mots simples (`score`) restent à
+l'œil.
 
-## Langue : le code est en anglais
+Dans l'interface, le produit s'appelle « Scan Tracker ». Le `name` du manifeste reste celui de la fiche du Store.
 
-Le produit, son interface et ses utilisateurs sont anglophones. Le code l'est aussi : types, méthodes,
-fichiers, libellés de tests. Une seule langue évite les mélanges comme `recupererInformationsWebtoon` à côté
-de `retrieveTitleAndChapter`. La prose des docs reste en français.
+## Les contextes
 
-Dans l'interface, le produit s'appelle « Scan Tracker » : en-tête, titre de l'onglet (`index.html`), écran About,
-`short_name` et `action.default_title` du manifeste. Le `name` du manifeste reste celui de la fiche du Chrome Web
-Store, que seul le propriétaire change. Les textes d'interface sont en anglais courant (« About », jamais
-« Informations »), et les dates exactes suivent la langue du navigateur (`Intl.DateTimeFormat`).
+| Contexte | La question à laquelle il répond |
+|---|---|
+| `library` | Quelles séries le lecteur suit-il, et où en est-il ? |
+| `page-recognition` | Cette page est-elle un chapitre, de quelle série ? |
+| `new-chapters` | Un chapitre est-il paru depuis la dernière lecture ? |
+| `covers` | Quelle image représente cette série ? |
+| `reading-lists` | Comment garder AniList et MyAnimeList à jour ? |
+| `library-upkeep` | Comment supprimer, renommer ou fusionner une série partout à la fois ? |
+| `consent` | Qu'est-ce que le lecteur a accepté ? |
+| `diagnostics` | Que s'est-il mal passé, sans dire qui ? |
+| `store-rating` | Est-ce le bon moment pour demander une note ? |
 
-## Glossaire
-
-Ces termes sont le langage ubiquitaire. Le code les reprend mot pour mot. **Un concept, un nom** : n'écris
-pas un synonyme.
+## Les termes
 
 | Terme | Sens | À éviter |
 |---|---|---|
@@ -78,46 +82,3 @@ pas un synonyme.
 | `timesOpened` | Le nombre d'ouvertures de la bibliothèque par le lecteur, l'ouverture en cours comprise | `openCount`, `visits`, `sessions` |
 | `Transaction` | Le chargement puis l'enregistrement de la bibliothèque ou des séries à confirmer, sans autre écriture au milieu, qu'elle vienne de la popup ou du service worker (`TransactionPerformerPort`) | `queue`, `mutex`, `lock` hors du gateway |
 | `TrackedScans` | La bibliothèque vue par un autre contexte : on la lit, on ne l'écrit pas (`TrackedScansPort`) | `readonlyLibrary`, `libraryView` |
-
-Un terme manquant s'ajoute ici d'abord, puis dans le code.
-
-## Suffixes : le fichier annonce son rôle
-
-Les noms de fichiers et de dossiers sont en `kebab-case`. Le suffixe rend le rôle lisible dans un onglet ou
-un diff, sans le chemin.
-
-| Couche | Suffixe | Exemple |
-|---|---|---|
-| `<contexte>/domain/` | aucun, le nom métier | `scan-library.ts`, `chapter.ts`, `page-title-parser.ts` |
-| `<contexte>/use-cases/` | `.use-case.ts` | `record-visited-page.use-case.ts` |
-| ports (core et Angular) | `.port.ts` | `scan-repository.port.ts`, `notification-permission.port.ts` |
-| gateways (core et Angular) | `.gateway.ts`, préfixé par la technologie | `chrome-storage-scan-repository.gateway.ts`, `in-memory-scan-repository.gateway.ts` |
-| racine de feature | `.providers.ts` | `scan-list.providers.ts` |
-| Angular `service/` | `.vm.ts`, `.rules.ts` | `scan-row.vm.ts`, `scan-filters.rules.ts` |
-| Angular `ui/` | `.page.ts`, `.template.ts`, `.component.ts`, `.store.ts`, `.types.ts` | `scan-list.page.ts`, `scan-list.store.ts`, `scan-rows.component.ts` |
-| design-system | `.component.ts`, `.types.ts` | `search-field.component.ts` |
-| tests | `.spec.ts`, `.fixture.ts` | `rate-scan.use-case.spec.ts`, `scans.fixture.ts` |
-
-## Noms de types et de classes
-
-| Élément | Convention | Exemple |
-|---|---|---|
-| Use-case | verbe + nom + `UseCase` | `ToggleFavoriteUseCase` |
-| Méthode du domaine | verbe à l'impératif | `recordReading`, `toggleFavorite` |
-| Agrégat, Value Object | nom métier, sans suffixe de stéréotype | `ScanLibrary`, `Rating` |
-| Port | nom de rôle + `Port`, ou `Repository` pour un agrégat | `CrashReporterPort`, `ScanRepository` |
-| Gateway | technologie + nom du port sans `Port` | `DiscordCrashReporter`, `InMemoryScanRepository` |
-| Page, composant | nom + `Page` ou `Component` | `ScanListPage`, `SearchFieldComponent` |
-| Sélecteur | `app-` pour `features/` et `shell/`, `ds-` pour `design-system/` | `app-scan-rows`, `ds-search-field` |
-| Booléen | `is`, `has`, `can` + adjectif | `isFavorite`, `isTruncated` |
-
-## Bannis
-
-- `*.service.ts`, `*.interface.ts`, `*.testhelper.ts` : selon le rôle, c'est un `.use-case.ts`, un
-  `.gateway.ts`, un `.port.ts` ou un `.fixture.ts`.
-- Les suffixes `Interface`, `Handler`, `Manager`, `Helper`, `Service` dans un nom de type. ❌ `StorageInterface`,
-  `NavigatorHandler`, `ChromeHandler`.
-- Le mot « facade ».
-- Les fichiers et dossiers en `snake_case` ou en `camelCase`. ❌ `add_website_pattern.component.ts`,
-  `scanTab/`, `delete_scan.ts`.
-- Un paramètre booléen qui change le comportement d'une fonction.

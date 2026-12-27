@@ -1,8 +1,8 @@
 # Scan Tracker, the extension
 
 Setup and everyday commands. What the extension does and how it is designed: [`../README.md`](../README.md).
-The rules for the code: [`docs/standards/`](docs/standards/README.md). Why it is built this way:
-[`docs/decisions/`](docs/decisions/README.md) (both in French).
+What the code cannot say, and its vocabulary: [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`CONTEXT.md`](CONTEXT.md) (both in
+French).
 
 ```bash
 npm ci
@@ -19,6 +19,6 @@ To try the build, open `chrome://extensions`, turn on developer mode and load th
 | `npm run verify:code` | The coding rules and the formatting |
 | `npm run verify:ui` | Every screen, compared with its reference picture |
 | `npm run verify:extension` | The built extension in Chromium, on captured real pages |
-| `npm run eval:parser` | How many real chapter pages are read correctly |
+| `npm run verify:evals` | No new wrong reading, merge or alert on the recorded pages |
 
-All but the last run on every pull request.
+They all run on every pull request.

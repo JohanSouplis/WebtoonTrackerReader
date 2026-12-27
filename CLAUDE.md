@@ -4,10 +4,14 @@ session, tell Johan before any non-trivial task.
 
 ## Coding standards
 
-[`ExtensionTrackerScan/docs/standards/README.md`](ExtensionTrackerScan/docs/standards/README.md) is the
-authority for all code in this repository. Read it, and the topic docs it links, before you write or review
-code. Where the existing code contradicts those docs, the docs win: follow them and report the divergence.
-Change a rule in `docs/standards/` first. Do not restate rules in this file.
+The code and its checks are the authority: follow the code around you, and let the checks refuse the rest. From
+`ExtensionTrackerScan/`: `npm run verify:architecture`, `npm run verify:code`, `npx jest`.
+
+- [`ARCHITECTURE.md`](ExtensionTrackerScan/ARCHITECTURE.md): the judgement and the choices no check can hold. Read it
+  before you design or undo something.
+- [`CONTEXT.md`](ExtensionTrackerScan/CONTEXT.md): the vocabulary.
+
+When you correct the same thing twice, write a check that fails on it, not a sentence.
 
 ## Verification
 
