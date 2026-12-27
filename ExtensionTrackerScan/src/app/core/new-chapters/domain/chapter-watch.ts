@@ -1,6 +1,5 @@
 import { CheckOutcome, UnsupportedReason, WatchedScan } from './chapter-check';
 import { ScanSnapshot } from '../../library/domain/scan-snapshot';
-import { ScanTitle } from '../../shared-kernel/scan-title';
 import { siteOf } from '../../shared-kernel/site';
 
 type Checked = {
