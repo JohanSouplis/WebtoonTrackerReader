@@ -1,0 +1,33 @@
+name: Mutation
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ExtensionTrackerScan
+
+jobs:
+  domain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ExtensionTrackerScan/package-lock.json
+      - run: npm ci
+      - run: npm run verify:mutation
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: ExtensionTrackerScan/reports/mutation
+          if-no-files-found: ignore

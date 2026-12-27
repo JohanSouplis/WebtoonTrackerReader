@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "jest",
+  "jest": {
+    "configFile": "jest.mutation.config.js"
+  },
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    "src/app/core/*/domain/**/*.ts",
+    "!**/*.spec.ts",
+    "!**/*.fixture.ts",
+    "!src/app/core/page-recognition/**"
+  ],
+  "mutator": {
+    "excludedMutations": ["StringLiteral", "ObjectLiteral"]
+  },
+  "ignoreStatic": true,
+  "reporters": ["progress-append-only", "clear-text", "html"],
+  "clearTextReporter": {
+    "logTests": false
+  },
+  "tempDirName": ".stryker-tmp",
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 80
+  }
+}
