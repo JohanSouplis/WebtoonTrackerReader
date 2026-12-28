@@ -1,7 +1,7 @@
 import { Chapter } from '../../shared-kernel/chapter';
 import { ScanSnapshot } from './scan-snapshot';
 import { Rating } from './rating';
-import { Reading, ReadingOrigin } from '../../page-recognition/domain/reading';
+import { Reading } from '../../page-recognition/domain/reading';
 import { ScanTitle } from '../../shared-kernel/scan-title';
 import { SeriesKey } from '../../shared-kernel/series-key';
 import { siteOf } from '../../shared-kernel/site';

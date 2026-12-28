@@ -1,15 +1,5 @@
-import {
-  ChapterCheck,
-  CheckOutcome,
-  currentLessons,
-  HostLessons,
-  LessonsLearned,
-  lessonsAfter,
-  UnsupportedReason,
-  WatchedScan,
-} from './chapter-check';
+import { CheckOutcome, UnsupportedReason, WatchedScan } from './chapter-check';
 import { ScanSnapshot } from '../../library/domain/scan-snapshot';
-import { ScanTitle } from '../../shared-kernel/scan-title';
 import { siteOf } from '../../shared-kernel/site';
 
 type Checked = {
@@ -47,13 +37,6 @@ export type ChapterWatch =
 
 export type ChapterWatches = ReadonlyMap<string, ChapterWatch>;
 
-export type HostProfile = {
-  readonly lessons: HostLessons;
-  readonly backoff?: { readonly strikes: number; readonly until: Date };
-};
-
-export type HostProfiles = ReadonlyMap<string, HostProfile>;
-
 type CheckInterval = '1h' | '6h' | '24h';
 
 export type CheckFrequency = CheckInterval | 'off';
@@ -73,12 +56,6 @@ export type WatchStatus =
   | { readonly kind: 'unsupported' }
   | { readonly kind: 'quiet' };
 
-type PlannedCheck = {
-  readonly scan: WatchedScan;
-  readonly knownLatest: number;
-  readonly previous?: ChapterWatch;
-};
-
 export const DEFAULT_WATCH_SETTINGS: WatchSettings = { checkEvery: '6h' };
 
 export const CHECK_FREQUENCIES: readonly CheckFrequency[] = [
@@ -87,10 +64,6 @@ export const CHECK_FREQUENCIES: readonly CheckFrequency[] = [
   '24h',
   'off',
 ];
-
-const CHECKS_PER_SWEEP = 50;
-
-export const REQUEST_SPACING = { atLeastMs: 3000, jitterMs: 2000 };
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -105,11 +78,7 @@ const UNSUPPORTED_RECHECK_MS = 7 * 24 * HOUR_MS;
 
 const FIRST_RETRY_MS = 15 * 60 * 1000;
 
-const FIRST_BACKOFF_MS = HOUR_MS;
-
-const LONGEST_BACKOFF_MS = 24 * HOUR_MS;
-
-const lastKnownOf = (
+export const lastKnownOf = (
   watch: ChapterWatch | undefined,
 ): UpToDateWatch | NewChapterWatch | undefined => {
   switch (watch?.kind) {
@@ -123,7 +92,7 @@ const lastKnownOf = (
   }
 };
 
-const watchOnSite = (
+export const watchOnSite = (
   watches: ChapterWatches,
   scan: ScanSnapshot,
 ): ChapterWatch | undefined => {
@@ -163,7 +132,7 @@ export const newChaptersOf = (
       : [];
   });
 
-const dueTimeOf = (
+export const dueTimeOf = (
   watch: ChapterWatch | undefined,
   settings: WatchSettings,
 ): number => {
@@ -179,61 +148,6 @@ const dueTimeOf = (
       return watch.checkedAt.getTime() + INTERVAL_MS[settings.checkEvery];
   }
 };
-
-const isBackingOff = (profile: HostProfile | undefined, now: Date): boolean =>
-  profile?.backoff !== undefined && profile.backoff.until > now;
-
-export const planChapterChecks = (
-  scans: readonly ScanSnapshot[],
-  watches: ChapterWatches,
-  hosts: HostProfiles,
-  settings: WatchSettings,
-  now: Date,
-): PlannedCheck[][] => {
-  if (settings.checkEvery === 'off') {
-    return [];
-  }
-  const lanes = new Map<string, PlannedCheck[]>();
-  scans
-    .flatMap((scan) => {
-      const site = siteOf(scan.url);
-      if (!scan.isFavorite || !site || isBackingOff(hosts.get(site), now)) {
-        return [];
-      }
-      const previous = watchOnSite(watches, scan);
-      const dueTime = dueTimeOf(previous, settings);
-      return dueTime <= now.getTime()
-        ? [{ scan, site, previous, dueTime }]
-        : [];
-    })
-    .sort((a, b) => a.dueTime - b.dueTime)
-    .slice(0, CHECKS_PER_SWEEP)
-    .forEach(({ scan, site, previous }) => {
-      const planned: PlannedCheck = {
-        scan: {
-          title: ScanTitle.of(scan.title),
-          site,
-          chapter: scan.chapter,
-          url: scan.url,
-          seriesUrl: scan.seriesUrl,
-        },
-        knownLatest: Math.max(
-          scan.chapter,
-          lastKnownOf(previous)?.latest ?? scan.chapter,
-        ),
-        previous,
-      };
-      lanes.set(site, [...(lanes.get(site) ?? []), planned]);
-    });
-  return [...lanes.values()];
-};
-
-export const startCheck = (
-  { scan, knownLatest }: PlannedCheck,
-  host: HostProfile | undefined,
-  now: Date,
-): ChapterCheck =>
-  new ChapterCheck(scan, knownLatest, currentLessons(host?.lessons ?? {}, now));
 
 const retryDelayOf = (attempts: number, settings: WatchSettings): number =>
   Math.min(
@@ -313,23 +227,3 @@ export const announcedAmong = (
   found: readonly NewChapter[],
 ): NewChapter[] =>
   newChapters.filter(({ url }) => found.some((chapter) => chapter.url === url));
-
-export const hostAfter =
-  (outcome: CheckOutcome, lessons: LessonsLearned, now: Date) =>
-  (stored: HostProfile | undefined): HostProfile => {
-    const merged = lessonsAfter(stored?.lessons ?? {}, lessons, now);
-    if (outcome.kind !== 'blocked') {
-      return { lessons: merged };
-    }
-    const strikes = (stored?.backoff?.strikes ?? 0) + 1;
-    return {
-      lessons: merged,
-      backoff: {
-        strikes,
-        until: new Date(
-          now.getTime() +
-            Math.min(FIRST_BACKOFF_MS * 2 ** (strikes - 1), LONGEST_BACKOFF_MS),
-        ),
-      },
-    };
-  };

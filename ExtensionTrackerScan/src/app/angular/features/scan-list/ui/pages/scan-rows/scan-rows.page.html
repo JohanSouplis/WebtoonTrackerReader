@@ -1,0 +1,21 @@
+<app-scan-rows
+  [view]="store.view()"
+  [now]="now"
+  (deleted)="delete($event)"
+  (favoriteToggled)="toggleFavorite($event)"
+  (rated)="rate($event)"
+  (ratingCleared)="clearRating($event)"
+  (renamed)="rename($event)"
+  (mergeRequested)="openMergePicker($event)"
+  (handoffRequested)="openContinueOnPhone($event)"
+  (newChapterOpened)="recordNewChapterOpened()"
+  (pageTurned)="store.turnPage($event)"
+  (filtersCleared)="store.clearFilters()"
+  (retried)="outdated.emit()"
+>
+  <ng-content />
+</app-scan-rows>
+<app-merge-target-page />
+<ng-template #continueOnPhone let-handoff let-dialogRef="dialogRef">
+  <app-continue-on-phone [handoff]="handoff" (closed)="dialogRef.close()" />
+</ng-template>

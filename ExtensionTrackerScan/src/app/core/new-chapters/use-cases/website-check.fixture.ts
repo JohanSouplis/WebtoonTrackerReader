@@ -1,4 +1,5 @@
-import { ChapterWatch, HostProfile } from '../domain/chapter-watch';
+import { ChapterWatch } from '../domain/chapter-watch';
+import { HostProfile } from '../domain/host-profile';
 import { FetchedPage } from '../domain/fetched-page';
 import { FixedClock } from '../../platform/gateways/in-memory/fixed-clock.gateway';
 import { InMemoryChapterWatchRepository } from '../gateways/in-memory/in-memory-chapter-watch-repository.gateway';

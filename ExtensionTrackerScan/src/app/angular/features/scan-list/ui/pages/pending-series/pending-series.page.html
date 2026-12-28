@@ -1,0 +1,12 @@
+@if (store.hasPendingSeries()) {
+<app-pending-series
+  [groups]="store.pendingGroups()"
+  [now]="now"
+  (added)="addSeries($event)"
+  (renamed)="addSeriesAs($event)"
+  (dismissed)="dismissSeries($event)"
+  (mergeRequested)="mergeSeries($event)"
+  (siteAdded)="addSiteSeries($event)"
+/>
+}
+<app-merge-target-page />

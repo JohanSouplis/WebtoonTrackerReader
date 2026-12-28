@@ -4,7 +4,7 @@ import {
   Lesson,
   LESSON_VALUES,
 } from '../domain/chapter-check';
-import { HostProfile, HostProfiles } from '../domain/chapter-watch';
+import { HostProfile, HostProfiles } from '../domain/host-profile';
 import { HostProfileRepository } from '../ports/host-profile-repository.port';
 import { dateOf, isRecord } from '../../platform/gateways/untrusted-data';
 import { UpdateQueue } from '../../platform/gateways/update-queue';

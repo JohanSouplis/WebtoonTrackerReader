@@ -1,0 +1,8 @@
+<ng-template #mergePicker let-source let-dialogRef="dialogRef">
+  <app-merge-picker
+    [source]="source"
+    [titles]="store.titles()"
+    (picked)="dialogRef.close($event)"
+    (cancelled)="dialogRef.close()"
+  />
+</ng-template>

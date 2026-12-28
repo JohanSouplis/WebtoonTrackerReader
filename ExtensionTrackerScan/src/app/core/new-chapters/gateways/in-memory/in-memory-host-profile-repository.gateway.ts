@@ -1,4 +1,4 @@
-import { HostProfile, HostProfiles } from '../../domain/chapter-watch';
+import { HostProfile, HostProfiles } from '../../domain/host-profile';
 import { HostProfileRepository } from '../../ports/host-profile-repository.port';
 
 export class InMemoryHostProfileRepository implements HostProfileRepository {

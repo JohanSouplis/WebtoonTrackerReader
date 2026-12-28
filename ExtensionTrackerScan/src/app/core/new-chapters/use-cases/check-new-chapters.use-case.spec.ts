@@ -1,8 +1,5 @@
-import {
-  ChapterWatch,
-  HostProfile,
-  WatchSettings,
-} from '../domain/chapter-watch';
+import { ChapterWatch, WatchSettings } from '../domain/chapter-watch';
+import { HostProfile } from '../domain/host-profile';
 import { FetchedPage } from '../domain/fetched-page';
 import { ScanSnapshot } from '../../library/domain/scan-snapshot';
 import { ScanTitle } from '../../shared-kernel/scan-title';

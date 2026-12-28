@@ -1,16 +1,14 @@
 import { TelemetryEvent } from '../../diagnostics/domain/telemetry';
-import { CheckOutcome } from './chapter-check';
-import { ChapterWatch } from './chapter-watch';
-import { FetchedPage } from './fetched-page';
+import { ConcludedCheck } from './site-checks';
 
-export const chapterCheckEvent = (
-  host: string,
-  outcome: CheckOutcome,
-  watch: ChapterWatch,
-  lastPage: FetchedPage | undefined,
-): TelemetryEvent => ({
+export const chapterCheckEvent = ({
+  scan,
+  outcome,
+  watch,
+  lastPage,
+}: ConcludedCheck): TelemetryEvent => ({
   kind: 'chapter-check',
-  host,
+  host: scan.site,
   outcome: watch.kind,
   ...(outcome.kind === 'answered' ? { strategy: outcome.strategy } : {}),
   ...(watch.kind === 'failing' && lastPage?.kind === 'page'

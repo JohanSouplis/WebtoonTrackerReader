@@ -1,0 +1,3 @@
+@if (store.isAskingForRating()) {
+<app-rate-prompt (answered)="answer($event)" />
+}

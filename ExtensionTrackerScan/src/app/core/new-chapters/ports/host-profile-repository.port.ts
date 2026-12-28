@@ -1,4 +1,4 @@
-import { HostProfile, HostProfiles } from '../domain/chapter-watch';
+import { HostProfile, HostProfiles } from '../domain/host-profile';
 
 export interface HostProfileRepository {
   find(sites: readonly string[]): Promise<HostProfiles>;

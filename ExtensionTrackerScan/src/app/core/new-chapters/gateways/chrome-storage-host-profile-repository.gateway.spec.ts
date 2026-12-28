@@ -1,4 +1,4 @@
-import { HostProfile } from '../domain/chapter-watch';
+import { HostProfile } from '../domain/host-profile';
 import { ChromeStorageHostProfileRepository } from './chrome-storage-host-profile-repository.gateway';
 import {
   FakeChromeStorage,
