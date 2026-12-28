@@ -1,17 +1,7 @@
-import { expect, Extension, row, test } from './extension';
+import { expect, row, test } from './extension';
 import { capturedPageOf } from './replayed-page';
 
 const PAST_DAY = '2026-01-01';
-
-const endTelemetryDay = (extension: Extension): Promise<void> =>
-  extension.worker.evaluate(async (day) => {
-    const { telemetry } = await chrome.storage.local.get<{
-      telemetry: { today: object };
-    }>('telemetry');
-    await chrome.storage.local.set({
-      telemetry: { ...telemetry, today: { ...telemetry.today, day } },
-    });
-  }, PAST_DAY);
 
 test('a chapter its site no longer lets us recognize sends the name of the site only', async ({
   extension,
@@ -41,11 +31,8 @@ test('a chapter its site no longer lets us recognize sends the name of the site 
   await expect(row(popup, title).getByText('Ch. 107')).toBeVisible();
   await extension.prove('library-unchanged', popup);
 
-  await endTelemetryDay(extension);
-  await extension.ringAlarm('send-daily-digest');
+  const digest = await extension.digestSentFor(PAST_DAY);
 
-  await expect.poll(() => extension.relayed.length).toBe(1);
-  const [digest] = extension.relayed;
   expect(JSON.parse(digest)).toMatchObject({
     embeds: [
       {

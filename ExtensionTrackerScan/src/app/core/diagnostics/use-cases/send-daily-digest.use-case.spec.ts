@@ -6,6 +6,12 @@ import {
   TelemetryReport,
 } from '../domain/telemetry';
 import { answerDisclosure } from '../../consent/domain/tracking-consent';
+import { TelemetryLogRepository } from '../ports/telemetry-log-repository.port';
+import { ChromeStorageTelemetryLog } from '../gateways/chrome-storage-telemetry-log.gateway';
+import {
+  FakeChromeStorage,
+  installChrome,
+} from '../../platform/gateways/fake-chrome.fixture';
 import { FixedClock } from '../../platform/gateways/in-memory/fixed-clock.gateway';
 import { InMemoryReportSettingsRepository } from '../../consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemoryTelemetryLog } from '../gateways/in-memory/in-memory-telemetry-log.gateway';
@@ -28,7 +34,9 @@ describe('SendDailyDigestUseCase', () => {
       { kind: 'parse-miss', host: 'toonily.com' },
       { kind: 'cover-search', outcome: 'found-page' },
       { kind: 'cover-search', outcome: 'found-series-page' },
-      { kind: 'cover-search', outcome: 'missing' },
+      { kind: 'cover-search', outcome: 'missing', host: 'toonily.com' },
+      { kind: 'cover-search', outcome: 'missing', host: 'mangapark.org' },
+      { kind: 'cover-search', outcome: 'missing', host: 'mangapark.org' },
       { kind: 'proposal-send-failed' },
       { kind: 'pending-series', host: 'manhwareads.com', outcome: 'added' },
       { kind: 'pending-series', host: 'manhwareads.com', outcome: 'dismissed' },
@@ -59,7 +67,7 @@ describe('SendDailyDigestUseCase', () => {
           { key: 'storage-error', count: 1 },
           { key: 'parse-miss', count: 3 },
           { key: 'chapter-check', count: 5 },
-          { key: 'cover-search', count: 3 },
+          { key: 'cover-search', count: 5 },
           { key: 'proposal-send-failed', count: 1 },
           { key: 'pending-series', count: 4 },
         ],
@@ -104,7 +112,11 @@ describe('SendDailyDigestUseCase', () => {
         covers: [
           { key: 'found-page', count: 1 },
           { key: 'found-series-page', count: 1 },
-          { key: 'missing', count: 1 },
+          { key: 'missing', count: 3 },
+        ],
+        topMissingCoverHosts: [
+          { key: 'mangapark.org', count: 2 },
+          { key: 'toonily.com', count: 1 },
         ],
         pendingSeriesOutcomes: [
           { key: 'added', count: 1 },
@@ -187,6 +199,75 @@ describe('SendDailyDigestUseCase', () => {
       host: '(other)',
       total: 2,
     });
+  });
+
+  it('should name ten sites without covers, and count those after the first hundred together', async () => {
+    const { digests, recordAt, sendDigestAt } = aTelemetry();
+    for (let site = 1; site <= 102; site++) {
+      await recordAt('2026-10-22T10:00:00Z', {
+        kind: 'cover-search',
+        outcome: 'missing',
+        host: `site${site}.com`,
+      });
+    }
+
+    await sendDigestAt('2026-10-23T00:10:00Z');
+
+    expect(digests()[0]?.topMissingCoverHosts).toHaveLength(10);
+    expect(digests()[0]?.topMissingCoverHosts[0]).toEqual({
+      key: '(other)',
+      count: 2,
+    });
+  });
+
+  it('should send the digests of days an older version counted without the sites of the missing covers', async () => {
+    const olderTally = {
+      events: { 'cover-search': 2 },
+      checks: {},
+      strategies: {},
+      httpStatuses: {},
+      parseMisses: {},
+      covers: { missing: 2 },
+      pendingSeries: {},
+      errors: {},
+      reported: [],
+    };
+    const storage = new FakeChromeStorage({
+      telemetry: {
+        today: { ...olderTally, day: '2026-10-23' },
+        pending: {
+          status: 'waiting',
+          tally: { ...olderTally, day: '2026-10-22' },
+        },
+      },
+    });
+    installChrome({ storage: { local: storage } });
+    const { digests, recordAt, sendDigestAt } = aTelemetry({
+      telemetryLog: new ChromeStorageTelemetryLog(),
+    });
+
+    await sendDigestAt('2026-10-23T10:00:00Z');
+    await recordAt('2026-10-23T11:00:00Z', {
+      kind: 'cover-search',
+      outcome: 'missing',
+      host: 'toonily.com',
+    });
+    await sendDigestAt('2026-10-24T00:10:00Z');
+
+    expect(
+      digests().map(({ day, covers, topMissingCoverHosts }) => ({
+        day,
+        missing: covers.find(({ key }) => key === 'missing')?.count,
+        topMissingCoverHosts,
+      })),
+    ).toEqual([
+      { day: '2026-10-22', missing: 2, topMissingCoverHosts: [] },
+      {
+        day: '2026-10-23',
+        missing: 3,
+        topMissingCoverHosts: [{ key: 'toonily.com', count: 1 }],
+      },
+    ]);
   });
 
   it("should send a day's digest only once", async () => {
@@ -285,6 +366,7 @@ describe('SendDailyDigestUseCase', () => {
             httpStatuses: {},
             parseMisses: {},
             covers: {},
+            missingCovers: {},
             pendingSeries: {},
             errors: {},
             reported: [],
@@ -346,13 +428,14 @@ const aTelemetry = ({
   settings = new InMemoryReportSettingsRepository(),
   answers = [],
   log,
+  telemetryLog = new InMemoryTelemetryLog(log),
 }: {
   settings?: InMemoryReportSettingsRepository;
   answers?: SendResult[];
   log?: TelemetryLog;
+  telemetryLog?: TelemetryLogRepository;
 } = {}) => {
   const trackingConsent = new InMemoryTrackingConsentRepository('granted');
-  const telemetryLog = new InMemoryTelemetryLog(log);
   const telemetry = new InMemoryTelemetry(answers);
   const recordAt = (at: string, event: TelemetryEvent) =>
     new RecordTelemetryUseCase(

@@ -140,8 +140,8 @@ describe('RecordCoverUseCase', () => {
     ).toEqual(found(COVER_URL, 'series-page'));
   });
 
-  it('should record the cover as missing when neither the page nor its series page shows a cover', async () => {
-    const { readPage, coverOf } = setUp({});
+  it('should record the cover as missing, and count the site only, when neither the page nor its series page shows a cover', async () => {
+    const { readPage, coverOf, telemetry } = setUp({});
 
     await readPage(catalogPage('Nano Machine', '3'));
 
@@ -149,6 +149,9 @@ describe('RecordCoverUseCase', () => {
       kind: 'missing',
       triedAt: NOW,
     });
+    expect(telemetry.recordedEvents).toEqual([
+      { kind: 'cover-search', outcome: 'missing', host: 'webtoons.com' },
+    ]);
   });
 
   it('should store the cover under the title of the followed scan when the page names the series differently', async () => {

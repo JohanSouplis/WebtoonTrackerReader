@@ -27,7 +27,7 @@ describe('DiscordTelemetry', () => {
             {
               name: 'Events',
               value:
-                'unhandled-error 1 · storage-error 0 · parse-miss 2 · chapter-check 3 · cover-search 1 · proposal-send-failed 0 · pending-series 3',
+                'unhandled-error 1 · storage-error 0 · parse-miss 2 · chapter-check 3 · cover-search 4 · proposal-send-failed 0 · pending-series 3',
             },
             {
               name: 'Chapter checks',
@@ -46,7 +46,11 @@ describe('DiscordTelemetry', () => {
             { name: 'Unreadable pages per site', value: 'mangapark.org: 2' },
             {
               name: 'Covers',
-              value: 'found-page 1 · found-series-page 0 · missing 0',
+              value: 'found-page 1 · found-series-page 0 · missing 3',
+            },
+            {
+              name: 'Missing covers per site',
+              value: 'toonily.com: 2\nmangapark.org: 1',
             },
             {
               name: 'New series to confirm',
@@ -125,6 +129,15 @@ describe('DiscordTelemetry', () => {
         topParseMissHosts: Array.from({ length: 10 }, (_, index) => ({
           key: longHost(index),
           count: 99999,
+        })),
+        topMissingCoverHosts: Array.from({ length: 10 }, (_, index) => ({
+          key: longHost(index),
+          count: 99999,
+        })),
+        topPendingSeriesHosts: Array.from({ length: 10 }, (_, index) => ({
+          host: longHost(index),
+          total: 399996,
+          outcomes,
         })),
         topErrors: Array.from({ length: 10 }, (_, index) => ({
           key: `service-worker ${'E'.repeat(40)} ${String(index).padStart(8, '0')}`,
@@ -223,7 +236,7 @@ const DIGEST: DailyDigest = {
     { key: 'storage-error', count: 0 },
     { key: 'parse-miss', count: 2 },
     { key: 'chapter-check', count: 3 },
-    { key: 'cover-search', count: 1 },
+    { key: 'cover-search', count: 4 },
     { key: 'proposal-send-failed', count: 0 },
     { key: 'pending-series', count: 3 },
   ],
@@ -265,7 +278,11 @@ const DIGEST: DailyDigest = {
   covers: [
     { key: 'found-page', count: 1 },
     { key: 'found-series-page', count: 0 },
-    { key: 'missing', count: 0 },
+    { key: 'missing', count: 3 },
+  ],
+  topMissingCoverHosts: [
+    { key: 'toonily.com', count: 2 },
+    { key: 'mangapark.org', count: 1 },
   ],
   pendingSeriesOutcomes: [
     { key: 'added', count: 1 },

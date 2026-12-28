@@ -118,6 +118,7 @@ export class CoverSearch {
 
   private constructor(
     readonly title: ScanTitle,
+    readonly searchedUrl: string,
     private readonly now: Date,
   ) {}
 
@@ -126,18 +127,17 @@ export class CoverSearch {
     title: ScanTitle,
     now: Date,
   ): CoverSearch {
-    const search = new CoverSearch(title, now);
+    const search = new CoverSearch(title, page.url, now);
     search.follow(page, 'page');
     return search;
   }
 
   static fromLastReading(scan: ScanSnapshot, now: Date): CoverSearch {
-    const search = new CoverSearch(ScanTitle.of(scan.title), now);
-    search.queue(
-      scan.seriesUrl
-        ? [{ kind: 'page', url: scan.seriesUrl, from: 'series-page' }]
-        : [{ kind: 'page', url: scan.url, from: 'page' }],
-    );
+    const url = scan.seriesUrl ?? scan.url;
+    const search = new CoverSearch(ScanTitle.of(scan.title), url, now);
+    search.queue([
+      { kind: 'page', url, from: scan.seriesUrl ? 'series-page' : 'page' },
+    ]);
     return search;
   }
 
@@ -223,11 +223,9 @@ export const planCoverBackfill = (
     )
     .slice(0, BACKFILL_LIMIT)
     .forEach((scan) => {
-      const site = siteOf(scan.seriesUrl ?? scan.url) ?? scan.url;
-      lanes.set(site, [
-        ...(lanes.get(site) ?? []),
-        CoverSearch.fromLastReading(scan, now),
-      ]);
+      const search = CoverSearch.fromLastReading(scan, now);
+      const site = siteOf(search.searchedUrl) ?? search.searchedUrl;
+      lanes.set(site, [...(lanes.get(site) ?? []), search]);
     });
   return [...lanes.values()];
 };

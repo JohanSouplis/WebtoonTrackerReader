@@ -58,6 +58,6 @@ export class RecordCoverUseCase {
         await this.coverRepository.update(title, settleCover(cover));
       }
     });
-    this.telemetry.record(coverSearchEvent(cover));
+    this.telemetry.record(coverSearchEvent(cover, search.searchedUrl));
   }
 }

@@ -19,13 +19,11 @@ const STRATEGIES = ['feed', 'series-page', 'next-chapter-url'] as const;
 
 type CheckStrategy = (typeof STRATEGIES)[number];
 
-const COVER_SEARCH_OUTCOMES = [
-  'found-page',
-  'found-series-page',
-  'missing',
-] as const;
+const FOUND_COVER_OUTCOMES = ['found-page', 'found-series-page'] as const;
 
-type CoverSearchOutcome = (typeof COVER_SEARCH_OUTCOMES)[number];
+type FoundCoverOutcome = (typeof FOUND_COVER_OUTCOMES)[number];
+
+const COVER_SEARCH_OUTCOMES = [...FOUND_COVER_OUTCOMES, 'missing'] as const;
 
 export const PENDING_SERIES_OUTCOMES = [
   'added',
@@ -60,7 +58,12 @@ export type TelemetryEvent =
       readonly strategy?: CheckStrategy;
       readonly httpStatus?: number;
     }
-  | { readonly kind: 'cover-search'; readonly outcome: CoverSearchOutcome }
+  | { readonly kind: 'cover-search'; readonly outcome: FoundCoverOutcome }
+  | {
+      readonly kind: 'cover-search';
+      readonly outcome: 'missing';
+      readonly host: string;
+    }
   | { readonly kind: 'proposal-send-failed' }
   | {
       readonly kind: 'pending-series';
@@ -90,6 +93,7 @@ export type DayTally = {
   readonly httpStatuses: Counts;
   readonly parseMisses: Counts;
   readonly covers: Counts;
+  readonly missingCovers: Counts;
   readonly pendingSeries: Readonly<Record<string, Counts>>;
   readonly errors: Counts;
   readonly reported: readonly string[];
@@ -124,6 +128,7 @@ export type DailyDigest = {
   readonly topCheckedHosts: readonly HostCounts[];
   readonly topParseMissHosts: readonly Count[];
   readonly covers: readonly Count[];
+  readonly topMissingCoverHosts: readonly Count[];
   readonly pendingSeriesOutcomes: readonly Count[];
   readonly topPendingSeriesHosts: readonly HostCounts[];
   readonly topErrors: readonly Count[];
@@ -240,6 +245,7 @@ const emptyTally = (day: string): DayTally => ({
   httpStatuses: {},
   parseMisses: {},
   covers: {},
+  missingCovers: {},
   pendingSeries: {},
   errors: {},
   reported: [],
@@ -285,7 +291,14 @@ const tallyEvent = (tally: DayTally, event: TelemetryEvent): DayTally => {
       };
     }
     case 'cover-search':
-      return { ...counted, covers: increment(counted.covers, event.outcome) };
+      return {
+        ...counted,
+        covers: increment(counted.covers, event.outcome),
+        missingCovers:
+          event.outcome === 'missing'
+            ? increment(counted.missingCovers, event.host)
+            : counted.missingCovers,
+      };
     case 'proposal-send-failed':
       return counted;
     case 'pending-series': {
@@ -455,6 +468,7 @@ export const digestOf = (tally: DayTally): DailyDigest => ({
   topCheckedHosts: topHostsOf(CHECK_RESULTS, tally.checks),
   topParseMissHosts: topOf(tally.parseMisses),
   covers: countsOf(COVER_SEARCH_OUTCOMES, tally.covers),
+  topMissingCoverHosts: topOf(tally.missingCovers),
   pendingSeriesOutcomes: totalsOf(PENDING_SERIES_OUTCOMES, tally.pendingSeries),
   topPendingSeriesHosts: topHostsOf(
     PENDING_SERIES_OUTCOMES,

@@ -54,7 +54,7 @@ export class BackfillCoversUseCase {
               );
             }
           });
-          this.telemetry.record(coverSearchEvent(cover));
+          this.telemetry.record(coverSearchEvent(cover, search.searchedUrl));
         }
       }),
     );

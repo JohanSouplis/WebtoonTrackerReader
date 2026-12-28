@@ -97,6 +97,16 @@ export class Extension {
     return popup;
   }
 
+  async closeItsPages(): Promise<void> {
+    const itsAddress = new URL('/', this.worker.url()).href;
+    await Promise.all(
+      this.context
+        .pages()
+        .filter((page) => page.url().startsWith(itsAddress))
+        .map((page) => page.close()),
+    );
+  }
+
   async read(url: string): Promise<Page> {
     const page = await this.context.newPage();
     await page.goto(url);
@@ -160,6 +170,23 @@ export class Extension {
       (alarm) => chrome.alarms.create(alarm, { when: Date.now() }),
       name,
     );
+  }
+
+  async digestSentFor(day: string): Promise<string> {
+    await this.worker.evaluate(async (countedDay) => {
+      const { telemetry } = await chrome.storage.local.get<{
+        telemetry: { today: object };
+      }>('telemetry');
+      await chrome.storage.local.set({
+        telemetry: {
+          ...telemetry,
+          today: { ...telemetry.today, day: countedDay },
+        },
+      });
+    }, day);
+    await this.ringAlarm('send-daily-digest');
+    await expect.poll(() => this.relayed.length).toBe(1);
+    return this.relayed[0];
   }
 
   async prove(step: string, page: Page): Promise<void> {
