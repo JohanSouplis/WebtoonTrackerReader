@@ -1,4 +1,4 @@
-import { expect, row, test } from './extension';
+import { expect, Extension, row, test } from './extension';
 import { capturedPageOf } from './replayed-page';
 
 const PAST_DAY = '2026-01-01';
