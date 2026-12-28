@@ -1,3 +1,11 @@
+@if (sitesStore.sites().length > 0 || store.siteAnswer()) {
+<app-unrecognized-sites
+  [sites]="sitesStore.sites()"
+  [answer]="store.siteAnswer()"
+  (sendRequested)="sendSite($event)"
+  (dismissRequested)="dismissSite($event)"
+/>
+}
 <app-website-proposal-form
   [form]="form"
   [status]="store.proposalStatus()"

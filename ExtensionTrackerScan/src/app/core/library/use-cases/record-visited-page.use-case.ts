@@ -11,12 +11,14 @@ import { SeriesSuggestionsRepository } from '../ports/series-suggestions-reposit
 import { TelemetryRecorderPort } from '../../diagnostics/ports/telemetry-recorder.port';
 import { TrackingConsentRepository } from '../../consent/ports/tracking-consent-repository.port';
 import { TransactionPerformerPort } from '../../platform/ports/transaction-performer.port';
+import { UnrecognizedSitesRepository } from '../../page-recognition/ports/unrecognized-sites-repository.port';
 
 export class RecordVisitedPageUseCase {
   constructor(
     private readonly trackingConsent: TrackingConsentRepository,
     private readonly scanRepository: ScanRepository,
     private readonly suggestionsRepository: SeriesSuggestionsRepository,
+    private readonly unrecognizedSitesRepository: UnrecognizedSitesRepository,
     private readonly crashReporter: CrashReporterPort,
     private readonly reportSettings: ReportSettingsRepository,
     private readonly clock: ClockPort,
@@ -33,10 +35,25 @@ export class RecordVisitedPageUseCase {
       case 'not-a-scan':
         return;
       case 'unrecognized-chapter': {
-        const library = await this.transactions.perform(() =>
-          this.scanRepository.load(),
-        );
-        if (library.tracksSeriesOnSiteOf(parsedPage.page.url)) {
+        const { url } = parsedPage.page;
+        const isSiteFollowed = await this.transactions.perform(async () => {
+          const library = await this.scanRepository.load();
+          if (library.tracksSeriesOnSiteOf(url)) {
+            return true;
+          }
+          const suggestions = await this.suggestionsRepository.load();
+          if (
+            !page.isEmbedded &&
+            !page.isIncognito &&
+            !suggestions.foundSeriesOnSiteOf(url)
+          ) {
+            const sites = await this.unrecognizedSitesRepository.load();
+            sites.notice(url);
+            await this.unrecognizedSitesRepository.save(sites);
+          }
+          return false;
+        });
+        if (isSiteFollowed) {
           this.telemetry.record(parseMissEvent(parsedPage.page));
         }
         return;
@@ -59,14 +76,17 @@ export class RecordVisitedPageUseCase {
             case 'trusted':
               library.recordReading(reading);
               await this.scanRepository.save(library);
-              return;
+              break;
             case 'needs-confirmation':
               suggestions.suggest(reading, 'page');
               await this.suggestionsRepository.save(suggestions);
-              return;
+              break;
             case 'ignored':
-              return;
+              break;
           }
+          const sites = await this.unrecognizedSitesRepository.load();
+          sites.forget(reading.url);
+          await this.unrecognizedSitesRepository.save(sites);
         });
       }
     }

@@ -1306,3 +1306,91 @@ test.describe('add website', () => {
     await pin(page, 'add-list-04-filter-no-match');
   });
 });
+
+test.describe('sites to send', () => {
+  function sitesToSend(page: Page): Locator {
+    return page.getByRole('region', {
+      name: "Sites Scan Tracker couldn't read",
+    });
+  }
+
+  async function openSitesToSend(page: Page) {
+    await page.goto('/?unrecognized-sites');
+    await page
+      .getByRole('button', { name: 'Request a site (3 sites to send)' })
+      .click();
+    await expect(
+      sitesToSend(page)
+        .getByRole('list', { name: 'Sites to send' })
+        .getByRole('listitem'),
+    ).toHaveCount(3);
+  }
+
+  test('the sites that could not be read wait in the request tab and leave it one by one', async ({
+    page,
+  }) => {
+    await openSitesToSend(page);
+    const sites = sitesToSend(page);
+    await pin(page, 'sites-01-listed');
+    await sites.getByRole('button', { name: 'Send example-scans.com' }).click();
+    await expect(sites.getByRole('status')).toHaveText(
+      "Sent example-scans.com. Thanks, we'll review it.",
+    );
+    await expect(sites.getByRole('heading')).toBeFocused();
+    await expect(
+      page.getByRole('button', { name: 'Request a site (2 sites to send)' }),
+    ).toBeVisible();
+    await pin(page, 'sites-02-sent');
+    await sites.getByRole('button', { name: 'Send asurascans.com' }).click();
+    await expect(sites.getByRole('status')).toContainText(
+      'asurascans.com is already supported, so nothing was sent.',
+    );
+    await sites
+      .getByRole('button', { name: 'Dismiss reader.unknown-scans.net' })
+      .click();
+    await expect(sites.getByRole('status')).toHaveText(
+      "Dismissed reader.unknown-scans.net. It won't be listed again.",
+    );
+    await expect(
+      page.getByRole('button', { name: 'Request a site', exact: true }),
+    ).toBeVisible();
+    await pin(page, 'sites-03-none-left');
+  });
+
+  test('a double click dismisses a single site', async ({ page }) => {
+    await openSitesToSend(page);
+    await sitesToSend(page)
+      .getByRole('button', { name: 'Dismiss example-scans.com' })
+      .dblclick();
+    await expect(
+      sitesToSend(page).getByRole('button', { name: /^Dismiss/ }),
+    ).toHaveCount(2);
+  });
+
+  test('the sites to send are reached and answered from the keyboard', async ({
+    page,
+  }) => {
+    await openSitesToSend(page);
+    const sites = sitesToSend(page);
+    const send = sites.getByRole('button', { name: 'Send example-scans.com' });
+    await send.focus();
+    await page.keyboard.press('Enter');
+    await expect(sites.getByRole('heading')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(sites.getByRole('button', { name: /^Send/ })).toHaveCount(2);
+    await page.keyboard.press('Tab');
+    await expect(
+      sites.getByRole('button', { name: 'Send reader.unknown-scans.net' }),
+    ).toBeFocused();
+  });
+
+  test('the sites to send fit a narrow window', async ({ page }) => {
+    await page.setViewportSize({ width: 380, height: 600 });
+    await openSitesToSend(page);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await pin(page, 'sites-04-narrow');
+  });
+});

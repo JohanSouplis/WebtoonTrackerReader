@@ -1,0 +1,40 @@
+- button "Skip to content"
+- text: Scan Tracker
+- navigation "Main":
+  - button "Library"
+  - button "Request a site"
+- button "About"
+- main:
+  - region "Sites Scan Tracker couldn't read":
+    - heading "Sites Scan Tracker couldn't read" [level=2]
+    - status: Dismissed reader.unknown-scans.net. It won't be listed again.
+  - heading "Request a site" [level=2]
+  - paragraph: Reading on a site Scan Tracker doesn't know? Send the address of one of its chapter pages. It is sent to the developer, who will look at it.
+  - textbox "Chapter page URL":
+    - /placeholder: https://example.com/series/title/chapter-12
+  - button "Send request" [disabled]
+  - status
+  - paragraph:
+    - text: Use the address of a page where you
+    - emphasis: read
+    - text: "a chapter, not the series list. Sites missing from the list below may still work: most reading sites are recognized automatically."
+  - heading "Verified websites 171" [level=2]
+  - searchbox "Filter by website or address"
+  - paragraph: These were checked on a real chapter page. Most other reading sites are recognized automatically, so they may still work.
+  - list "Verified websites":
+    - listitem: 09.ikiru.wtf
+    - listitem: 1.selfmanga.live
+    - listitem: 3asq.online
+    - listitem: a.zazaza.me
+    - listitem: akazascans.org
+    - listitem: allskreen.com
+    - listitem: arenascan.com
+    - listitem: arvenscans.net
+    - listitem: asmotoon.com
+    - listitem: asurascans.com
+  - group:
+    - text: 1–10 of 171
+    - button "First page" [disabled]
+    - button "Previous page" [disabled]
+    - button "Next page"
+    - button "Last page"

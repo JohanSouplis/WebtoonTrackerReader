@@ -40,6 +40,8 @@ export type PageSignals = VisitedPage & {
   readonly links?: readonly PageLink[];
   readonly largeImageCount?: number;
   readonly longParagraphCount?: number;
+  readonly isEmbedded?: boolean;
+  readonly isIncognito?: boolean;
 };
 
 export type ParsedPage =

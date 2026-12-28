@@ -32,11 +32,15 @@ const recordCover = container.get(RecordCoverUseCase);
 const backfillCovers = container.get(BackfillCoversUseCase);
 
 chrome.runtime.onMessage.addListener(
-  (message: unknown, _sender, sendResponse) => {
+  (message: unknown, sender, sendResponse) => {
     const page = parsePageSignals(message);
     if (page) {
       void recordVisitedPage
-        .execute(page)
+        .execute({
+          ...page,
+          isEmbedded: sender.frameId !== 0,
+          isIncognito: sender.tab?.incognito,
+        })
         .then(() => recordCover.execute(page));
       return false;
     }

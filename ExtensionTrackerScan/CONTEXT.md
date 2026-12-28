@@ -41,11 +41,13 @@ Dans l'interface, le produit s'appelle « Scan Tracker ». Le `name` du manifest
 | `RemovedScan` | Un scan supprimé, avec sa couverture et sa veille, gardé le temps de l'annulation | `deletedItem`, `trash`, `backup` |
 | `VisitedPage` | Le titre et l'URL d'une page vue dans le navigateur | `message`, `page` sans type |
 | `pageTitle` | Le contenu de `<title>` d'une page visitée | `titleWebpage`, `titleWepPage` |
-| `PageSignals` | Une `VisitedPage` et ce que le content script lit en plus sur la page : `og:title`, `h1`, titres de section (`h1` à `h3`), début du texte visible, fil d'Ariane, JSON-LD, option sélectionnée, images et liens, nombre de grandes images et de longs paragraphes | `pageData`, `metadata`, `message` |
+| `PageSignals` | Une `VisitedPage` et ce que le content script lit en plus sur la page : `og:title`, `h1`, titres de section (`h1` à `h3`), début du texte visible, fil d'Ariane, JSON-LD, option sélectionnée, images et liens, nombre de grandes images et de longs paragraphes. `isEmbedded` dit qu'elle est affichée dans une autre page, sans avoir été ouverte ; `isIncognito`, qu'elle l'est en navigation privée | `pageData`, `metadata`, `message` |
 | `WebsitePattern` | Le format de titre d'un site, qui permet d'en extraire scan et chapitre | `parser`, `websiteJson` |
 | `SupportedWebsite` | Un site présent dans le catalogue | `availableWebsites` en copie |
 | `VerifiedWebsite` | Un site dont `npm run eval:parser` lit exactement une vraie page de chapitre capturée, ou un site vivant du catalogue | `supportedWebsites` pour ce sens |
 | `UnsupportedWebsite` | Un site absent du catalogue, analysé par des indices génériques | `unknownSite`, `genericSite` |
+| `UnrecognizedSite` | Un site dont une page ouverte ressemble à un chapitre que l'extension n'a pas su lire, et l'adresse de la dernière de ces pages. Il reste sur l'appareil tant que le lecteur ne l'envoie pas. L'interface dit « Sites Scan Tracker couldn't read » | `unreadableSite`, `missedSite`, `failedSite` |
+| `UnrecognizedSites` | Les `UnrecognizedSite` à proposer au lecteur, et le nom de ceux auxquels il a déjà répondu, en l'envoyant ou en l'écartant (`answeredHosts`) | `siteInbox`, `sitesToReport` |
 | `ReadingTrust` | Le verdict sur une lecture reconnue : `trusted` (elle entre dans la bibliothèque), `needs-confirmation` (elle attend le lecteur) ou `ignored` (son site est ignoré) | `confidence`, `score` |
 | `PendingSeries` | Une nouvelle série reconnue sur un site dont la reconnaissance n'est pas fiable, en attente de la confirmation du lecteur. L'interface dit « new series to confirm » | `suggestion`, `candidate`, `draft` |
 | `SeriesSuggestions` | Toutes les `PendingSeries` et la `HostTrust` de chaque site | `inbox`, `queue` |

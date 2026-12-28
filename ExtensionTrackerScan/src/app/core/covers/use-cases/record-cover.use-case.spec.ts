@@ -17,6 +17,7 @@ import {
   thumbnailOf,
 } from '../gateways/in-memory/in-memory-web.gateway';
 import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/in-memory-transaction-performer.gateway';
+import { InMemoryUnrecognizedSitesRepository } from '../../page-recognition/gateways/in-memory/in-memory-unrecognized-sites-repository.gateway';
 import { PageSignalsMessage } from '../../../../page-signals-message';
 import { withCoverCandidatesOnly } from '../../../../page-signals-reader';
 import { COVER_PAGES, CoverPage, signalsOf } from './cover-pages.fixture';
@@ -286,6 +287,7 @@ const setUp = ({
     trackingConsent,
     scanRepository,
     new InMemorySeriesSuggestionsRepository(),
+    new InMemoryUnrecognizedSitesRepository(),
     new InMemoryCrashReporter(),
     new InMemoryReportSettingsRepository(),
     clock,

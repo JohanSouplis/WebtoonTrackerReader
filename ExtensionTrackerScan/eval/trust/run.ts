@@ -10,6 +10,7 @@ import { InMemoryReportSettingsRepository } from '../../src/app/core/consent/gat
 import { InMemoryScanRepository } from '../../src/app/core/library/gateways/in-memory/in-memory-scan-repository.gateway';
 import { InMemorySeriesSuggestionsRepository } from '../../src/app/core/library/gateways/in-memory/in-memory-series-suggestions-repository.gateway';
 import { InMemoryTransactionPerformer } from '../../src/app/core/platform/gateways/in-memory/in-memory-transaction-performer.gateway';
+import { InMemoryUnrecognizedSitesRepository } from '../../src/app/core/page-recognition/gateways/in-memory/in-memory-unrecognized-sites-repository.gateway';
 import { InMemoryTelemetryRecorder } from '../../src/app/core/diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../../src/app/core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { ConfirmPendingSeriesUseCase } from '../../src/app/core/library/use-cases/confirm-pending-series.use-case';
@@ -189,6 +190,7 @@ const reader = () => {
       new InMemoryTrackingConsentRepository('granted'),
       scanRepository,
       suggestionsRepository,
+      new InMemoryUnrecognizedSitesRepository(),
       new InMemoryCrashReporter(),
       new InMemoryReportSettingsRepository({ sendsParseReports: false }),
       new FixedClock(readAt),

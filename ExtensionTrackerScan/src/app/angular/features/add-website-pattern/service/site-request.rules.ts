@@ -3,6 +3,11 @@ import { siteOf } from '../../../../core/shared-kernel/site';
 export type ProposalStatus =
   'idle' | 'sending' | 'sent' | 'already-supported' | 'failed';
 
+export type SiteAnswer = {
+  readonly host: string;
+  readonly status: Exclude<ProposalStatus, 'idle'> | 'dismissed';
+};
+
 export const isChapterUrl = (text: string): boolean => {
   try {
     const url = new URL(text.trim());

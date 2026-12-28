@@ -34,6 +34,21 @@ describe('NavBarComponent', () => {
     );
   });
 
+  it.each([
+    [1, 'Request a site (1 site to send)'],
+    [2, 'Request a site (2 sites to send)'],
+  ])(
+    'should tell on the Request a site tab when %d sites wait for the reader',
+    async (sitesToSend, name) => {
+      await renderNavBar('', {}, sitesToSend);
+
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Library' }),
+      ).toBeInTheDocument();
+    },
+  );
+
   it('should go to the about page when About is clicked', async () => {
     const navigated = jest.fn();
     await renderNavBar('', { navigated });
@@ -56,4 +71,9 @@ describe('NavBarComponent', () => {
 const renderNavBar = (
   selectedPath: string,
   outputs: Record<string, jest.Mock> = {},
-) => render(NavBarComponent, { inputs: { selectedPath }, on: outputs });
+  sitesToSend = 0,
+) =>
+  render(NavBarComponent, {
+    inputs: { selectedPath, sitesToSend },
+    on: outputs,
+  });
