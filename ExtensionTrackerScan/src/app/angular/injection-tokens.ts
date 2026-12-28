@@ -11,6 +11,7 @@ import { SeriesLinkRepository } from '../core/reading-lists/ports/series-link-re
 import { SeriesSuggestionsRepository } from '../core/library/ports/series-suggestions-repository.port';
 import { TelemetryRecorderPort } from '../core/diagnostics/ports/telemetry-recorder.port';
 import { TrackingConsentRepository } from '../core/consent/ports/tracking-consent-repository.port';
+import { UnrecognizedSitesRepository } from '../core/page-recognition/ports/unrecognized-sites-repository.port';
 import { WatchSettingsRepository } from '../core/new-chapters/ports/watch-settings-repository.port';
 import { ReadingListSyncPort } from './features/about/service/reading-list-sync.port';
 import { TransactionPerformerPort } from '../core/platform/ports/transaction-performer.port';
@@ -68,6 +69,11 @@ export const TELEMETRY_RECORDER = new InjectionToken<TelemetryRecorderPort>(
 
 export const TRACKING_CONSENT_REPOSITORY =
   new InjectionToken<TrackingConsentRepository>('TrackingConsentRepository');
+
+export const UNRECOGNIZED_SITES_REPOSITORY =
+  new InjectionToken<UnrecognizedSitesRepository>(
+    'UnrecognizedSitesRepository',
+  );
 
 export const OFFERED_READING_LISTS = new InjectionToken<
   readonly ReadingListRegistration[]

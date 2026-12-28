@@ -29,6 +29,7 @@ nav {
 }
 
 nav button {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -63,6 +64,16 @@ nav button[aria-current="page"] {
 
 nav button[aria-current="page"] mat-icon {
   color: var(--app-accent);
+}
+
+.notice {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--app-accent);
 }
 
 .about {

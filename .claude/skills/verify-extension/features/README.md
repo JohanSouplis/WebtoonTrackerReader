@@ -15,4 +15,5 @@ le comportement. « Aucun » est un trou connu : complète-le quand tu touches �
 | Renommer, fusionner, supprimer, annuler | Menu d'une ligne | `undoing a deletion…`, `renaming a series to…` ; annuler une fusion : aucun | `verify:ui`, specs |
 | Import de l'historique | Automatique après l'accord | Aucun | specs |
 | Couvertures | Automatique ; une couverture introuvable envoie le nom du site dans le résumé quotidien | `covers that are not found…` ; couverture trouvée : aucun, images non capturées | specs |
-| Demander un site | Onglet « Request a site » | Aucun | `verify:ui` |
+| Site inconnu à envoyer | Ouvrir un chapitre illisible sur un site où aucune série n'a été trouvée, puis onglet « Request a site » (point sur l'onglet) : « Send » ou « Dismiss » | `the reader sends in one click…` ; envoi raté : aucun | `verify:ui`, specs |
+| Demander un site | Onglet « Request a site », adresse saisie | Aucun | `verify:ui` |

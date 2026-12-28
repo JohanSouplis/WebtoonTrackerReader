@@ -180,6 +180,13 @@ export class SeriesSuggestions {
     return standingFrom(this.hosts.get(siteOf(url) ?? url));
   }
 
+  foundSeriesOnSiteOf(url: string): boolean {
+    const site = siteOf(url) ?? url;
+    return (
+      this.hosts.has(site) || this.pending.some(({ host }) => host === site)
+    );
+  }
+
   suggest(reading: Reading, source: SuggestionSource): void {
     const host = hostOf(reading);
     const trust = this.hosts.get(host);

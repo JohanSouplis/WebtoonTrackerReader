@@ -19,6 +19,7 @@ module.exports = {
       "domain/series-page",
       "domain/verified-websites",
       "ports/crash-reporter",
+      "ports/unrecognized-sites-repository",
     ],
   },
   covers: {

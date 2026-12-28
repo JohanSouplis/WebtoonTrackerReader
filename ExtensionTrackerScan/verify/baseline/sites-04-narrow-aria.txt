@@ -1,0 +1,53 @@
+- button "Skip to content"
+- navigation "Main":
+  - button "Library"
+  - button "Request a site (3 sites to send)"
+- button "About"
+- main:
+  - region "Sites Scan Tracker couldn't read":
+    - heading "Sites Scan Tracker couldn't read" [level=2]
+    - paragraph: You opened these pages. They look like chapters, but Scan Tracker couldn't read them. Nothing is sent until you press Send. Then the address shown goes to the developer, who will look at it. Dismiss any that isn't a reading site.
+    - list "Sites to send":
+      - listitem:
+        - text: example-scans.com https://example-scans.com/series/solo/chapter-12
+        - button "Send example-scans.com": Send
+        - button "Dismiss example-scans.com": Dismiss
+      - listitem:
+        - text: reader.unknown-scans.net https://reader.unknown-scans.net/en/series/the-necromancer-familys-young-heir-returns-to-the-academy/volume-3/chapter-108.5?view=long-strip&quality=high&from=recently-updated
+        - button "Send reader.unknown-scans.net": Send
+        - button "Dismiss reader.unknown-scans.net": Dismiss
+      - listitem:
+        - text: asurascans.com https://asurascans.com/series/solo/chapter-12
+        - button "Send asurascans.com": Send
+        - button "Dismiss asurascans.com": Dismiss
+    - status
+  - heading "Request a site" [level=2]
+  - paragraph: Reading on a site Scan Tracker doesn't know? Send the address of one of its chapter pages. It is sent to the developer, who will look at it.
+  - textbox "Chapter page URL":
+    - /placeholder: https://example.com/series/title/chapter-12
+  - button "Send request" [disabled]
+  - status
+  - paragraph:
+    - text: Use the address of a page where you
+    - emphasis: read
+    - text: "a chapter, not the series list. Sites missing from the list below may still work: most reading sites are recognized automatically."
+  - heading "Verified websites 171" [level=2]
+  - searchbox "Filter by website or address"
+  - paragraph: These were checked on a real chapter page. Most other reading sites are recognized automatically, so they may still work.
+  - list "Verified websites":
+    - listitem: 09.ikiru.wtf
+    - listitem: 1.selfmanga.live
+    - listitem: 3asq.online
+    - listitem: a.zazaza.me
+    - listitem: akazascans.org
+    - listitem: allskreen.com
+    - listitem: arenascan.com
+    - listitem: arvenscans.net
+    - listitem: asmotoon.com
+    - listitem: asurascans.com
+  - group:
+    - text: 1–10 of 171
+    - button "First page" [disabled]
+    - button "Previous page" [disabled]
+    - button "Next page"
+    - button "Last page"

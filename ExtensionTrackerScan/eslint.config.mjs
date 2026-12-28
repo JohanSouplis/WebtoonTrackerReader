@@ -18,7 +18,7 @@ const banGlobals = (names, message) => [
 const OUTSIDE_TRANSACTION =
   ":not(CallExpression[callee.property.name='perform'] CallExpression)";
 const SHARED_REPOSITORY =
-  "[callee.object.property.name=/^(scanRepository|suggestionsRepository|ratePromptRepository)$/]";
+  "[callee.object.property.name=/^(scanRepository|suggestionsRepository|ratePromptRepository|unrecognizedSitesRepository)$/]";
 const SERIES_REPOSITORY =
   "[callee.object.property.name=/^(coverRepository|watchRepository)$/]";
 const DESCRIBE = "CallExpression[callee.name='describe']";

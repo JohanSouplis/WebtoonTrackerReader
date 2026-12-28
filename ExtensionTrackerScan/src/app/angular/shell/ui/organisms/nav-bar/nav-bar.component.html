@@ -11,6 +11,10 @@
     >
       <mat-icon>{{ tab.icon }}</mat-icon>
       {{ tab.label }}
+      @if (tab.notice) {
+        <span class="notice"></span>
+        <span class="visually-hidden">{{ tab.notice }}</span>
+      }
     </button>
   }
 </nav>

@@ -28,7 +28,8 @@ Once you agree, and until you stop tracking:
   publishes about itself, and some of its links and images.
 
 It uses this for one thing: recognizing which chapter of which series you read. Whatever is not a chapter is ignored,
-apart from the two cases described below (the import record and the unreadable pages).
+apart from the two cases described below (the import record and the unreadable pages). An unreadable page is one that
+looks like a chapter but that the extension could not read. Some of them turn out not to be chapters at all.
 
 If you stop tracking and later turn it on again, the visits Chrome recorded in between are read too.
 
@@ -42,6 +43,10 @@ This is kept in the extension's own storage, on your device:
 - small cover pictures, the new chapters found, and what works to check each site;
 - an import record: the addresses and times of all the pages you visited in roughly the three days before the last
   import, so that no visit is counted twice;
+- unreadable pages on sites where the extension has found no series: the full address of the last one you opened on each
+  site, for five sites at most, never from an incognito window. They are listed in "Request a site", where you send or
+  dismiss each one;
+- the names of the last 100 sites you sent or dismissed there, so that they are not listed again;
 - the diagnostic counts of the day, if diagnostics are on;
 - if you connect MyAnimeList: the access tokens that service gives the extension, which let it read and update
   your list, and, for each series, its number on that service and the last chapter dealt with, or the fact that it was not
@@ -97,7 +102,9 @@ Counts and errors also carry the version of the extension and of Chrome. No mess
 identifier of your browser. A page address can still say something about you, since it shows what you were reading.
 
 **Site requests.** When you send an address in "Request a site", that address goes to the developer, even if tracking or
-diagnostics are off.
+diagnostics are off. You can type the address yourself, or press "Send" next to one of the unreadable pages listed there.
+The list shows the full address that will be sent. Until you press "Send" for a site, nothing about it leaves your
+browser because of this list, not even its name or a count.
 
 The developer uses all of this only to fix the extension and to support more sites.
 

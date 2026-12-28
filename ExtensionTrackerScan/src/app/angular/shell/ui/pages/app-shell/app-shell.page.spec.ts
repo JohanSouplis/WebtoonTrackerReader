@@ -4,11 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { FixedClock } from '../../../../../core/platform/gateways/in-memory/fixed-clock.gateway';
 import { InMemoryReportSettingsRepository } from '../../../../../core/consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
 import { InMemoryTrackingConsentRepository } from '../../../../../core/consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
+import { InMemoryUnrecognizedSitesRepository } from '../../../../../core/page-recognition/gateways/in-memory/in-memory-unrecognized-sites-repository.gateway';
 import { DeclineTrackingConsentUseCase } from '../../../../../core/consent/use-cases/decline-tracking-consent.use-case';
 import { GrantTrackingConsentUseCase } from '../../../../../core/consent/use-cases/grant-tracking-consent.use-case';
 import {
   REPORT_SETTINGS_REPOSITORY,
   TRACKING_CONSENT_REPOSITORY,
+  UNRECOGNIZED_SITES_REPOSITORY,
 } from '../../../../injection-tokens';
 import { AppShellPage } from './app-shell.page';
 
@@ -34,6 +36,26 @@ describe('AppShellPage', () => {
     expect(
       screen.getByRole('button', { name: 'Request a site' }),
     ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('should tell on Request a site that a site waits for the reader', async () => {
+    await renderShell('', {
+      unrecognizedSites: new InMemoryUnrecognizedSitesRepository({
+        waiting: [
+          {
+            host: 'example-scans.com',
+            chapterUrl: 'https://example-scans.com/chapter-1',
+          },
+        ],
+        answeredHosts: [],
+      }),
+    });
+
+    expect(
+      await screen.findByRole('button', {
+        name: 'Request a site (1 site to send)',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('should show the library and mark it current when Library is clicked', async () => {
@@ -220,9 +242,11 @@ const renderShell = async (
   {
     trackingConsent = new InMemoryTrackingConsentRepository('granted'),
     reportSettings = new InMemoryReportSettingsRepository(),
+    unrecognizedSites = new InMemoryUnrecognizedSitesRepository(),
   }: {
     trackingConsent?: InMemoryTrackingConsentRepository;
     reportSettings?: InMemoryReportSettingsRepository;
+    unrecognizedSites?: InMemoryUnrecognizedSitesRepository;
   } = {},
 ) => {
   const clock = new FixedClock();
@@ -236,6 +260,7 @@ const renderShell = async (
     providers: [
       { provide: TRACKING_CONSENT_REPOSITORY, useValue: trackingConsent },
       { provide: REPORT_SETTINGS_REPOSITORY, useValue: reportSettings },
+      { provide: UNRECOGNIZED_SITES_REPOSITORY, useValue: unrecognizedSites },
       {
         provide: GrantTrackingConsentUseCase,
         useValue: new GrantTrackingConsentUseCase(

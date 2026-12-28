@@ -23,6 +23,7 @@ import { ChromeStorageSeriesLinkRepository } from './reading-lists/gateways/chro
 import { ChromeStorageSeriesSuggestionsRepository } from './library/gateways/chrome-storage-series-suggestions-repository.gateway';
 import { ChromeStorageTelemetryLog } from './diagnostics/gateways/chrome-storage-telemetry-log.gateway';
 import { ChromeStorageTrackingConsentRepository } from './consent/gateways/chrome-storage-tracking-consent-repository.gateway';
+import { ChromeStorageUnrecognizedSitesRepository } from './page-recognition/gateways/chrome-storage-unrecognized-sites-repository.gateway';
 import { ChromeStorageWatchSettingsRepository } from './new-chapters/gateways/chrome-storage-watch-settings-repository.gateway';
 import { DiscordCrashReporter } from './page-recognition/gateways/discord-crash-reporter.gateway';
 import { DiscordTelemetry } from './diagnostics/gateways/discord-telemetry.gateway';
@@ -87,6 +88,7 @@ container
         new ChromeStorageTrackingConsentRepository(),
         new ChromeStorageScanRepository(),
         new ChromeStorageSeriesSuggestionsRepository(),
+        new ChromeStorageUnrecognizedSitesRepository(),
         new DiscordCrashReporter(),
         new ChromeStorageReportSettingsRepository(),
         new SystemClock(),
