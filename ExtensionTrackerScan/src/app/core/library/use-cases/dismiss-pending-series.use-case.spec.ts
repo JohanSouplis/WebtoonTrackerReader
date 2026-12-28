@@ -11,6 +11,7 @@ import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-me
 import { InMemoryTelemetryRecorder } from '../../diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../../consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/in-memory-transaction-performer.gateway';
+import { InMemoryUnrecognizedSitesRepository } from '../../page-recognition/gateways/in-memory/in-memory-unrecognized-sites-repository.gateway';
 import { ConfirmPendingSeriesUseCase } from './confirm-pending-series.use-case';
 import { DismissPendingSeriesUseCase } from './dismiss-pending-series.use-case';
 import {
@@ -165,6 +166,7 @@ const setUp = (suggestions: SeriesSuggestionsSnapshot) => {
       new InMemoryTrackingConsentRepository('granted'),
       scanRepository,
       suggestionsRepository,
+      new InMemoryUnrecognizedSitesRepository(),
       new InMemoryCrashReporter(),
       new InMemoryReportSettingsRepository(),
       new FixedClock(NOW),

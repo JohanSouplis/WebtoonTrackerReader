@@ -5,6 +5,10 @@ import {
   SeriesSuggestionsSnapshot,
 } from '../domain/series-suggestions';
 import { TrackingConsent } from '../../consent/domain/tracking-consent';
+import {
+  EMPTY_UNRECOGNIZED_SITES,
+  UnrecognizedSitesSnapshot,
+} from '../../page-recognition/domain/unrecognized-sites';
 import { FixedClock } from '../../platform/gateways/in-memory/fixed-clock.gateway';
 import { InMemoryCrashReporter } from '../../page-recognition/gateways/in-memory/in-memory-crash-reporter.gateway';
 import { InMemoryReportSettingsRepository } from '../../consent/gateways/in-memory/in-memory-report-settings-repository.gateway';
@@ -13,6 +17,7 @@ import { InMemorySeriesSuggestionsRepository } from '../gateways/in-memory/in-me
 import { InMemoryTelemetryRecorder } from '../../diagnostics/gateways/in-memory/in-memory-telemetry-recorder.gateway';
 import { InMemoryTrackingConsentRepository } from '../../consent/gateways/in-memory/in-memory-tracking-consent-repository.gateway';
 import { InMemoryTransactionPerformer } from '../../platform/gateways/in-memory/in-memory-transaction-performer.gateway';
+import { InMemoryUnrecognizedSitesRepository } from '../../page-recognition/gateways/in-memory/in-memory-unrecognized-sites-repository.gateway';
 import { RecordVisitedPageUseCase } from './record-visited-page.use-case';
 import {
   hostTrust,
@@ -1021,7 +1026,7 @@ describe('RecordVisitedPageUseCase', () => {
     'should count a page it no longer recognizes by its site only when the reader follows a series there and the address of the chapter %s',
     async (_, url) => {
       const followed = aScan({ title: 'Solo Leveling', chapter: 11, url: siteUrlOf(url) });
-      const { recordVisitedPage, scans, crashReporter, telemetry } = setUp([followed]);
+      const { recordVisitedPage, scans, crashReporter, telemetry, unrecognizedSites } = setUp([followed]);
 
       await recordVisitedPage.execute({ pageTitle: 'Reader', url });
 
@@ -1030,6 +1035,7 @@ describe('RecordVisitedPageUseCase', () => {
       ]);
       expect(crashReporter.reportedPages).toEqual([]);
       expect(await scans()).toEqual([followed]);
+      expect(await unrecognizedSites()).toEqual([]);
     },
   );
 
@@ -1070,7 +1076,13 @@ describe('RecordVisitedPageUseCase', () => {
   it.each(['not-asked', 'declined'] as const)(
     'should keep and report nothing of the pages read when the tracking consent is %s',
     async (consent) => {
-      const { recordVisitedPage, detected, crashReporter, telemetry } = setUp(
+      const {
+        recordVisitedPage,
+        detected,
+        crashReporter,
+        telemetry,
+        unrecognizedSites,
+      } = setUp(
         [],
         new InMemoryReportSettingsRepository(),
         EMPTY_SERIES_SUGGESTIONS,
@@ -1082,12 +1094,199 @@ describe('RecordVisitedPageUseCase', () => {
         pageTitle: 'Lore Olympus | WEBTOON',
         url: 'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
       });
+      await recordVisitedPage.execute(unreadablePage());
 
       expect(await detected()).toEqual([]);
       expect(crashReporter.reportedPages).toEqual([]);
       expect(telemetry.recordedEvents).toEqual([]);
+      expect(await unrecognizedSites()).toEqual([]);
     },
   );
+
+  it('should keep the site and the address of a chapter it does not recognize, and count or report nothing of it', async () => {
+    const followed = aScan({
+      url: 'https://akazascans.org/solo-leveling-chapter-11/',
+    });
+    const {
+      recordVisitedPage,
+      scans,
+      crashReporter,
+      telemetry,
+      unrecognizedSites,
+    } = setUp([followed]);
+
+    await recordVisitedPage.execute({
+      pageTitle: 'Reader',
+      url: 'https://www.example-scans.com/manga/solo/chapter-12?lang=en',
+    });
+
+    expect(await unrecognizedSites()).toEqual([
+      {
+        host: 'example-scans.com',
+        chapterUrl:
+          'https://www.example-scans.com/manga/solo/chapter-12?lang=en',
+      },
+    ]);
+    expect(await scans()).toEqual([followed]);
+    expect(crashReporter.reportedPages).toEqual([]);
+    expect(telemetry.recordedEvents).toEqual([]);
+  });
+
+  it('should drop the fragment, the user and the password from the address it keeps', async () => {
+    const { recordVisitedPage, unrecognizedSites } = setUp();
+
+    await recordVisitedPage.execute({
+      pageTitle: 'Reader',
+      url: 'https://reader:secret@example-scans.com/solo/chapter-12?page=3#comments',
+    });
+
+    expect(await unrecognizedSites()).toEqual([
+      {
+        host: 'example-scans.com',
+        chapterUrl: 'https://example-scans.com/solo/chapter-12?page=3',
+      },
+    ]);
+  });
+
+  it('should keep one page per site, the latest, and the five latest sites', async () => {
+    const { recordVisitedPage, unrecognizedSites } = setUp();
+
+    for (const [host, chapter] of [
+      ['one.com', 1],
+      ['two.com', 1],
+      ['three.com', 1],
+      ['four.com', 1],
+      ['five.com', 1],
+      ['four.com', 2],
+      ['six.com', 1],
+    ] as const) {
+      await recordVisitedPage.execute(unreadablePage(host, chapter));
+    }
+
+    expect(
+      (await unrecognizedSites()).map(({ chapterUrl }) => chapterUrl),
+    ).toEqual([
+      'https://six.com/solo/chapter-1',
+      'https://four.com/solo/chapter-2',
+      'https://five.com/solo/chapter-1',
+      'https://three.com/solo/chapter-1',
+      'https://two.com/solo/chapter-1',
+    ]);
+  });
+
+  it.each([
+    'localhost:4200',
+    'nas',
+    '192.168.1.10:8080',
+    '[fe80::1]',
+    'nas.local',
+    'komga.home.arpa',
+    'reader.internal',
+    'comics.lan',
+    'nas.local.',
+  ])(
+    'should not keep a chapter it does not recognize when %s is not a public site',
+    async (host) => {
+      const { recordVisitedPage, unrecognizedSites } = setUp();
+
+      await recordVisitedPage.execute(unreadablePage(host));
+
+      expect(await unrecognizedSites()).toEqual([]);
+    },
+  );
+
+  it('should not keep a chapter it does not recognize on a verified site, which the reader cannot request', async () => {
+    const { recordVisitedPage, unrecognizedSites } = setUp();
+
+    await recordVisitedPage.execute(unreadablePage('akazascans.org'));
+
+    expect(await unrecognizedSites()).toEqual([]);
+  });
+
+  it('should not keep a chapter it does not recognize in an incognito window', async () => {
+    const { recordVisitedPage, unrecognizedSites } = setUp();
+
+    await recordVisitedPage.execute({ ...unreadablePage(), isIncognito: true });
+
+    expect(await unrecognizedSites()).toEqual([]);
+  });
+
+  it.each([
+    'https://garden-shop.com/c/1234',
+    'https://assistant.com/c/6897ab12-4f0e-8327-b1dd-e5ec714edae3',
+  ])(
+    'should not keep %s, whose folder is a category or a conversation',
+    async (url) => {
+      const { recordVisitedPage, unrecognizedSites } = setUp();
+
+      await recordVisitedPage.execute({ ...unreadablePage(), url });
+
+      expect(await unrecognizedSites()).toEqual([]);
+    },
+  );
+
+  it('should not keep a chapter it does not recognize when another page embeds it', async () => {
+    const { recordVisitedPage, unrecognizedSites } = setUp();
+
+    await recordVisitedPage.execute({ ...unreadablePage(), isEmbedded: true });
+
+    expect(await unrecognizedSites()).toEqual([]);
+  });
+
+  it('should not keep the site when the tab title falls back to the website name after the new series was recognized', async () => {
+    const { recordVisitedPage, pending, unrecognizedSites } = setUp();
+    const page = uncertainPage('Vagabond', 12, 'example-scans.com');
+
+    await recordVisitedPage.execute(page);
+    await recordVisitedPage.execute({ ...page, pageTitle: 'Example Scans' });
+
+    expect(await pending()).toHaveLength(1);
+    expect(await unrecognizedSites()).toEqual([]);
+  });
+
+  it('should not keep a chapter it does not recognize when the reader already answered a new series of its site', async () => {
+    const { recordVisitedPage, unrecognizedSites } = setUp(
+      [],
+      new InMemoryReportSettingsRepository(),
+      waiting([], [hostTrust({ host: 'example-scans.com' })]),
+    );
+
+    await recordVisitedPage.execute(unreadablePage());
+
+    expect(await unrecognizedSites()).toEqual([]);
+  });
+
+  it('should not keep the site again when the reader already sent or dismissed it', async () => {
+    const { recordVisitedPage, unrecognizedSites } = setUp(
+      [],
+      new InMemoryReportSettingsRepository(),
+      EMPTY_SERIES_SUGGESTIONS,
+      'granted',
+      { waiting: [], answeredHosts: ['example-scans.com'] },
+    );
+
+    await recordVisitedPage.execute(unreadablePage());
+    await recordVisitedPage.execute(unreadablePage('other-scans.com'));
+
+    expect((await unrecognizedSites()).map(({ host }) => host)).toEqual([
+      'other-scans.com',
+    ]);
+  });
+
+  it('should forget the site once a series is recognized on it', async () => {
+    const { recordVisitedPage, pending, unrecognizedSites } = setUp();
+    await recordVisitedPage.execute(unreadablePage('example-scans.com'));
+    await recordVisitedPage.execute(unreadablePage('other-scans.com'));
+
+    await recordVisitedPage.execute(
+      uncertainPage('Vagabond', 12, 'example-scans.com'),
+    );
+
+    expect(await pending()).toHaveLength(1);
+    expect((await unrecognizedSites()).map(({ host }) => host)).toEqual([
+      'other-scans.com',
+    ]);
+  });
 });
 
 const NOW = new Date('2025-01-01T09:00:10Z');
@@ -1103,6 +1302,11 @@ const catalogPage = (title: string, chapter: string) => ({
 });
 
 const siteUrlOf = (url: string): string => new URL('/', url).href;
+
+const unreadablePage = (host = 'example-scans.com', chapter = 12) => ({
+  pageTitle: 'Reader',
+  url: `https://${host}/solo/chapter-${chapter}`,
+});
 
 const contentScriptMessage = (signals: object) => ({
   structuredData: [],
@@ -1123,10 +1327,14 @@ const setUp = (
   reportSettings = new InMemoryReportSettingsRepository(),
   suggestionsSnapshot: SeriesSuggestionsSnapshot = EMPTY_SERIES_SUGGESTIONS,
   consent: TrackingConsent = 'granted',
+  unrecognizedSnapshot: UnrecognizedSitesSnapshot = EMPTY_UNRECOGNIZED_SITES,
 ) => {
   const scanRepository = new InMemoryScanRepository(followed);
   const suggestionsRepository = new InMemorySeriesSuggestionsRepository(
     suggestionsSnapshot,
+  );
+  const unrecognizedSitesRepository = new InMemoryUnrecognizedSitesRepository(
+    unrecognizedSnapshot,
   );
   const crashReporter = new InMemoryCrashReporter();
   const telemetry = new InMemoryTelemetryRecorder();
@@ -1138,6 +1346,8 @@ const setUp = (
     telemetry,
     scans,
     pending,
+    unrecognizedSites: async () =>
+      (await unrecognizedSitesRepository.load()).snapshot().waiting,
     detected: async () =>
       [...(await scans()), ...(await pending())].map(({ title, chapter }) => ({
         title,
@@ -1147,6 +1357,7 @@ const setUp = (
       new InMemoryTrackingConsentRepository(consent),
       scanRepository,
       suggestionsRepository,
+      unrecognizedSitesRepository,
       crashReporter,
       reportSettings,
       new FixedClock(NOW),

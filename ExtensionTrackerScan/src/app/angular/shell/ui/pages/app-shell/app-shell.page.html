@@ -14,7 +14,11 @@
 <button type="button" class="skip-link" (click)="skipToContent()">
   Skip to content
 </button>
-<app-nav-bar [selectedPath]="selectedPath()" (navigated)="select($event)" />
+<app-nav-bar
+  [selectedPath]="selectedPath()"
+  [sitesToSend]="sitesStore.sites().length"
+  (navigated)="select($event)"
+/>
 @if (!consentStore.isTracking()) {
 <app-tracking-notice problem="off" (acted)="askForConsent()" />
 }

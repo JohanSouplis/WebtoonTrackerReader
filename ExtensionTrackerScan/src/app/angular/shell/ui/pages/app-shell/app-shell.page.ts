@@ -19,8 +19,10 @@ import { GrantTrackingConsentUseCase } from '../../../../../core/consent/use-cas
 import {
   REPORT_SETTINGS_REPOSITORY,
   TRACKING_CONSENT_REPOSITORY,
+  UNRECOGNIZED_SITES_REPOSITORY,
 } from '../../../../injection-tokens';
 import { TrackingConsentStore } from '../../../../shared/ui/tracking-consent/tracking-consent.store';
+import { UnrecognizedSitesStore } from '../../../../shared/ui/unrecognized-sites/unrecognized-sites.store';
 import { NavBarComponent } from '../../organisms/nav-bar/nav-bar.component';
 import { TrackingConsentComponent } from '../../organisms/tracking-consent/tracking-consent.component';
 import { TrackingNoticeComponent } from '../../organisms/tracking-notice/tracking-notice.component';
@@ -42,11 +44,13 @@ export class AppShellPage implements OnInit {
   private readonly injector = inject(Injector);
   private readonly trackingConsent = inject(TRACKING_CONSENT_REPOSITORY);
   private readonly reportSettings = inject(REPORT_SETTINGS_REPOSITORY);
+  private readonly unrecognizedSites = inject(UNRECOGNIZED_SITES_REPOSITORY);
   private readonly grantTrackingConsent = inject(GrantTrackingConsentUseCase);
   private readonly declineTrackingConsent = inject(
     DeclineTrackingConsentUseCase,
   );
   protected readonly consentStore = inject(TrackingConsentStore);
+  protected readonly sitesStore = inject(UnrecognizedSitesStore);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -64,6 +68,12 @@ export class AppShellPage implements OnInit {
   ngOnInit(): void {
     this.trackingConsent.onChange(() => void this.loadConsent());
     void this.loadConsent();
+    this.unrecognizedSites
+      .load()
+      .then((sites) => this.sitesStore.show(sites.snapshot().waiting))
+      .catch((error: unknown) =>
+        console.error('Error retrieving the unrecognized sites:', error),
+      );
   }
 
   protected async loadConsent(): Promise<void> {

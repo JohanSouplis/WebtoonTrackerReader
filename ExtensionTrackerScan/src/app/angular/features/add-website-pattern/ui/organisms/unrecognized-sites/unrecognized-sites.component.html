@@ -1,0 +1,50 @@
+<section aria-labelledby="unrecognized-sites">
+  <h2 id="unrecognized-sites" tabindex="-1" #heading>
+    Sites Scan Tracker couldn't read
+  </h2>
+  @if (sites().length > 0) {
+    <p class="lead">
+      You opened these pages. They look like chapters, but Scan Tracker couldn't
+      read them. Nothing is sent until you press Send. Then the address shown
+      goes to the developer, who will look at it. Dismiss any that isn't a
+      reading site.
+    </p>
+    <ul aria-label="Sites to send">
+      @for (site of sites(); track site.host) {
+        <li>
+          <ds-monogram [text]="site.host" />
+          <div class="page">
+            <span class="host">{{ site.host }}</span>
+            <span class="address">{{ site.chapterUrl }}</span>
+          </div>
+          <div class="actions">
+            <button
+              type="button"
+              class="send"
+              attr.aria-label="{{
+                site.host === failedHost() ? 'Retry' : 'Send'
+              }} {{ site.host }}"
+              [attr.aria-disabled]="isSending() || null"
+              (click)="send(site, $event)"
+            >
+              <mat-icon>send</mat-icon
+              >{{ site.host === failedHost() ? "Retry" : "Send" }}
+            </button>
+            <button
+              type="button"
+              class="dismiss"
+              attr.aria-label="Dismiss {{ site.host }}"
+              [attr.aria-disabled]="isSending() || null"
+              (click)="dismiss(site, $event)"
+            >
+              Dismiss
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  <p class="status" [class.is-failed]="failedHost()" role="status">
+    {{ message() }}
+  </p>
+</section>
