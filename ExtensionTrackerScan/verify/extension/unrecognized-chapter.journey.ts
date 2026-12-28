@@ -3,16 +3,6 @@ import { capturedPageOf } from './replayed-page';
 
 const PAST_DAY = '2026-01-01';
 
-const endTelemetryDay = (extension: Extension): Promise<void> =>
-  extension.worker.evaluate(async (day) => {
-    const { telemetry } = await chrome.storage.local.get<{
-      telemetry: { today: object };
-    }>('telemetry');
-    await chrome.storage.local.set({
-      telemetry: { ...telemetry, today: { ...telemetry.today, day } },
-    });
-  }, PAST_DAY);
-
 const replayUnreadablePage = (
   extension: Extension,
   url: string,
@@ -49,11 +39,8 @@ test('a chapter its site no longer lets us recognize sends the name of the site 
   await expect(row(popup, title).getByText('Ch. 107')).toBeVisible();
   await extension.prove('library-unchanged', popup);
 
-  await endTelemetryDay(extension);
-  await extension.ringAlarm('send-daily-digest');
+  const digest = await extension.digestSentFor(PAST_DAY);
 
-  await expect.poll(() => extension.relayed.length).toBe(1);
-  const [digest] = extension.relayed;
   expect(JSON.parse(digest)).toMatchObject({
     embeds: [
       {
@@ -108,14 +95,10 @@ test('the reader sends in one click a site the extension could not read, and not
   await expect.poll(waitingAddresses).toEqual([sent]);
   await extension.read(dismissed);
   await expect.poll(waitingAddresses).toEqual([dismissed, sent]);
-  await endTelemetryDay(extension);
-  await extension.ringAlarm('send-daily-digest');
+  const digest = await extension.digestSentFor(PAST_DAY);
 
-  await expect.poll(() => extension.relayed.length).toBe(1);
-  expect(extension.relayed[0]).toContain('akazascans.org: 1');
-  expect(extension.relayed[0]).not.toMatch(
-    /unknown-scans|garden-shop|embedded-player/,
-  );
+  expect(digest).toContain('akazascans.org: 1');
+  expect(digest).not.toMatch(/unknown-scans|garden-shop|embedded-player/);
   await popup.reload();
   await popup
     .getByRole('button', { name: 'Request a site (2 sites to send)' })

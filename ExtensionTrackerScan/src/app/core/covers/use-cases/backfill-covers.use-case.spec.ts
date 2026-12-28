@@ -96,6 +96,25 @@ describe('BackfillCoversUseCase', () => {
     );
   });
 
+  it.each`
+    searched                   | seriesUrl                                 | host
+    ${'the last chapter read'} | ${undefined}                              | ${'asuracomic.net'}
+    ${'the series page'}       | ${'https://www.toonily.com/webtoon/solo'} | ${'toonily.com'}
+  `(
+    'should count the site of $searched when the search from there finds no cover',
+    async ({ seriesUrl, host }) => {
+      const { backfillCovers, telemetry } = setUp({
+        scans: [aScan({ title: 'Solo Leveling', url: CHAPTER_URL, seriesUrl })],
+      });
+
+      await backfillCovers.execute([ScanTitle.of('Solo Leveling')]);
+
+      expect(telemetry.recordedEvents).toEqual([
+        { kind: 'cover-search', outcome: 'missing', host },
+      ]);
+    },
+  );
+
   it('should send the page where the image was found as Referer', async () => {
     const { backfillCovers, web } = setUp({
       scans: [aScan({ title: 'Solo Leveling', url: CHAPTER_URL })],

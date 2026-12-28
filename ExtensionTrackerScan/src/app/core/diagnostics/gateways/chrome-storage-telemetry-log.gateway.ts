@@ -50,6 +50,7 @@ const toTally = (value: unknown): DayTally | undefined => {
         httpStatuses: toCounts(value['httpStatuses']),
         parseMisses: toCounts(value['parseMisses']),
         covers: toCounts(value['covers']),
+        missingCovers: toCounts(value['missingCovers']),
         pendingSeries: toCountsPerHost(value['pendingSeries']),
         errors: toCounts(value['errors']),
         reported: Array.isArray(reported)

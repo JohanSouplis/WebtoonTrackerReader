@@ -82,6 +82,12 @@ const digestFields = (digest: DailyDigest): EmbedField[] => [
   },
   { name: 'Covers', value: inline(digest.covers) },
   {
+    name: 'Missing covers per site',
+    value: lines(
+      digest.topMissingCoverHosts.map(({ key, count }) => `${key}: ${count}`),
+    ),
+  },
+  {
     name: 'New series to confirm',
     value: inline(digest.pendingSeriesOutcomes),
   },
