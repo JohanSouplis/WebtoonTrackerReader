@@ -1,6 +1,6 @@
 import { expect, test } from './extension';
 
-const STORE_VERSION = '1.4.1';
+const STORE_VERSION = '1.5.0';
 
 test('about names the version sent to the store', async ({ extension }) => {
   const popup = await extension.agreeToTracking();
