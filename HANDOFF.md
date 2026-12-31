@@ -1,17 +1,18 @@
-# Handoff : versions 1.4.0 et 1.4.1 pour le Chrome Web Store (2026-12-27)
+# Handoff : version 1.5.0 pour le Chrome Web Store (2026-12-31)
 
 ## Où on en est
 
-La 1.3.2 est publiée sur le Store. Johan a envoyé la 1.4.0 en examen le 2026-12-27 ; elle est construite depuis a75e40a, avant le découpage en bounded contexts. Si Google la refuse, corriger depuis ce commit, pas depuis `main`.
+La 1.4.1 est publiée sur le Store depuis le 2026-12-28. La 1.5.0 y ajoute : l'envoi en un clic des sites que l'extension ne sait pas lire (#33), le nom des sites sans couverture dans le résumé quotidien (#32), une série affichée une seule fois après une annulation ou un renommage (#29), une bibliothèque lisible même si une ligne est abîmée (#30), et un nettoyage du code sans effet visible (#31).
 
-La 1.4.1 est prête et attend que la 1.4.0 soit publiée. Elle corrige : modifications perdues quand la popup et le suivi enregistrent en même temps (#17, #21), vérification des chapitres qui continuait après « Stop tracking » (#25), lecture des listes de chapitres (#26). Elle compte aussi, dans le résumé quotidien, les sites qui ne reconnaissent plus une série suivie (#24) : seul le nom du site part, ce que `PRIVACY.md`, About et l'écran d'accord annoncent déjà. `DISCLOSURE_VERSION` reste à 2, et rien ne change dans la fiche depuis la 1.4.0.
+`PRIVACY.md` décrit déjà ces deux envois. `DISCLOSURE_VERSION` reste à 2 : l'écran d'accord annonce les décomptes par site, et un site non géré ne part que si le lecteur clique. Les textes et les données déclarées de [`docs/chrome-web-store.md`](docs/chrome-web-store.md) ne changent pas.
 
-L'archive se construit dans `ExtensionTrackerScan/`, depuis le commit qui a passé la version à 1.4.1 : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
+L'archive se construit dans `ExtensionTrackerScan/`, depuis le commit qui a passé la version à 1.5.0 : `npm ci && npm run build && npm run publish`. Git ignore l'archive. Ne pas envoyer celle du 26/10, qui contient les anciennes adresses Discord.
 
 ## Ce qui reste à faire, dans l'ordre
 
-1. Attendre la publication de la 1.4.0, puis Johan envoie la 1.4.1 depuis son compte développeur. Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
-2. Supprimer les deux anciens webhooks Discord, si ce n'est pas déjà fait : plus aucune version publiée ne les utilise.
+1. Johan envoie la 1.5.0 depuis son compte développeur, et coche « Authentication information » dans Privacy practices : la fiche publique ne l'affichait pas le 2026-12-29. Aucun outil de Claude ne peut agir sur le tableau de bord du Store.
+2. Jamais essayés en vrai : la lecture d'un chapitre sur les sites en ligne et l'arrivée d'une alerte de nouveau chapitre.
+3. Supprimer les deux anciens webhooks Discord, si ce n'est pas déjà fait : plus aucune version publiée ne les utilise.
 
 ## MyAnimeList, dans la 1.4.0
 
