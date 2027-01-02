@@ -59,8 +59,8 @@ describe('RecordVisitedPageUseCase', () => {
       'https://www.tappytoon.com/en/comics/home',
     ],
     [
-      'Lore Olympus | WEBTOON',
-      'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+      '(Season 2) Trailer | Lore Olympus',
+      'https://www.webtoons.com/en/romance/lore-olympus/season-2-trailer/viewer?title_no=1320&episode_no=117',
     ],
     [
       'รีวิว - 153 | เอาชีวิตรอดในเกมฉบับคนเถื่อน',
@@ -93,8 +93,8 @@ describe('RecordVisitedPageUseCase', () => {
     );
 
     await recordVisitedPage.execute({
-      pageTitle: 'Lore Olympus | WEBTOON',
-      url: 'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+      pageTitle: '(Season 2) Trailer | Lore Olympus',
+      url: 'https://www.webtoons.com/en/romance/lore-olympus/season-2-trailer/viewer?title_no=1320&episode_no=117',
     });
 
     expect(crashReporter.reportedPages).toEqual([]);
@@ -126,6 +126,11 @@ describe('RecordVisitedPageUseCase', () => {
       'the page listing the chapters of a scan',
       'Izure Saikyou no Renkinjutsushi? - MangaDex',
       'https://mangadex.org/title/17b4a134-65a5-4ba9-851e-9cc824755bf5/izure-saikyou-no-renkinjutsushi?tab=chapters',
+    ],
+    [
+      'the page listing the episodes of a webtoon',
+      'ย้อนชะตาล่าข้ามภพ | WEBTOON',
+      'https://www.webtoons.com/th/fantasy/absolute-regression/list?title_no=7986',
     ],
     [
       'a oneshot',
@@ -1009,8 +1014,8 @@ describe('RecordVisitedPageUseCase', () => {
     const { recordVisitedPage, telemetry } = setUp();
 
     await recordVisitedPage.execute({
-      pageTitle: 'Lore Olympus | WEBTOON',
-      url: 'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+      pageTitle: '(Season 2) Trailer | Lore Olympus',
+      url: 'https://www.webtoons.com/en/romance/lore-olympus/season-2-trailer/viewer?title_no=1320&episode_no=117',
     });
 
     expect(telemetry.recordedEvents).toEqual([
@@ -1091,8 +1096,8 @@ describe('RecordVisitedPageUseCase', () => {
 
       await recordVisitedPage.execute(catalogPage('Solo Leveling', '12'));
       await recordVisitedPage.execute({
-        pageTitle: 'Lore Olympus | WEBTOON',
-        url: 'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+        pageTitle: '(Season 2) Trailer | Lore Olympus',
+        url: 'https://www.webtoons.com/en/romance/lore-olympus/season-2-trailer/viewer?title_no=1320&episode_no=117',
       });
       await recordVisitedPage.execute(unreadablePage());
 

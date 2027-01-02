@@ -198,8 +198,8 @@ describe('ImportReadingHistoryUseCase', () => {
 
   it('should report the history pages whose title matches no format of their supported website', async () => {
     const unparsed = visit(
-      'Lore Olympus | WEBTOON',
-      'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+      '(Season 2) Trailer | Lore Olympus',
+      'https://www.webtoons.com/en/romance/lore-olympus/season-2-trailer/viewer?title_no=1320&episode_no=117',
       LATER,
     );
     const { importReadingHistory, scans, crashReporter, telemetry } = setUp([
@@ -239,8 +239,8 @@ describe('ImportReadingHistoryUseCase', () => {
     const { importReadingHistory, crashReporter } = setUp(
       [
         visit(
-          'Lore Olympus | WEBTOON',
-          'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+          '(Season 2) Trailer | Lore Olympus',
+          'https://www.webtoons.com/en/romance/lore-olympus/season-2-trailer/viewer?title_no=1320&episode_no=117',
           LATER,
         ),
       ],
@@ -266,8 +266,8 @@ describe('ImportReadingHistoryUseCase', () => {
         [
           visit('Overgeared Chapter 266 - Manganato', MANGANATO_URL, LATER),
           visit(
-            'Lore Olympus | WEBTOON',
-            'https://www.webtoons.com/en/romance/lore-olympus/list?title_no=1320',
+            '(Season 2) Trailer | Lore Olympus',
+            'https://www.webtoons.com/en/romance/lore-olympus/season-2-trailer/viewer?title_no=1320&episode_no=117',
             LATER,
           ),
         ],
