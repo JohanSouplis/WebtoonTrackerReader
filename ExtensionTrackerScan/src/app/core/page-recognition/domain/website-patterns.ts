@@ -85,6 +85,7 @@ export const WEBSITE_PATTERNS: readonly WebsitePattern[] = [
   },
   {
     host: 'webtoons.com',
+    excludedUrlPart: '/list?title_no=',
     formats: [
       {
         pageTitle: 'Episode §c§ | §t',

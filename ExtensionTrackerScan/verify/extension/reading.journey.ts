@@ -93,6 +93,31 @@ test('pages that are not chapters stay out of the library', async ({
   );
 });
 
+test('the page of a webtoon series is not reported as an unreadable chapter', async ({
+  extension,
+}) => {
+  const seriesPage =
+    'https://www.webtoons.com/th/fantasy/absolute-regression/list?title_no=7986';
+  await extension.context.route(seriesPage, (route) =>
+    route.fulfill({
+      contentType: 'text/html; charset=utf-8',
+      body: '<!doctype html><title>ย้อนชะตาล่าข้ามภพ | WEBTOON</title>',
+    }),
+  );
+  const popup = await extension.agreeToTracking();
+
+  const page = await extension.read(seriesPage);
+  await page.waitForTimeout(CONTENT_SCRIPT_DELAY_MS);
+
+  expect(extension.relayed).toEqual([]);
+  expect(await extension.library()).toEqual([]);
+  await popup.reload();
+  await expect(
+    popup.getByRole('heading', { name: 'No series yet' }),
+  ).toBeVisible();
+  await extension.prove('series-page-not-reported', popup);
+});
+
 test('stop tracking stops reading the pages already open and the next ones', async ({
   extension,
 }) => {
